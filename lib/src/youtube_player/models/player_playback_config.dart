@@ -31,7 +31,8 @@ class PlayerPlaybackConfig {
 
   /// How long the "next episode" button takes to fill before the player moves
   /// on by itself. The card shows in the last 20 seconds; "Watch credits"
-  /// cancels it. `null`, the default, never moves on by itself.
+  /// cancels it. `null`, the default, never moves on by itself. Direct videos
+  /// only; YouTube links have no card.
   final Duration? nextEpisodeCountdown;
 
   const PlayerPlaybackConfig({
