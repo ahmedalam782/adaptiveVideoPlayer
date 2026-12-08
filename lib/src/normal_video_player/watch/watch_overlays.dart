@@ -4,6 +4,8 @@ import '../../core/extensions/player_duration_extensions.dart';
 import '../../core/widgets/player_glyphs.dart';
 import '../../core/widgets/player_tokens.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
+import 'ad_screen.dart';
+import 'cast_screens.dart';
 import 'watch_session.dart';
 
 /// A white or glass button used by the screens drawn over the video.
@@ -113,8 +115,9 @@ class _WatchScreen extends StatelessWidget {
   }
 }
 
-/// The screens that take over the video: resume, a cue, the lock after the free
-/// preview and the end of the video. Nothing when there is none of these.
+/// The screens that take over the video: the device check, an ad, the TV,
+/// resume, a cue, the lock after the free preview and the end of the video.
+/// Nothing when there is none of these.
 class WatchOverlays extends StatelessWidget {
   final WatchSession session;
   final PlayerTextConfig messages;
@@ -136,14 +139,39 @@ class WatchOverlays extends StatelessWidget {
   /// Whether one of these screens is up, so the controls under it can hide.
   static bool covers(WatchSession session, {required bool showEndScreen}) =>
       session.holding ||
+      session.castPickerOpen ||
       (showEndScreen && session.ended && !session.endDismissed);
+
+  /// Screens that must show even when the app turned the controls off.
+  static bool required(WatchSession session) =>
+      session.drmChecking ||
+      session.drmDenied ||
+      session.ad != null ||
+      session.casting;
 
   @override
   Widget build(BuildContext context) {
     final Widget screen;
     final saved = session.resumeAt;
     final cue = session.cue;
-    if (session.locked) {
+    if (session.drmChecking) {
+      screen = const ColoredBox(
+        color: Color(0xFF05080E),
+        child: Center(child: CircularProgressIndicator(color: Colors.white)),
+      );
+    } else if (session.drmDenied) {
+      screen = _WatchScreen(
+        dim: 1,
+        icon: Icons.shield_outlined,
+        message: messages.deviceNotAllowedText,
+      );
+    } else if (session.ad != null) {
+      screen = AdScreen(session: session, messages: messages);
+    } else if (session.casting) {
+      screen = CastingScreen(session: session, messages: messages);
+    } else if (session.castPickerOpen) {
+      screen = CastPicker(session: session, messages: messages);
+    } else if (session.locked) {
       final onLocked = session.config.preview?.onLocked;
       screen = _WatchScreen(
         dim: 0.78,

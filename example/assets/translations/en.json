@@ -76,5 +76,19 @@
   "next": "Next",
   "minimize": "Minimize",
   "webview_required": "Microsoft Edge WebView2 Runtime is required for YouTube playback on Windows.",
-  "download_webview": "Download WebView2 Runtime"
+  "download_webview": "Download WebView2 Runtime",
+  "completed_count": "{done} of {total} done",
+  "ad": "Ad",
+  "skip_ad": "Skip ad",
+  "skip_ad_in": "Skip in {seconds}",
+  "download": "Download",
+  "downloading": "Downloading {percent}%",
+  "downloaded": "Downloaded",
+  "download_failed": "Download failed",
+  "remove_download": "Delete download",
+  "cast": "Play on TV",
+  "casting_to": "Playing on {device}",
+  "stop_casting": "Stop casting",
+  "no_devices": "No devices found",
+  "device_not_allowed": "This device is not allowed to play this video"
 }

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import '../episodes_done_count.dart';
 
 import '../../../youtube_player/models/youtube_player_config.dart';
 import '../../models/video_episode.dart';
@@ -134,6 +135,14 @@ class _ResponsiveEpisodesRailState extends State<ResponsiveEpisodesRail> {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
+                    const SizedBox(width: 12),
+                    EpisodesDoneCount(
+                      episodes: visible,
+                      messages: PlayerTextConfig.orBuiltIn(
+                        widget.messages,
+                        rtl: isRtl,
+                      ),
+                    ),
                     const Spacer(),
                     if (widget.onClose != null)
                       IconButton(

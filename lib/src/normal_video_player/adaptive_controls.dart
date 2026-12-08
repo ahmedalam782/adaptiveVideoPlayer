@@ -21,6 +21,7 @@ import 'utils/player_surface_tier.dart';
 import 'widgets/adaptive_buffering_indicator.dart';
 import 'widgets/adaptive_controls_layer.dart';
 import 'watch/player_custom_buttons.dart';
+import 'watch/ad_screen.dart';
 import 'watch/watch_overlays.dart';
 import 'watch/watch_scope.dart';
 import 'watch/watermark_layer.dart';
@@ -746,7 +747,18 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                     onPressed: watch.skipIntro,
                   ),
                 ),
-              if (watch != null && widget.showControls)
+              if (watch?.banner != null &&
+                  widget.showControls &&
+                  !watch!.holding &&
+                  !_screenLocked)
+                Positioned(
+                  left: 24,
+                  right: 24,
+                  bottom: promptBottom,
+                  child: VideoBannerCard(session: watch, messages: _messages),
+                ),
+              if (watch != null &&
+                  (widget.showControls || WatchOverlays.required(watch)))
                 Positioned.fill(
                   child: WatchOverlays(
                     session: watch,

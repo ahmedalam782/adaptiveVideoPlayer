@@ -426,6 +426,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     handlePipDisposal(() {
       videoPlayerController?.removeListener(_handlePlayerControllerUpdate);
       videoPlayerController?.dispose();
+      _watch.dispose();
     });
     super.dispose();
   }

@@ -154,6 +154,8 @@ class ResponsiveFilledPanels extends StatelessWidget {
                     ),
                     child: AdaptivePlayerSettingsSheet(
                       showCustomButtons: showCustomButtons,
+                      // The phone surface is the one that lists the buttons.
+                      loopController: showCustomButtons ? controller : null,
                       styling: styling,
                       messages: messages,
                       visibility: visibility,

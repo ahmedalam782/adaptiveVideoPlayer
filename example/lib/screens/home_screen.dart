@@ -68,6 +68,14 @@ final List<_Group> _groups = [
         page: () => const ControllerCase(),
       ),
       (
+        icon: Icons.cast_rounded,
+        en: 'Ads, TV and offline',
+        ar: 'إعلانات وتلفزيون وتنزيل',
+        sendsEn: 'ads, cast, download, drm',
+        sendsAr: 'إعلانات وبانر وكاست وتنزيل وDRM',
+        page: () => const ExtrasCase(),
+      ),
+      (
         icon: Icons.sensors_rounded,
         en: 'Live stream',
         ar: 'بث مباشر',

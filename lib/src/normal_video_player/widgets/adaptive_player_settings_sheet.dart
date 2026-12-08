@@ -7,6 +7,8 @@ import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
 import '../../core/widgets/player_glyphs.dart';
 import '../../core/widgets/player_tokens.dart';
+import '../utils/video_player_web_safe.dart';
+import 'adaptive_loop_toggle.dart';
 
 enum SettingsPage { main, qualities, subtitles }
 
@@ -28,9 +30,13 @@ class AdaptivePlayerSettingsSheet extends StatefulWidget {
   /// Lists the developer's own buttons too, for a phone.
   final bool showCustomButtons;
 
+  /// Offers a loop switch for this video, for a phone, whose bar has none.
+  final VideoPlayerController? loopController;
+
   const AdaptivePlayerSettingsSheet({
     super.key,
     this.showCustomButtons = false,
+    this.loopController,
     this.styling,
     this.messages,
     this.visibility,
@@ -83,6 +89,7 @@ class AdaptivePlayerSettingsSheetState
           onOpenSubtitles: () =>
               setState(() => _currentPage = SettingsPage.subtitles),
           onAnalyticsEvent: widget.onAnalyticsEvent,
+          loopController: widget.loopController,
         );
         break;
       case SettingsPage.qualities:
@@ -142,10 +149,12 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
 
   final List<PlayerButton> buttons;
   final VoidCallback? onDismiss;
+  final VideoPlayerController? loopController;
 
   const AdaptiveSettingsMainMenu({
     super.key,
     this.buttons = const [],
+    this.loopController,
     this.onDismiss,
     this.styling,
     this.messages,
@@ -206,6 +215,25 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
               onOpenSubtitles();
             },
           ),
+        if (loopController != null && (visibility?.showLoopSetting ?? true))
+          ValueListenableBuilder<VideoPlayerValue>(
+            valueListenable: loopController!,
+            builder: (context, value, _) => _SettingsRow(
+              styling: styling,
+              icon: styling?.icons.loopIcon,
+              fallbackIcon: Icons.repeat_rounded,
+              title: messages?.loopVideoText ?? PlayerStrings.loopVideo,
+              toggle: IgnorePointer(
+                child: AdaptiveLoopToggle(
+                  controller: loopController!,
+                  isLooping: value.isLooping,
+                  styling: styling,
+                  messages: messages,
+                ),
+              ),
+              onTap: () => loopController!.setLooping(!value.isLooping),
+            ),
+          ),
         for (final button in buttons)
           _SettingsRow(
             styling: styling,
@@ -263,6 +291,7 @@ class AdaptiveSettingsQualitiesMenu extends StatelessWidget {
         ...(qualities ?? const <VideoQuality>[]).map((quality) {
           return ResponsiveSettingsChoice(
             label: quality.title,
+            note: quality.note,
             selected: currentQuality == quality,
             color: color,
             onTap: () {
@@ -410,10 +439,12 @@ class ResponsiveSettingsChoice extends StatelessWidget {
   final bool selected;
   final Color color;
   final VoidCallback onTap;
+  final String? note;
 
   const ResponsiveSettingsChoice({
     super.key,
     required this.label,
+    this.note,
     required this.selected,
     required this.color,
     required this.onTap,
@@ -447,6 +478,14 @@ class ResponsiveSettingsChoice extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (note != null)
+                  Text(
+                    note!,
+                    style: TextStyle(
+                      color: color.withValues(alpha: 0.55),
+                      fontSize: 11,
+                    ),
+                  ),
                 if (selected) ...[
                   const SizedBox(width: 8),
                   const PlayerGlyphIcon(
@@ -475,7 +514,11 @@ class _SettingsRow extends StatelessWidget {
   final String? value;
   final VoidCallback onTap;
 
+  /// A switch in place of a chosen value.
+  final Widget? toggle;
+
   const _SettingsRow({
+    this.toggle,
     required this.styling,
     required this.icon,
     required this.fallbackIcon,
@@ -507,7 +550,7 @@ class _SettingsRow extends StatelessWidget {
             const TextStyle(color: Colors.white, fontSize: 13),
       ),
       trailing: value == null
-          ? null
+          ? toggle
           : ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 130),
               child: Row(

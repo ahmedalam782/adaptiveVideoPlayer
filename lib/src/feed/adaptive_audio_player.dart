@@ -8,15 +8,18 @@ import '../core/widgets/player_tokens.dart';
 import '../normal_video_player/models/video_config.dart';
 import '../normal_video_player/utils/video_format_hint.dart';
 import '../normal_video_player/utils/video_player_web_safe.dart';
+import '../normal_video_player/watch/player_custom_buttons.dart';
 import '../normal_video_player/watch/watch_overlays.dart';
+import '../normal_video_player/watch/watch_scope.dart';
 import '../normal_video_player/watch/watch_session.dart';
 
 /// A player for sound only, such as a podcast episode.
 ///
 /// It takes the same [VideoConfig] as the video player. The values that make
 /// sense without a picture are used: `videoUrl`, `headers`, `title`,
-/// `startAt`, `onProgress`, `onCompleted`, `controller`, `buttons`,
-/// `playerConfig.playback` and the texts. [startAt] jumps without asking.
+/// `startAt`, `onProgress`, `onCompleted`, `controller`, `buttons`, `preview`,
+/// `cues`, `ads`, `download`, `cast`, `drm`, `playerConfig.playback` and the
+/// texts. [startAt] jumps without asking.
 class AdaptiveAudioPlayer extends StatefulWidget {
   final VideoConfig config;
   final ImageProvider? artwork;
@@ -52,6 +55,9 @@ class _AdaptiveAudioPlayerState extends State<AdaptiveAudioPlayer> {
   void didUpdateWidget(AdaptiveAudioPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     _watch.config = _quiet;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _watch.configChanged();
+    });
     if (oldWidget.config.controller != widget.config.controller) {
       oldWidget.config.controller?.detach();
       _connect();
@@ -66,6 +72,7 @@ class _AdaptiveAudioPlayerState extends State<AdaptiveAudioPlayer> {
   void dispose() {
     widget.config.controller?.detach();
     _audio?.dispose();
+    _watch.dispose();
     super.dispose();
   }
 
@@ -97,7 +104,7 @@ class _AdaptiveAudioPlayerState extends State<AdaptiveAudioPlayer> {
       if (speed != null && speed > 0) await next.setPlaybackSpeed(speed);
       _watch.watch(next);
       _connect();
-      if (playback.autoPlay) await next.play();
+      if (playback.autoPlay && !_watch.holding) await next.play();
     } catch (error) {
       log('Audio failed: $error');
       if (!mounted || _audio != next) return;
@@ -117,7 +124,7 @@ class _AdaptiveAudioPlayerState extends State<AdaptiveAudioPlayer> {
     final config = widget.config;
     final messages = config.messages.resolveFor(context);
     final audio = _audio;
-    return Directionality(
+    final body = Directionality(
       textDirection: messages.resolveTextDirection(context),
       child: Material(
         color: const Color(0xFF0E1015),
@@ -156,6 +163,32 @@ class _AdaptiveAudioPlayerState extends State<AdaptiveAudioPlayer> {
                   ),
                 ),
         ),
+      ),
+    );
+    return WatchScope(
+      session: _watch,
+      child: Stack(
+        children: [
+          body,
+          // The lock, a question, an ad or the TV, over the whole player.
+          Positioned.fill(
+            child: ListenableBuilder(
+              listenable: _watch,
+              builder: (context, _) =>
+                  WatchOverlays.covers(_watch, showEndScreen: false)
+                  ? Directionality(
+                      textDirection: messages.resolveTextDirection(context),
+                      child: WatchOverlays(
+                        session: _watch,
+                        messages: messages,
+                        isFullScreen: false,
+                        showEndScreen: false,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -313,7 +346,7 @@ class _AudioBody extends StatelessWidget {
                 ),
               ),
             ),
-            for (final button in config.buttons ?? const <PlayerButton>[])
+            for (final button in PlayerCustomButtons.of(context))
               PlayerBarButton(
                 tooltip: button.label,
                 onTap: button.onTap,

@@ -14,6 +14,9 @@ abstract final class PlayerTokens {
   /// Used instead of [glass] when `useGlassmorphicControls` is off.
   static const Color surface = Color(0xF20E1118);
   static const Color menu = Color(0xF512151D);
+
+  /// Everything that marks an ad.
+  static const Color ad = Color(0xFFFFC53D);
   static const Color menuBorder = Color(0x17FFFFFF);
   static const Color menuHeader = Color(0xFF9AA3B2);
   static const Color live = Color(0xFFE5383F);

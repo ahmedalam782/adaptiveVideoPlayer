@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../watch/watch_scope.dart';
 import '../../../core/constants/player_events.dart';
 import '../../../youtube_player/models/youtube_player_config.dart';
 import '../../models/video_config.dart';
@@ -309,6 +310,15 @@ class MobileTopBar extends StatelessWidget {
             rtl: isRtl,
           ).audioAndSubtitlesText,
           onTap: onAudioSubtitlesPressed!,
+        ),
+      // Casting is wanted at a glance, so it is not only inside the settings.
+      if (WatchScope.maybeOf(context) case final session?
+          when session.config.cast != null)
+        MobileRoundIconButton(
+          icon: Icons.cast_rounded,
+          color: color,
+          tooltip: session.config.messages.resolveFor(context).castText,
+          onTap: session.openCastPicker,
         ),
       if (visibility.showSettingsButton && onSettingsPressed != null)
         MobileRoundIconButton(

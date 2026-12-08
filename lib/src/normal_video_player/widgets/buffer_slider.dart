@@ -1,3 +1,4 @@
+import '../../core/widgets/player_tokens.dart';
 import 'dart:ui' show ClipOp;
 import 'package:material_ui/material_ui.dart';
 import '../models/video_chapter.dart';
@@ -71,7 +72,11 @@ class GradientSliderTrackShape extends SliderTrackShape
     this.duration = Duration.zero,
     this.hoverFraction,
     this.chapters,
+    this.ads = const [],
   });
+
+  /// Where ads play, marked in amber.
+  final List<Duration> ads;
 
   final LinearGradient gradient;
   final List<DurationRange> buffered;
@@ -247,5 +252,27 @@ class GradientSliderTrackShape extends SliderTrackShape
     }
 
     context.canvas.restore();
+
+    if (duration > Duration.zero) {
+      final amber = Paint()..color = PlayerTokens.ad;
+      for (final at in ads) {
+        if (at >= duration) continue;
+        final fraction = at.inMilliseconds / duration.inMilliseconds;
+        final x = textDirection == TextDirection.rtl
+            ? trackRect.right - fraction * trackRect.width
+            : trackRect.left + fraction * trackRect.width;
+        context.canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset(x, trackRect.center.dy),
+              width: 5,
+              height: trackRect.height + 4,
+            ),
+            const Radius.circular(2),
+          ),
+          amber,
+        );
+      }
+    }
   }
 }

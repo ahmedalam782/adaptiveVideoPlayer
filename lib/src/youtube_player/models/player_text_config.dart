@@ -212,6 +212,48 @@ class PlayerTextConfig {
   /// Hint of the story reply field
   final String replyStoryText;
 
+  /// "{done} of {total} done".
+  final String completedCountText;
+
+  /// "Ad".
+  final String adText;
+
+  /// "Skip ad".
+  final String skipAdText;
+
+  /// "Skip in {seconds}".
+  final String skipAdInText;
+
+  /// "Download".
+  final String downloadText;
+
+  /// "Downloading {percent}%".
+  final String downloadingText;
+
+  /// "Downloaded".
+  final String downloadedText;
+
+  /// "Download failed".
+  final String downloadFailedText;
+
+  /// "Delete download".
+  final String removeDownloadText;
+
+  /// "Play on TV".
+  final String castText;
+
+  /// "Playing on {device}".
+  final String castingToText;
+
+  /// "Stop casting".
+  final String stopCastingText;
+
+  /// "No devices found".
+  final String noDevicesText;
+
+  /// "This device is not allowed to play this video".
+  final String deviceNotAllowedText;
+
   /// "Lock screen".
   final String lockScreenText;
 
@@ -313,6 +355,20 @@ class PlayerTextConfig {
     this.sendText = 'Send',
     this.sendingText = 'Sending…',
     this.replyStoryText = 'Reply to the story',
+    this.completedCountText = '{done} of {total} done',
+    this.adText = 'Ad',
+    this.skipAdText = 'Skip ad',
+    this.skipAdInText = 'Skip in {seconds}',
+    this.downloadText = 'Download',
+    this.downloadingText = 'Downloading {percent}%',
+    this.downloadedText = 'Downloaded',
+    this.downloadFailedText = 'Download failed',
+    this.removeDownloadText = 'Delete download',
+    this.castText = 'Play on TV',
+    this.castingToText = 'Playing on {device}',
+    this.stopCastingText = 'Stop casting',
+    this.noDevicesText = 'No devices found',
+    this.deviceNotAllowedText = 'This device is not allowed to play this video',
     this.lockScreenText = 'Lock screen',
     this.screenLockedText = 'Screen locked',
     this.tapToUnlockText = 'Tap to unlock',
@@ -483,6 +539,20 @@ class PlayerTextConfig {
     String sendText = 'إرسال',
     String sendingText = 'جارٍ الإرسال…',
     String replyStoryText = 'رد على القصة',
+    String completedCountText = '{done} من {total} مكتملة',
+    String adText = 'إعلان',
+    String skipAdText = 'تخطي الإعلان',
+    String skipAdInText = 'تخطي بعد {seconds}',
+    String downloadText = 'تنزيل',
+    String downloadingText = 'جارٍ التنزيل {percent}%',
+    String downloadedText = 'تم التنزيل',
+    String downloadFailedText = 'فشل التنزيل',
+    String removeDownloadText = 'حذف التنزيل',
+    String castText = 'العرض على التلفزيون',
+    String castingToText = 'يُعرض على {device}',
+    String stopCastingText = 'إيقاف العرض',
+    String noDevicesText = 'لا توجد أجهزة',
+    String deviceNotAllowedText = 'هذا الجهاز غير مسموح له بتشغيل الفيديو',
     String lockScreenText = 'قفل الشاشة',
     String screenLockedText = 'الشاشة مقفلة',
     String tapToUnlockText = 'اضغط لفك القفل',
@@ -564,6 +634,20 @@ class PlayerTextConfig {
          sendText: sendText,
          sendingText: sendingText,
          replyStoryText: replyStoryText,
+         completedCountText: completedCountText,
+         adText: adText,
+         skipAdText: skipAdText,
+         skipAdInText: skipAdInText,
+         downloadText: downloadText,
+         downloadingText: downloadingText,
+         downloadedText: downloadedText,
+         downloadFailedText: downloadFailedText,
+         removeDownloadText: removeDownloadText,
+         castText: castText,
+         castingToText: castingToText,
+         stopCastingText: stopCastingText,
+         noDevicesText: noDevicesText,
+         deviceNotAllowedText: deviceNotAllowedText,
          lockScreenText: lockScreenText,
          screenLockedText: screenLockedText,
          tapToUnlockText: tapToUnlockText,
@@ -1085,6 +1169,21 @@ class PlayerTextConfig {
       sendText: map['send'] ?? def.sendText,
       sendingText: map['sending'] ?? def.sendingText,
       replyStoryText: map['reply_story'] ?? def.replyStoryText,
+      completedCountText: map['completed_count'] ?? def.completedCountText,
+      adText: map['ad'] ?? def.adText,
+      skipAdText: map['skip_ad'] ?? def.skipAdText,
+      skipAdInText: map['skip_ad_in'] ?? def.skipAdInText,
+      downloadText: map['download'] ?? def.downloadText,
+      downloadingText: map['downloading'] ?? def.downloadingText,
+      downloadedText: map['downloaded'] ?? def.downloadedText,
+      downloadFailedText: map['download_failed'] ?? def.downloadFailedText,
+      removeDownloadText: map['remove_download'] ?? def.removeDownloadText,
+      castText: map['cast'] ?? def.castText,
+      castingToText: map['casting_to'] ?? def.castingToText,
+      stopCastingText: map['stop_casting'] ?? def.stopCastingText,
+      noDevicesText: map['no_devices'] ?? def.noDevicesText,
+      deviceNotAllowedText:
+          map['device_not_allowed'] ?? def.deviceNotAllowedText,
       lockScreenText: map['lock_screen'] ?? def.lockScreenText,
       screenLockedText: map['screen_locked'] ?? def.screenLockedText,
       tapToUnlockText: map['tap_to_unlock'] ?? def.tapToUnlockText,
@@ -1167,6 +1266,20 @@ class PlayerTextConfig {
       'send': sendText,
       'sending': sendingText,
       'reply_story': replyStoryText,
+      'completed_count': completedCountText,
+      'ad': adText,
+      'skip_ad': skipAdText,
+      'skip_ad_in': skipAdInText,
+      'download': downloadText,
+      'downloading': downloadingText,
+      'downloaded': downloadedText,
+      'download_failed': downloadFailedText,
+      'remove_download': removeDownloadText,
+      'cast': castText,
+      'casting_to': castingToText,
+      'stop_casting': stopCastingText,
+      'no_devices': noDevicesText,
+      'device_not_allowed': deviceNotAllowedText,
       'lock_screen': lockScreenText,
       'screen_locked': screenLockedText,
       'tap_to_unlock': tapToUnlockText,
@@ -1250,6 +1363,20 @@ class PlayerTextConfig {
     'send': 'Send',
     'sending': 'Sending…',
     'reply_story': 'Reply to the story',
+    'completed_count': '{done} of {total} done',
+    'ad': 'Ad',
+    'skip_ad': 'Skip ad',
+    'skip_ad_in': 'Skip in {seconds}',
+    'download': 'Download',
+    'downloading': 'Downloading {percent}%',
+    'downloaded': 'Downloaded',
+    'download_failed': 'Download failed',
+    'remove_download': 'Delete download',
+    'cast': 'Play on TV',
+    'casting_to': 'Playing on {device}',
+    'stop_casting': 'Stop casting',
+    'no_devices': 'No devices found',
+    'device_not_allowed': 'This device is not allowed to play this video',
     'lock_screen': 'Lock screen',
     'screen_locked': 'Screen locked',
     'tap_to_unlock': 'Tap to unlock',
@@ -1391,6 +1518,23 @@ class PlayerTextConfig {
       sendText: resolveKey('send', def.sendText),
       sendingText: resolveKey('sending', def.sendingText),
       replyStoryText: resolveKey('reply_story', def.replyStoryText),
+      completedCountText: resolveKey('completed_count', def.completedCountText),
+      adText: resolveKey('ad', def.adText),
+      skipAdText: resolveKey('skip_ad', def.skipAdText),
+      skipAdInText: resolveKey('skip_ad_in', def.skipAdInText),
+      downloadText: resolveKey('download', def.downloadText),
+      downloadingText: resolveKey('downloading', def.downloadingText),
+      downloadedText: resolveKey('downloaded', def.downloadedText),
+      downloadFailedText: resolveKey('download_failed', def.downloadFailedText),
+      removeDownloadText: resolveKey('remove_download', def.removeDownloadText),
+      castText: resolveKey('cast', def.castText),
+      castingToText: resolveKey('casting_to', def.castingToText),
+      stopCastingText: resolveKey('stop_casting', def.stopCastingText),
+      noDevicesText: resolveKey('no_devices', def.noDevicesText),
+      deviceNotAllowedText: resolveKey(
+        'device_not_allowed',
+        def.deviceNotAllowedText,
+      ),
       lockScreenText: resolveKey('lock_screen', def.lockScreenText),
       screenLockedText: resolveKey('screen_locked', def.screenLockedText),
       tapToUnlockText: resolveKey('tap_to_unlock', def.tapToUnlockText),
@@ -1525,6 +1669,23 @@ class PlayerTextConfig {
       sendText: translate('send', def.sendText),
       sendingText: translate('sending', def.sendingText),
       replyStoryText: translate('reply_story', def.replyStoryText),
+      completedCountText: translate('completed_count', def.completedCountText),
+      adText: translate('ad', def.adText),
+      skipAdText: translate('skip_ad', def.skipAdText),
+      skipAdInText: translate('skip_ad_in', def.skipAdInText),
+      downloadText: translate('download', def.downloadText),
+      downloadingText: translate('downloading', def.downloadingText),
+      downloadedText: translate('downloaded', def.downloadedText),
+      downloadFailedText: translate('download_failed', def.downloadFailedText),
+      removeDownloadText: translate('remove_download', def.removeDownloadText),
+      castText: translate('cast', def.castText),
+      castingToText: translate('casting_to', def.castingToText),
+      stopCastingText: translate('stop_casting', def.stopCastingText),
+      noDevicesText: translate('no_devices', def.noDevicesText),
+      deviceNotAllowedText: translate(
+        'device_not_allowed',
+        def.deviceNotAllowedText,
+      ),
       lockScreenText: translate('lock_screen', def.lockScreenText),
       screenLockedText: translate('screen_locked', def.screenLockedText),
       tapToUnlockText: translate('tap_to_unlock', def.tapToUnlockText),
@@ -1758,6 +1919,20 @@ class PlayerTextConfig {
     String? sendText,
     String? sendingText,
     String? replyStoryText,
+    String? completedCountText,
+    String? adText,
+    String? skipAdText,
+    String? skipAdInText,
+    String? downloadText,
+    String? downloadingText,
+    String? downloadedText,
+    String? downloadFailedText,
+    String? removeDownloadText,
+    String? castText,
+    String? castingToText,
+    String? stopCastingText,
+    String? noDevicesText,
+    String? deviceNotAllowedText,
     String? lockScreenText,
     String? screenLockedText,
     String? tapToUnlockText,
@@ -1845,6 +2020,20 @@ class PlayerTextConfig {
       sendText: sendText ?? this.sendText,
       sendingText: sendingText ?? this.sendingText,
       replyStoryText: replyStoryText ?? this.replyStoryText,
+      completedCountText: completedCountText ?? this.completedCountText,
+      adText: adText ?? this.adText,
+      skipAdText: skipAdText ?? this.skipAdText,
+      skipAdInText: skipAdInText ?? this.skipAdInText,
+      downloadText: downloadText ?? this.downloadText,
+      downloadingText: downloadingText ?? this.downloadingText,
+      downloadedText: downloadedText ?? this.downloadedText,
+      downloadFailedText: downloadFailedText ?? this.downloadFailedText,
+      removeDownloadText: removeDownloadText ?? this.removeDownloadText,
+      castText: castText ?? this.castText,
+      castingToText: castingToText ?? this.castingToText,
+      stopCastingText: stopCastingText ?? this.stopCastingText,
+      noDevicesText: noDevicesText ?? this.noDevicesText,
+      deviceNotAllowedText: deviceNotAllowedText ?? this.deviceNotAllowedText,
       lockScreenText: lockScreenText ?? this.lockScreenText,
       screenLockedText: screenLockedText ?? this.screenLockedText,
       tapToUnlockText: tapToUnlockText ?? this.tapToUnlockText,

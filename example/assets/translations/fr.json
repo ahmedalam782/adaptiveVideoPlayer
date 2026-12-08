@@ -76,5 +76,19 @@
   "next": "Suivant",
   "minimize": "Réduire",
   "webview_required": "Microsoft Edge WebView2 Runtime est requis pour lire YouTube sous Windows.",
-  "download_webview": "Télécharger WebView2 Runtime"
+  "download_webview": "Télécharger WebView2 Runtime",
+  "completed_count": "{done} sur {total} terminées",
+  "ad": "Publicité",
+  "skip_ad": "Passer la pub",
+  "skip_ad_in": "Passer dans {seconds}",
+  "download": "Télécharger",
+  "downloading": "Téléchargement {percent}%",
+  "downloaded": "Téléchargé",
+  "download_failed": "Échec du téléchargement",
+  "remove_download": "Supprimer le téléchargement",
+  "cast": "Lire sur la TV",
+  "casting_to": "Lecture sur {device}",
+  "stop_casting": "Arrêter la diffusion",
+  "no_devices": "Aucun appareil",
+  "device_not_allowed": "Cet appareil ne peut pas lire la vidéo"
 }

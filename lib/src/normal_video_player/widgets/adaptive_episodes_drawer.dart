@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'episodes_done_count.dart';
 import '../../youtube_player/models/player_style_config.dart';
 import '../../youtube_player/models/player_text_config.dart';
 import '../models/video_episode.dart';
@@ -141,6 +142,16 @@ class _ResponsiveEpisodesPanelState extends State<ResponsiveEpisodesPanel>
                         color: Colors.white,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: EpisodesDoneCount(
+                        episodes: widget.episodes,
+                        messages: PlayerTextConfig.orBuiltIn(
+                          widget.messages,
+                          rtl: isRtl,
+                        ),
                       ),
                     ),
                     if (widget.onClose != null)

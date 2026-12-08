@@ -76,5 +76,19 @@
   "next": "Sonraki",
   "minimize": "Küçült",
   "webview_required": "Windows'ta YouTube oynatmak için Microsoft Edge WebView2 Runtime gerekir.",
-  "download_webview": "WebView2 Runtime'ı indir"
+  "download_webview": "WebView2 Runtime'ı indir",
+  "completed_count": "{total} dersten {done} tamamlandı",
+  "ad": "Reklam",
+  "skip_ad": "Reklamı atla",
+  "skip_ad_in": "{seconds} sn sonra atla",
+  "download": "İndir",
+  "downloading": "İndiriliyor %{percent}",
+  "downloaded": "İndirildi",
+  "download_failed": "İndirme başarısız",
+  "remove_download": "İndirmeyi sil",
+  "cast": "TV’de oynat",
+  "casting_to": "{device} üzerinde oynatılıyor",
+  "stop_casting": "Yayını durdur",
+  "no_devices": "Cihaz bulunamadı",
+  "device_not_allowed": "Bu cihazın videoyu oynatmasına izin yok"
 }

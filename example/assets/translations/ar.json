@@ -76,5 +76,19 @@
   "next": "التالي",
   "minimize": "تصغير",
   "webview_required": "تشغيل يوتيوب على ويندوز يحتاج إلى Microsoft Edge WebView2 Runtime.",
-  "download_webview": "تنزيل WebView2 Runtime"
+  "download_webview": "تنزيل WebView2 Runtime",
+  "completed_count": "{done} من {total} مكتملة",
+  "ad": "إعلان",
+  "skip_ad": "تخطي الإعلان",
+  "skip_ad_in": "تخطي بعد {seconds}",
+  "download": "تنزيل",
+  "downloading": "جارٍ التنزيل {percent}%",
+  "downloaded": "تم التنزيل",
+  "download_failed": "فشل التنزيل",
+  "remove_download": "حذف التنزيل",
+  "cast": "العرض على التلفزيون",
+  "casting_to": "يُعرض على {device}",
+  "stop_casting": "إيقاف العرض",
+  "no_devices": "لا توجد أجهزة",
+  "device_not_allowed": "هذا الجهاز غير مسموح له بتشغيل الفيديو"
 }

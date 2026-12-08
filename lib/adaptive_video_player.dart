@@ -46,6 +46,7 @@ export 'src/feed/adaptive_video_slider.dart';
 export 'src/feed/feed_models.dart';
 export 'src/normal_video_player/adaptive_controls.dart'
     show AdaptiveControlsBuilder, SubtitleBuilder;
+export 'src/normal_video_player/download/adaptive_download_list.dart';
 export 'src/normal_video_player/models/video_config.dart';
 export 'src/normal_video_player/normal_video_player.dart';
 export 'src/normal_video_player/widgets/adaptive_audio_subtitles_popup.dart';
@@ -164,8 +165,8 @@ class _AdaptiveVideoPlayerState extends State<AdaptiveVideoPlayer> {
     super.dispose();
   }
 
-  /// Where YouTube events go, or `null` when nothing listens.
-  void Function(String event, Map<String, dynamic> data)? get _youTubeEvents {
+  /// Where player events go, or `null` when nothing listens.
+  void Function(String event, Map<String, dynamic> data)? get _events {
     final custom = widget.analyticsService ?? widget.config.analyticsService;
     if (custom != null) return (event, data) => custom.logEvent(event, data);
     return widget.config.onAnalyticsEvent;
@@ -201,16 +202,20 @@ class _AdaptiveVideoPlayerState extends State<AdaptiveVideoPlayer> {
         loadingBuilder: widget.config.loadingBuilder,
         errorBuilder: widget.config.errorBuilder,
         aspectRatio: widget.aspectRatio ?? widget.config.aspectRatio,
-        onAnalyticsEvent: _youTubeEvents,
+        onAnalyticsEvent: _events,
       );
     }
 
     // For normal videos, use NormalVideoPlayer
-    final effectiveConfig =
+    var effectiveConfig =
         (widget.aspectRatio != null &&
             widget.aspectRatio != widget.config.aspectRatio)
         ? widget.config.copyWith(aspectRatio: widget.aspectRatio)
         : widget.config;
+    if (widget.analyticsService != null ||
+        widget.config.analyticsService != null) {
+      effectiveConfig = effectiveConfig.copyWith(onAnalyticsEvent: _events);
+    }
 
     return NormalVideoPlayer(config: effectiveConfig);
   }

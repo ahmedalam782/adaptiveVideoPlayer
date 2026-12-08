@@ -21,8 +21,8 @@ abstract final class Samples {
   static const youtubeLive = 'https://www.youtube.com/watch?v=4t4AQ15yj1M';
 
   static const qualities = [
-    VideoQuality(title: '1080p', url: bunny1080),
-    VideoQuality(title: '720p', url: bunny720),
+    VideoQuality(title: '1080p', url: bunny1080, note: 'HD'),
+    VideoQuality(title: '720p', url: bunny720, note: 'HD'),
     VideoQuality(title: '360p', url: bunny360),
   ];
 
@@ -74,7 +74,7 @@ The text moves up while the controls are showing.
       number: 1,
       title: 'Getting started',
       duration: Duration(minutes: 9, seconds: 56),
-      watchedProgress: 0.8,
+      watchedProgress: 1,
       videoUrl: bunny720,
     ),
     VideoEpisode(
@@ -99,7 +99,7 @@ The text moves up while the controls are showing.
       number: 1,
       title: 'البداية',
       duration: Duration(minutes: 9, seconds: 56),
-      watchedProgress: 0.8,
+      watchedProgress: 1,
       videoUrl: bunny720,
     ),
     VideoEpisode(

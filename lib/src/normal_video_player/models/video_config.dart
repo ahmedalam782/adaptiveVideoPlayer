@@ -15,6 +15,8 @@ import 'video_episode.dart';
 import 'video_file_extension.dart';
 import 'video_quality.dart';
 import 'video_source_type.dart';
+import '../download/video_download.dart';
+import 'extra_options.dart';
 import 'watch_options.dart';
 import '../utils/video_player_web_safe.dart';
 
@@ -26,6 +28,8 @@ export 'video_episode.dart';
 export 'video_file_extension.dart';
 export 'video_quality.dart';
 export 'video_source_type.dart';
+export '../download/video_download.dart';
+export 'extra_options.dart';
 export 'watch_options.dart';
 
 /// Configuration model for the adaptive video player
@@ -185,6 +189,21 @@ class VideoConfig {
   /// Your own buttons, such as download or share.
   final List<PlayerButton>? buttons;
 
+  /// Video ads before and during the video. Direct videos only.
+  final List<VideoAd>? ads;
+
+  /// Your banners over the video at set times.
+  final List<VideoBanner>? banners;
+
+  /// Adds a download button for this video.
+  final VideoDownload? download;
+
+  /// Adds a button to play on a TV, using your casting library.
+  final CastConfig? cast;
+
+  /// Asks you whether this device may play, before it does.
+  final DrmConfig? drm;
+
   /// Drives the player from outside it.
   final AdaptivePlayerController? controller;
 
@@ -238,6 +257,11 @@ class VideoConfig {
     this.cues,
     this.seekThumbnail,
     this.buttons,
+    this.ads,
+    this.banners,
+    this.download,
+    this.cast,
+    this.drm,
     this.controller,
     this.playerConfig = const YouTubePlayerConfig(),
   });
@@ -299,6 +323,11 @@ class VideoConfig {
     List<VideoCue>? cues,
     ImageProvider? Function(Duration position)? seekThumbnail,
     List<PlayerButton>? buttons,
+    List<VideoAd>? ads,
+    List<VideoBanner>? banners,
+    VideoDownload? download,
+    CastConfig? cast,
+    DrmConfig? drm,
     AdaptivePlayerController? controller,
     YouTubePlayerConfig? playerConfig,
   }) {
@@ -350,6 +379,11 @@ class VideoConfig {
       cues: cues ?? this.cues,
       seekThumbnail: seekThumbnail ?? this.seekThumbnail,
       buttons: buttons ?? this.buttons,
+      ads: ads ?? this.ads,
+      banners: banners ?? this.banners,
+      download: download ?? this.download,
+      cast: cast ?? this.cast,
+      drm: drm ?? this.drm,
       controller: controller ?? this.controller,
       playerConfig: playerConfig ?? this.playerConfig,
     );

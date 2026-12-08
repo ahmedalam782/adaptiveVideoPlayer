@@ -3,6 +3,7 @@ import '../../core/widgets/player_tokens.dart';
 import '../../core/constants/player_events.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_chapter.dart';
+import '../models/extra_options.dart';
 import '../utils/video_player_web_safe.dart';
 import '../watch/watch_scope.dart';
 import 'adaptive_video_surface.dart';
@@ -411,6 +412,12 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                             duration: value.duration,
                             hoverFraction: _isHovered ? _hoverFraction : null,
                             chapters: widget.chapters,
+                            ads: [
+                              for (final ad
+                                  in WatchScope.maybeOf(context)?.config.ads ??
+                                      const <VideoAd>[])
+                                if (ad.at > Duration.zero) ad.at,
+                            ],
                           ),
                         ),
                         child: Slider(

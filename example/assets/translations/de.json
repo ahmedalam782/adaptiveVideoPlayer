@@ -76,5 +76,19 @@
   "next": "Weiter",
   "minimize": "Minimieren",
   "webview_required": "Für YouTube unter Windows wird Microsoft Edge WebView2 Runtime benötigt.",
-  "download_webview": "WebView2 Runtime herunterladen"
+  "download_webview": "WebView2 Runtime herunterladen",
+  "completed_count": "{done} von {total} erledigt",
+  "ad": "Werbung",
+  "skip_ad": "Werbung überspringen",
+  "skip_ad_in": "Überspringen in {seconds}",
+  "download": "Herunterladen",
+  "downloading": "Wird geladen {percent}%",
+  "downloaded": "Heruntergeladen",
+  "download_failed": "Download fehlgeschlagen",
+  "remove_download": "Download löschen",
+  "cast": "Auf dem TV abspielen",
+  "casting_to": "Wiedergabe auf {device}",
+  "stop_casting": "Übertragung beenden",
+  "no_devices": "Keine Geräte gefunden",
+  "device_not_allowed": "Dieses Gerät darf das Video nicht abspielen"
 }
