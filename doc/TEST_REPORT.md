@@ -93,7 +93,6 @@ after fullscreen. The failing order was not repeated.
 - Phones draw their own layout, so `bottomBarLayout` and `showActionsInTopBar` change nothing there.
 - In Arabic the separate-buttons layout mirrors the button order.
 - Play, pause and skip inside the mini player send no event.
-- Desktop menus open at the side of the player, not next to their buttons.
 - Linux was not tested.
 
 ## Third pass, the new features
@@ -138,3 +137,26 @@ an attempt starts while the network is still down, because that attempt hangs fo
 
 In the desktop app's built-in browser, a muted video also pauses whenever its
 pane is hidden ("paused to save power"), so web was measured in headless Chrome.
+
+## Fourth pass, the menus and the countdown
+
+Tried by hand with the sound off, after the menus were redrawn and the next
+episode countdown was added.
+
+| Case | Web (headless Chrome) | Windows (release) | Android emulator (release) |
+|------|-----------------------|-------------------|----------------------------|
+| Settings menu | card above its button, also while playing | card, English and Arabic | sheet, fullscreen and inline, Arabic |
+| Quality, speed, subtitles lists | yes | no | subtitles |
+| Audio list | no | no | yes, Arabic |
+| Countdown, then the next one plays | yes | yes, Arabic | yes, English; Arabic fill seen |
+| Mute kept on the next episode | not checked | yes | not checked |
+
+Automated, on the same code: `flutter analyze`, the package and example tests,
+and the web (wasm), Windows and Android release builds.
+
+On this PC the Android release build fails in
+`:video_player_android:lintVitalAnalyzeRelease`: Android lint crashes
+(`List.removeLast()`) while Gradle runs on Java 17. The app was built by leaving
+the lint tasks out (`./gradlew assembleRelease -x lintVitalAnalyzeRelease
+-x lintVitalReportRelease -x lintVitalRelease`). The crash is inside the lint
+tool, not in this package. Whether Java 21 avoids it was not confirmed.

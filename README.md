@@ -13,7 +13,8 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 ## 🎉 What's New in 2.1.0
 
 - **New look:** one glass control bar on desktop and tablet, a matching phone layout, and a new rounded icon set. Your own icons, colors, texts and controls still replace any of it.
-- **Next episode card:** in the last 20 seconds it sits in the bottom corner, right in English and left in Arabic, with **Watch credits** next to it.
+- **Next episode card:** in the last 20 seconds it sits in the bottom corner, right in English and left in Arabic, with **Watch credits** next to it. Set `nextEpisodeCountdown` and a fill crosses the button, then the next episode starts by itself.
+- **Simpler menus:** quality, speed, subtitles, audio, loop and settings are short lists, a card above its button in a window and a bottom sheet on phones.
 - **Arabic built in:** an Arabic app gets Arabic player texts without passing any.
 - **Switch videos in place:** pass a new `videoUrl` and the same player plays it, staying in fullscreen.
 - **Watching features:** resume, skip intro, questions at set times, free preview lock, watermark, end screen, poster, request headers, progress callbacks and your own buttons.
@@ -53,7 +54,7 @@ Run it with `cd example && flutter run`. Each row is one page of the app.
 | Plain video | Play, seek, speed, fullscreen, picture-in-picture | [Quick Start](#-quick-start) |
 | Quality and subtitles | Quality picker, SRT/VTT subtitles, speed | [1](#1-quality-picker-video-chapters--multi-language-subtitles) |
 | Course | Lessons, chapters, next lesson | [9](#9-course-lessons-and-chapters) |
-| Series | Seasons, episodes, audio tracks, next episode card | [6](#6-series-episodes-and-audio-tracks) |
+| Series | Seasons, episodes, audio tracks, next episode card and countdown | [6](#6-series-episodes-and-audio-tracks) |
 | Watching features | Resume, skip intro, question, free preview, watermark, end screen | [14](#14-resume-skip-intro-questions-and-more) |
 | Control from outside | `AdaptivePlayerController` | [15](#15-control-the-player-from-your-code) |
 | Ads, TV and offline | Ads, banner, TV list, download, device check | [16](#16-ads-banners-and-offline-download), [17](#17-tv-casting-and-device-check) |
@@ -95,7 +96,7 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 
 | Episodes | Settings |
 |:---:|:---:|
-| ![Web episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-episodes.jpg) | ![Web quality and subtitle menu](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-settings.jpg) |
+| ![Web episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-episodes.jpg) | ![Web settings menu above its button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-settings.jpg) |
 
 | Next episode |
 |:---:|
@@ -113,7 +114,7 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 
 | Settings | Lessons |
 |:---:|:---:|
-| ![Windows quality and subtitle menu](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-settings.jpg) | ![Windows lesson list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-episodes.jpg) |
+| ![Windows settings menu above its button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-settings.jpg) | ![Windows lesson list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-episodes.jpg) |
 
 | Fullscreen |
 |:---:|
@@ -139,9 +140,9 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 |:---:|:---:|:---:|
 | ![Android live stream with LIVE badge and viewer count](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-live.jpg) | ![Android error screen with Retry in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-error-arabic.jpg) | ![Android locked screen in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-lock-arabic.jpg) |
 
-| Audio and subtitles | Quality and subtitles (Arabic) | Episodes (Arabic) |
+| Audio and subtitles (Arabic) | Quality (Arabic) | Episodes (Arabic) |
 |:---:|:---:|:---:|
-| ![Android audio and subtitle menu](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-audio-subtitles.jpg) | ![Android quality and subtitle sheet in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-quality-arabic.jpg) | ![Android episode list in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes-arabic.jpg) |
+| ![Android settings sheet with subtitles and audio in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-audio-subtitles.jpg) | ![Android settings sheet with quality and speed in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-quality-arabic.jpg) | ![Android episode list in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes-arabic.jpg) |
 
 | YouTube live |
 |:---:|
@@ -597,6 +598,12 @@ AdaptiveVideoPlayer(
     episodes: episodes, // List<VideoEpisode>
     currentEpisode: episode,
     onEpisodeSelected: (picked) => setState(() => episode = picked),
+    playerConfig: const YouTubePlayerConfig(
+      playback: PlayerPlaybackConfig(
+        // Move to the next episode by itself. Leave it out to wait for a tap.
+        nextEpisodeCountdown: Duration(seconds: 10),
+      ),
+    ),
     audioTracks: const [
       AudioTrack(id: 'ar', label: 'العربية'),
       AudioTrack(id: 'en', label: 'English'),
@@ -1103,7 +1110,7 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 - [x] Timeline hover and scrub preview
 - [x] Video Chapters (`VideoChapter`) with segmented progress bar markers
 - [x] Netflix-style Episodes Drawer with thumbnail progress bars
-- [x] Dual-column Audio Tracks & Subtitles modal
+- [x] Audio track and subtitle menus
 - [x] Anti-Screen Capture Shield (`preventScreenCapture: true`)
 - [x] Persistent Disk Caching for offline replay (`CachedVideoPlayerPlus`)
 - [x] In-Memory Bytes Playback (`videoBytes`)

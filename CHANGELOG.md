@@ -28,6 +28,7 @@
 - **Example:** Rewritten as a list of cases. Each page sends only the data for its case and lists the events the player calls back.
 - **Fixed:** The next button shows only when there is a next episode in `episodes` or you pass `onNextEpisode`.
 - **Fixed:** The title is drawn once. The bottom bar shows it only when the top row does not, such as in fullscreen.
+- **Smaller download:** Old design images and unused fonts are left out of the published package, which goes from about 15 MB to under 1 MB.
 - **Fixed:** Live videos no longer show the speed control.
 - **Fixed:** A `qualities` list no longer turns a live video off. The player is live when `VideoConfig.isLive` or the selected `VideoQuality.isLive` is `true`.
 - **Changed:** In `video_initialized`, `duration` can now be `null`, for live and unknown lengths, where it used to be a number. Read it as `int?`.

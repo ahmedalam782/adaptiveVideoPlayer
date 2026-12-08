@@ -3,9 +3,24 @@
 > **ليك يا أحمد:** على الماك اعمل `git pull`، افتح شات جديد في فولدر المشروع،
 > واكتب: **"اقرأ `doc/IOS_MACOS_HANDOFF.md` ونفّذه"**.
 
-2.1.0 was tested on web (Chrome), Windows and an Android emulator. See
+2.1.0 was tested on web (Chrome), Windows and an Android emulator, last with
+the new menus and the next episode countdown. See
 [TEST_REPORT.md](TEST_REPORT.md). Nothing was built or run on iOS, macOS or
 Linux. This file is the brief for doing iOS and macOS on a Mac.
+
+Before starting, check that the pull brought the countdown:
+`git log --oneline -8` should include "feat: count down to the next episode".
+If it does not, the Windows commits were not pushed yet; tell Ahmed.
+
+## After iOS and macOS: publishing
+
+2.1.0 is not on pub.dev yet. When the Apple work is done and Ahmed says so:
+
+1. `flutter pub publish --dry-run` (about 700 KB, no warnings).
+2. Update `CHANGELOG.md` and `doc/RELEASE_NOTES.md` with the Apple results.
+3. Tag and publish only after he asks for it.
+
+The README screenshots are loaded from `master`, so push before publishing.
 
 ## How to work with Ahmed
 
@@ -209,6 +224,7 @@ xcrun simctl status_bar booted override --time 9:30 --batteryLevel 100 --battery
 Listed under "Seen and left as it is" in [TEST_REPORT.md](TEST_REPORT.md).
 Ask Ahmed which of them to take on.
 
-The images in `assets/release/` are the old concept designs. The README no
-longer shows them, but they are still in the published package and are linked
-from `doc/PLATFORM_DESIGNS.md`. Ask before deleting them.
+The images in `assets/release/` are the old concept designs. `.pubignore` now
+leaves them, and the unused fonts, out of the published package. They are still
+in the repository and linked from `doc/PLATFORM_DESIGNS.md`. Ask before
+deleting them.

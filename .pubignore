@@ -6,3 +6,5 @@ build/
 coverage/
 assets/demo/
 assets/screenshots/
+assets/release/
+assets/fonts/
