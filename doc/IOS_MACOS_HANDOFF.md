@@ -69,7 +69,7 @@ Every card on the example's home screen, on an iPhone, an iPad and macOS.
 |---|---|
 | Plain video | Play, pause, seek, double-tap skip, hold for 2x, speed, fullscreen, rotate |
 | Quality and subtitles | Switch quality while playing and paused; switch language while paused; subtitles in fullscreen and in PiP |
-| Course | Chapters on the timeline, lesson list, next lesson, next lesson while fullscreen |
+| Course | Chapters on the timeline, lesson list, next lesson, next lesson while fullscreen, next episode card in the last 20 s (right in English, left in Arabic, clear of the control bar) |
 | Series | Next episode starts at zero and keeps playing, audio track list |
 | Live stream | LIVE badge, viewer count, no speed control |
 | Loading, error, gestures | Broken link shows Retry; airplane mode while playing, then back |

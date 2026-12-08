@@ -5,7 +5,7 @@
 - **Changed defaults:** `bottomBarLayout` is now `BottomBarLayout.inline`; the accent is `#4D8DFF` with a white thumb; loading and error colors are white.
 - **Changed defaults:** `mirrorProgressBarInRtl` is now `false`, so media controls stay left to right in Arabic. Set it to `true` to mirror them.
 - **Changed:** The next episode card now sits in the bottom corner (right in English, left in Arabic) on phones, tablets and desktop, in the last 20 seconds, with **Watch credits** to dismiss it. Before, phones showed it in the middle of the video and desktop did not show it.
-- **Added:** Built-in Arabic. When the player is Arabic, texts you did not set are Arabic.
+- **Changed:** Built-in Arabic. When the player is Arabic, every text still at its English default is shown in Arabic. An Arabic app that wants English passes `PlayerTextConfig.english()`.
 - **Added:** `PlayerTextConfig` fields `watchCreditsText`, `seasonText`, `previousText`, `nextText`, `minimizeText`, `webViewRequiredText` and `downloadWebViewText`. `PlayerTextConfig.arabic()` is no longer deprecated.
 - **Fixed (Arabic):** Web mini player tooltips, the WebView2 message, the season label and the speed menu were English.
 - **Fixed (Example):** Picking a language without a translation file no longer stops the app on an error screen, and its sample titles are Arabic in Arabic.

@@ -18,7 +18,7 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 - **Switch videos in place:** pass a new `videoUrl` and the same player plays it, staying in fullscreen.
 - **Analytics for YouTube too:** `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events.
 - **Many fixes** on Android, Windows and web: picture-in-picture, fullscreen, the Back button, Arabic layout, subtitles, network errors and players left running after you leave the page.
-- **Check before you upgrade:** the control bar is now `BottomBarLayout.inline`, media controls stay left to right in Arabic, and `video_initialized` can send a `null` duration.
+- **Check before you upgrade:** the control bar is now `BottomBarLayout.inline`, media controls stay left to right in Arabic, an Arabic app now gets Arabic player texts (`PlayerTextConfig.english()` keeps English), and `video_initialized` can send a `null` duration.
 
 [Full CHANGELOG →](CHANGELOG.md) · [What was tested and how →](doc/TEST_REPORT.md)
 
@@ -649,9 +649,7 @@ AdaptiveVideoPlayer(
 | `bottomBarLayout` | `BottomBarLayout` | `inline` | Desktop and tablet bar layout. Phones use their own layout |
 
 #### PlayerTextConfig
-When the player's language is Arabic, every text you leave at its default is shown in Arabic. A text you pass is always kept. Other languages come from you.
-
-Defaults strictly to English (`PlayerTextConfig()`), allowing host applications to supply any language and text direction via `PlayerTextConfig.fromMap()` or custom translations (see `example/lib/languages/` for modular language file examples):
+The defaults are English. When the player is Arabic (your app's locale, or `languageCode: 'ar'`), every text still at its English default is shown in Arabic. To keep English in an Arabic app, use `PlayerTextConfig.english()`. For any other language, or your own wording, use `PlayerTextConfig.fromMap()` (see `example/assets/translations/` for language file examples):
 
 | Property | Type | Default | Description |
 |---|---|---|---|

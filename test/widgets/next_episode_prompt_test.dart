@@ -249,6 +249,16 @@ void main() {
       expect(texts.nextEpisodeText, 'الحلقة التالية');
     });
 
+    testWidgets('english() keeps English in an Arabic app', (tester) async {
+      final texts = await resolve(
+        tester,
+        const PlayerTextConfig.english(),
+        locale: const Locale('ar'),
+        direction: TextDirection.rtl,
+      );
+      expect(texts.nextEpisodeText, 'Next Episode');
+    });
+
     testWidgets('English stays English', (tester) async {
       final texts = await resolve(tester, const PlayerTextConfig());
       expect(texts.nextEpisodeText, 'Next Episode');
