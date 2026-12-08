@@ -184,7 +184,7 @@ class AdaptivePlayerSettingsSheetState
           PlayerMenuHeader(title: text.loopVideoText, onBack: back),
           for (final on in const [false, true])
             choice(
-              on ? text.onText : text.offText,
+              on ? text.loopOnText : text.loopOffText,
               selected: looping == on,
               onPick: () => widget.controller?.setLooping(on),
             ),
@@ -302,8 +302,8 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
             fallbackIcon: Icons.repeat_rounded,
             title: messages.loopVideoText,
             value: controller.value.isLooping
-                ? messages.onText
-                : messages.offText,
+                ? messages.loopOnText
+                : messages.loopOffText,
             onTap: () => onOpen(SettingsPage.loop),
           ),
         if (settings.showCustomButtons)

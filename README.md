@@ -994,8 +994,9 @@ The defaults are English. When the player is Arabic (your app's locale, or `lang
 | `playbackSpeedText` | `String` | `"Speed"` | Speed menu title |
 | `autoText` | `String` | `"Auto"` | Automatic resolution option |
 | `subtitlesText` | `String` | `"Subtitles"` | Subtitles menu title |
-| `offText` | `String` | `"Off"` | Subtitles off, and loop off |
-| `onText` | `String` | `"On"` | Loop on |
+| `offText` | `String` | `"Off"` | Subtitles off |
+| `loopOnText` | `String` | `"On"` | Loop on |
+| `loopOffText` | `String` | `"Off"` | Loop off |
 | `noQualitiesAvailableText` | `String` | `"No qualities available"` | Notice when no resolutions exist |
 | `noSubtitlesAvailableText` | `String` | `"No subtitles available"` | Notice when no subtitles exist |
 | `skipBackwardText` | `String` | `"Rewind 10s"` | Tooltip for `-10s` button |
