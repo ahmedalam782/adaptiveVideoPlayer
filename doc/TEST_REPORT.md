@@ -41,6 +41,9 @@ Run on Windows 11 before the 2.1.0 merge. iOS, macOS and Linux were not tested.
 | 24 | Android PiP | Subtitles filled most of the Picture-in-Picture window. | Scaled down with the window. |
 | 25 | All | The episode rail showed two icons on top of each other when there was no thumbnail. | Only the play icon. |
 | 26 | All | With the video paused, fullscreen had no subtitle and a new language kept the old line until play. | The current line shows at once. |
+| 27 | Phones, desktop | The next episode card floated in the middle of the video on phones and was missing on desktop. | Bottom corner on every layout, above the control bar. |
+| 28 | All, Arabic | Some texts stayed English: next episode, season, speed menu, web mini player and WebView2 message. | Arabic is built in. |
+| 29 | Example | Picking a language with no translation file stopped the app on an error screen. | Only languages with a file are listed. |
 
 ## Tried by hand
 

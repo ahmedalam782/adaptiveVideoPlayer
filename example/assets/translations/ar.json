@@ -1,4 +1,6 @@
 {
+  "select_language": "اختار اللغة",
+  "translations_note": "الكلام جاي من ملفات JSON اللي في assets/translations.",
   "player_settings": "إعدادات المشغل",
   "auto_play": "التشغيل التلقائي",
   "loop_video": "تكرار الفيديو",
@@ -41,5 +43,12 @@
   "audio": "الصوت",
   "now_playing": "يعرض الآن",
   "audio_description": "الوصف الصوتي",
-  "audio_and_subtitles": "الصوت والترجمة"
+  "audio_and_subtitles": "الصوت والترجمة",
+  "watch_credits": "مشاهدة الشارة",
+  "season": "موسم",
+  "previous": "السابق",
+  "next": "التالي",
+  "minimize": "تصغير",
+  "webview_required": "تشغيل يوتيوب على ويندوز يحتاج إلى Microsoft Edge WebView2 Runtime.",
+  "download_webview": "تنزيل WebView2 Runtime"
 }

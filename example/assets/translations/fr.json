@@ -1,4 +1,6 @@
 {
+  "select_language": "Choisir la langue",
+  "translations_note": "Les textes viennent des fichiers JSON de assets/translations.",
   "player_settings": "Paramètres du lecteur",
   "auto_play": "Lecture automatique",
   "loop_video": "Répéter la vidéo",
@@ -41,5 +43,12 @@
   "audio": "Audio",
   "now_playing": "En cours de lecture",
   "audio_description": "Audiodescription",
-  "audio_and_subtitles": "Audio et sous-titres"
+  "audio_and_subtitles": "Audio et sous-titres",
+  "watch_credits": "Voir le générique",
+  "season": "Saison",
+  "previous": "Précédent",
+  "next": "Suivant",
+  "minimize": "Réduire",
+  "webview_required": "Microsoft Edge WebView2 Runtime est requis pour lire YouTube sous Windows.",
+  "download_webview": "Télécharger WebView2 Runtime"
 }

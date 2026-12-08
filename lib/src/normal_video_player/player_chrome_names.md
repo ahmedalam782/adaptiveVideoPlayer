@@ -19,7 +19,7 @@ Two designs. Edit the class with the matching prefix.
 | `MobileRoundIconButton` | `widgets/mobile/mobile_player_chrome.dart` |
 | `MobileBrightnessSlider` | `widgets/mobile/mobile_player_chrome.dart` |
 | `MobileScreenLockBadge` | `widgets/mobile/mobile_screen_lock_badge.dart` |
-| `MobileNextEpisodePrompt` | `widgets/mobile/mobile_next_episode_prompt.dart` |
+| `NextEpisodePrompt` | `widgets/next_episode_prompt.dart` |
 
 ## Responsive (Windows, web, tablet)
 

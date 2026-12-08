@@ -64,7 +64,9 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
     with YouTubePlayerPipMixin, YouTubePlayerWebIframeMixin {
   late YoutubePlayerCubit _cubit;
   bool _hasError = false;
-  String _errorMessage = '';
+
+  /// Read when the error is drawn, so it follows the app's language.
+  String Function(PlayerTextConfig text) _errorText = (_) => '';
   String? _videoId;
   bool _isControllerDisposed = false;
   late final YouTubeEventReporter _events = YouTubeEventReporter(
@@ -222,7 +224,7 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
         if (mounted) {
           setState(() {
             _hasError = true;
-            _errorMessage = _cfg.text.invalidYoutubeUrlText;
+            _errorText = (text) => text.invalidYoutubeUrlText;
           });
         }
         return;
@@ -239,7 +241,7 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
       if (mounted) {
         setState(() {
           _hasError = true;
-          _errorMessage = _cfg.text.videoLoadFailedText;
+          _errorText = (text) => text.videoLoadFailedText;
         });
       }
     }
@@ -247,27 +249,9 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
 
   @override
   YouTubePlayerConfig resolveEffectiveConfig(BuildContext context) {
-    final ambientDirection = Directionality.maybeOf(context);
-    final resolvedDir = _cfg.text.resolveTextDirection(
-      context,
-      ambientDirection: ambientDirection,
-    );
-    final resolvedLang = _cfg.text.resolveLanguageCode(
-      context,
-      ambientDirection: ambientDirection,
-    );
-
-    if (_cfg.text.textDirection == resolvedDir &&
-        _cfg.text.languageCode == resolvedLang) {
-      return _cfg;
-    }
-
     return YouTubePlayerConfig(
       style: _cfg.style,
-      text: _cfg.text.copyWith(
-        languageCode: resolvedLang,
-        textDirection: resolvedDir,
-      ),
+      text: _cfg.text.resolveFor(context),
       visibility: _cfg.visibility,
       playback: _cfg.playback,
       loadingBuilder: _cfg.loadingBuilder,
@@ -290,12 +274,13 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
   @override
   Widget build(BuildContext context) {
     if (_hasError) {
+      final errorMessage = _errorText(_cfg.text.resolveFor(context));
       return (widget.errorBuilder ?? _cfg.errorBuilder)?.call(
             context,
-            _errorMessage,
+            errorMessage,
           ) ??
           PlayerErrorWidget(
-            errorMessage: _errorMessage,
+            errorMessage: errorMessage,
             errorIconColor: _cfg.style.errorIconColor,
             backgroundColor: _cfg.style.backgroundColor,
             textColor: _cfg.style.textColor,

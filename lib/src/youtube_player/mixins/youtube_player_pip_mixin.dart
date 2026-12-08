@@ -113,6 +113,7 @@ mixin YouTubePlayerPipMixin on State<YouTubeVideoPlayer> {
                           initialCaption: isCaptionEnabled,
                           expandTooltip: currentText.expandPlayerText,
                           closeTooltip: currentText.closeMiniPlayerText,
+                          text: currentText,
                         )
                       : Material(
                           color: Colors.black,

@@ -89,8 +89,9 @@ class PlayerChromeUtils {
     required String season,
     required bool isRtl,
     required String episodesLabel,
+    String? seasonWord,
   }) {
     if (season.isEmpty) return episodesLabel;
-    return isRtl ? 'موسم $season' : 'Season $season';
+    return '${seasonWord ?? (isRtl ? 'موسم' : 'Season')} $season';
   }
 }

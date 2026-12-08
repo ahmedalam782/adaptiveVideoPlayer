@@ -58,6 +58,16 @@ The text moves up while the controls are showing.
     VideoChapter(title: 'Summary', startTime: Duration(minutes: 8)),
   ];
 
+  static const chaptersAr = [
+    VideoChapter(title: 'المقدمة', startTime: Duration.zero),
+    VideoChapter(
+      title: 'التجهيز',
+      startTime: Duration(minutes: 1, seconds: 30),
+    ),
+    VideoChapter(title: 'التطبيق', startTime: Duration(minutes: 4)),
+    VideoChapter(title: 'الملخص', startTime: Duration(minutes: 8)),
+  ];
+
   static const lessons = [
     VideoEpisode(
       id: 'lesson-1',
@@ -78,6 +88,31 @@ The text moves up while the controls are showing.
       id: 'lesson-3',
       number: 3,
       title: 'Going further',
+      duration: Duration(minutes: 9, seconds: 56),
+      videoUrl: bunny360,
+    ),
+  ];
+
+  static const lessonsAr = [
+    VideoEpisode(
+      id: 'lesson-1',
+      number: 1,
+      title: 'البداية',
+      duration: Duration(minutes: 9, seconds: 56),
+      watchedProgress: 0.8,
+      videoUrl: bunny720,
+    ),
+    VideoEpisode(
+      id: 'lesson-2',
+      number: 2,
+      title: 'أول مشروع',
+      duration: Duration(seconds: 46),
+      videoUrl: oceans,
+    ),
+    VideoEpisode(
+      id: 'lesson-3',
+      number: 3,
+      title: 'خطوة أبعد',
       duration: Duration(minutes: 9, seconds: 56),
       videoUrl: bunny360,
     ),
@@ -108,6 +143,37 @@ The text moves up while the controls are showing.
       number: 3,
       title: 'The return',
       description: 'The second season opens back in the meadow.',
+      duration: Duration(minutes: 9, seconds: 56),
+      videoUrl: bunny1080,
+      extra: {'season': '2'},
+    ),
+  ];
+
+  static const episodesAr = [
+    VideoEpisode(
+      id: 's1e1',
+      number: 1,
+      title: 'المرعى',
+      description: 'صباح هادي مش هيفضل هادي.',
+      duration: Duration(minutes: 9, seconds: 56),
+      watchedProgress: 0.4,
+      videoUrl: bunny720,
+      extra: {'season': '1'},
+    ),
+    VideoEpisode(
+      id: 's1e2',
+      number: 2,
+      title: 'المحيط',
+      description: 'الحياة على الساحل.',
+      duration: Duration(seconds: 46),
+      videoUrl: oceans,
+      extra: {'season': '1'},
+    ),
+    VideoEpisode(
+      id: 's2e1',
+      number: 3,
+      title: 'الرجوع',
+      description: 'الموسم التاني بيبدأ في المرعى من تاني.',
       duration: Duration(minutes: 9, seconds: 56),
       videoUrl: bunny1080,
       extra: {'season': '2'},

@@ -26,7 +26,9 @@ Widget _choice(String label, bool selected, VoidCallback onTap) => ChoiceChip(
   // "2. First project" would read as "First project .2" in Arabic.
   label: Text(
     label,
-    textDirection: label.startsWith(RegExp(r'\d')) ? TextDirection.ltr : null,
+    textDirection: label.startsWith(RegExp(r'\d[^\u0600-\u06FF]*$'))
+        ? TextDirection.ltr
+        : null,
   ),
   selected: selected,
   onSelected: (_) => onTap(),
@@ -74,7 +76,7 @@ class OptionsCase extends StatelessWidget {
       text: _playerText(context),
       config: (kit) => VideoConfig(
         videoUrl: Samples.bunny720,
-        title: 'Big Buck Bunny',
+        title: _say(context, 'Big Buck Bunny', 'الأرنب الكبير'),
         qualities: Samples.qualities,
         initialQuality: Samples.qualities[1],
         subtitles: Samples.subtitles,
@@ -99,7 +101,10 @@ class _CourseCaseState extends State<CourseCase> {
 
   @override
   Widget build(BuildContext context) {
-    final lesson = Samples.lessons[_lesson];
+    final arabic = context.locale.languageCode == 'ar';
+    final lessons = arabic ? Samples.lessonsAr : Samples.lessons;
+    final chapters = arabic ? Samples.chaptersAr : Samples.chapters;
+    final lesson = lessons[_lesson];
     return CasePage(
       title: _say(context, 'Course', 'كورس'),
       note: _say(
@@ -109,9 +114,9 @@ class _CourseCaseState extends State<CourseCase> {
       ),
       text: _playerText(context),
       controls: [
-        for (var i = 0; i < Samples.lessons.length; i++)
+        for (var i = 0; i < lessons.length; i++)
           _choice(
-            '${i + 1}. ${Samples.lessons[i].title}',
+            '${i + 1}. ${lessons[i].title}',
             i == _lesson,
             () => setState(() => _lesson = i),
           ),
@@ -121,16 +126,16 @@ class _CourseCaseState extends State<CourseCase> {
         title: lesson.title,
         // The chapter times only fit the long lessons.
         chapters: lesson.duration! > const Duration(minutes: 8)
-            ? Samples.chapters
+            ? chapters
             : null,
-        episodes: Samples.lessons,
+        episodes: lessons,
         currentEpisode: lesson,
         onEpisodeSelected: (picked) {
           kit.log('onEpisodeSelected', {'id': picked.id});
-          setState(() => _lesson = Samples.lessons.indexOf(picked));
+          setState(() => _lesson = lessons.indexOf(picked));
         },
         // onEpisodeSelected follows this call and changes the lesson.
-        onNextEpisode: _lesson < Samples.lessons.length - 1
+        onNextEpisode: _lesson < lessons.length - 1
             ? () => kit.log('onNextEpisode')
             : null,
         onAnalyticsEvent: kit.log,
@@ -149,11 +154,15 @@ class SeriesCase extends StatefulWidget {
 }
 
 class _SeriesCaseState extends State<SeriesCase> {
-  VideoEpisode _episode = Samples.episodes.first;
+  int _episode = 0;
   AudioTrack _audio = Samples.audioTracks.first;
 
   @override
   Widget build(BuildContext context) {
+    final episodes = context.locale.languageCode == 'ar'
+        ? Samples.episodesAr
+        : Samples.episodes;
+    final episode = episodes[_episode];
     return CasePage(
       title: _say(context, 'Series', 'مسلسل'),
       note: _say(
@@ -163,16 +172,16 @@ class _SeriesCaseState extends State<SeriesCase> {
       ),
       text: _playerText(context),
       config: (kit) => VideoConfig(
-        videoUrl: _episode.videoUrl!,
-        title: _episode.title,
-        episodes: Samples.episodes,
-        currentEpisode: _episode,
+        videoUrl: episode.videoUrl!,
+        title: episode.title,
+        episodes: episodes,
+        currentEpisode: episode,
         onEpisodeSelected: (picked) {
           kit.log('onEpisodeSelected', {'id': picked.id});
-          setState(() => _episode = picked);
+          setState(() => _episode = episodes.indexOf(picked));
         },
         // onEpisodeSelected follows this call and changes the episode.
-        onNextEpisode: _episode != Samples.episodes.last
+        onNextEpisode: _episode < episodes.length - 1
             ? () => kit.log('onNextEpisode')
             : null,
         audioTracks: Samples.audioTracks,
@@ -283,7 +292,7 @@ class MiniPlayerCase extends StatelessWidget {
       text: _playerText(context),
       config: (kit) => VideoConfig(
         videoUrl: Samples.bunny720,
-        title: 'Big Buck Bunny',
+        title: _say(context, 'Big Buck Bunny', 'الأرنب الكبير'),
         autoPipOnBackground: true,
         onAnalyticsEvent: kit.log,
         playerConfig: YouTubePlayerConfig(text: kit.text),
@@ -422,7 +431,7 @@ class _CustomizeCaseState extends State<CustomizeCase> {
       ],
       config: (kit) => VideoConfig(
         videoUrl: Samples.bunny720,
-        title: 'Big Buck Bunny',
+        title: _say(context, 'Big Buck Bunny', 'الأرنب الكبير'),
         qualities: Samples.qualities,
         initialQuality: Samples.qualities[1],
         onAnalyticsEvent: kit.log,

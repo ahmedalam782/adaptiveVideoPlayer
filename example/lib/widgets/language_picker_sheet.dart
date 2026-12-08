@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 /// Descriptor for a supported language in the application.
@@ -28,24 +29,7 @@ const List<AppLanguage> supportedLanguages = [
   AppLanguage(code: 'es', englishName: 'Spanish', nativeName: 'Español'),
   AppLanguage(code: 'fr', englishName: 'French', nativeName: 'Français'),
   AppLanguage(code: 'de', englishName: 'German', nativeName: 'Deutsch'),
-  AppLanguage(
-    code: 'zh',
-    englishName: 'Chinese (Simplified)',
-    nativeName: '简体中文',
-  ),
-  AppLanguage(code: 'ja', englishName: 'Japanese', nativeName: '日本語'),
-  AppLanguage(code: 'ko', englishName: 'Korean', nativeName: '한국어'),
-  AppLanguage(code: 'ru', englishName: 'Russian', nativeName: 'Русский'),
-  AppLanguage(code: 'pt', englishName: 'Portuguese', nativeName: 'Português'),
-  AppLanguage(code: 'hi', englishName: 'Hindi', nativeName: 'हिन्दी'),
   AppLanguage(code: 'tr', englishName: 'Turkish', nativeName: 'Türkçe'),
-  AppLanguage(code: 'it', englishName: 'Italian', nativeName: 'Italiano'),
-  AppLanguage(code: 'ur', englishName: 'Urdu', nativeName: 'اردو', isRtl: true),
-  AppLanguage(
-    code: 'id',
-    englishName: 'Indonesian',
-    nativeName: 'Bahasa Indonesia',
-  ),
 ];
 
 /// A luxury glassmorphic modal bottom sheet for picking the app / player display language.
@@ -114,9 +98,9 @@ class LanguagePickerSheet extends StatelessWidget {
                         size: 24,
                       ),
                       const SizedBox(width: 12),
-                      const Text(
-                        'Select Player Language',
-                        style: TextStyle(
+                      Text(
+                        'select_language'.tr(),
+                        style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -134,8 +118,7 @@ class LanguagePickerSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Translations are powered by easy_localization JSON files in assets/translations/.',
-                    textDirection: TextDirection.ltr,
+                    'translations_note'.tr(),
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.white.withValues(alpha: 0.6),

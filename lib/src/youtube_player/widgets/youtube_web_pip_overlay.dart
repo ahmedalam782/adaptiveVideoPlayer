@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/player_strings.dart';
+import '../models/player_text_config.dart';
 import '../utils/youtube_web_export.dart';
 import 'youtube_web_iframe_view.dart';
 import '../../core/widgets/player_glyphs.dart';
@@ -21,6 +22,7 @@ class YouTubeWebPipOverlay extends StatefulWidget {
   final bool initialCaption;
   final String expandTooltip;
   final String closeTooltip;
+  final PlayerTextConfig text;
 
   const YouTubeWebPipOverlay({
     super.key,
@@ -33,6 +35,7 @@ class YouTubeWebPipOverlay extends StatefulWidget {
     this.initialCaption = true,
     this.expandTooltip = PlayerStrings.expand,
     this.closeTooltip = PlayerStrings.close,
+    this.text = const PlayerTextConfig(),
   });
 
   @override
@@ -262,7 +265,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                     Icons.aspect_ratio_rounded,
                     color: Colors.white,
                   ),
-                  tooltip: 'Restore',
+                  tooltip: widget.text.restorePlayerText,
                   onPressed: () => setState(() => _isMinimized = false),
                 ),
                 IconButton(
@@ -384,7 +387,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                         _buildHeaderButton(
                           icon: Icons.remove_rounded,
                           size: 18,
-                          tooltip: 'Minimize',
+                          tooltip: widget.text.minimizeText,
                           onTap: () => setState(() => _isMinimized = true),
                         ),
                         const SizedBox(width: 4),
@@ -431,7 +434,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                           _buildCircleActionButton(
                             icon: Icons.replay_10_rounded,
                             size: 26,
-                            tooltip: '-10s',
+                            tooltip: widget.text.skipBackwardText,
                             onTap: () => _seekBy(-10),
                           ),
                           const SizedBox(width: 24),
@@ -460,7 +463,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                           _buildCircleActionButton(
                             icon: Icons.forward_10_rounded,
                             size: 26,
-                            tooltip: '+10s',
+                            tooltip: widget.text.skipForwardText,
                             onTap: () => _seekBy(10),
                           ),
                         ],
@@ -506,7 +509,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                               _buildBottomIconButton(
                                 icon: Icons.skip_previous_rounded,
                                 size: 20,
-                                tooltip: 'Previous',
+                                tooltip: widget.text.previousText,
                                 onTap: _skipPrevious,
                               ),
                               Expanded(
@@ -542,7 +545,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                               _buildBottomIconButton(
                                 icon: Icons.skip_next_rounded,
                                 size: 20,
-                                tooltip: 'Next',
+                                tooltip: widget.text.nextText,
                                 onTap: _skipNext,
                               ),
                             ],
@@ -577,7 +580,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                                   color: _isCaptionEnabled
                                       ? const Color(0xFF8AB4F8)
                                       : Colors.white,
-                                  tooltip: 'Subtitles',
+                                  tooltip: widget.text.subtitlesText,
                                   onTap: _toggleCaption,
                                 ),
                               ],

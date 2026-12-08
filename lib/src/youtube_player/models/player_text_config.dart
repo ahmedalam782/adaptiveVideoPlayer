@@ -4,8 +4,8 @@ import '../../core/constants/player_strings.dart';
 
 /// Configuration model for player localization, text labels, and error messages (SRP).
 ///
-/// In the package, all labels and error messages default strictly to English ('en').
-/// Host applications can supply any language, text direction, or wording they need
+/// Labels default to English. In an Arabic app the player shows its built-in
+/// Arabic wording for every label you did not set. Host applications can supply any language, text direction, or wording they need
 /// via [PlayerTextConfig], [PlayerTextConfig.fromMap], or [PlayerTextConfig.dynamic].
 class PlayerTextConfig {
   /// Optional ISO language code (e.g. 'en', 'ar', 'fr', 'es', 'tr', 'de', 'ur')
@@ -143,6 +143,27 @@ class PlayerTextConfig {
   /// Label for audio & subtitles button
   final String audioAndSubtitlesText;
 
+  /// Button that keeps the credits playing
+  final String watchCreditsText;
+
+  /// Word shown before a season number
+  final String seasonText;
+
+  /// Previous button of the web picture-in-picture window
+  final String previousText;
+
+  /// Next button of the web picture-in-picture window
+  final String nextText;
+
+  /// Button that folds the web picture-in-picture window
+  final String minimizeText;
+
+  /// Message when WebView2 is missing on Windows
+  final String webViewRequiredText;
+
+  /// Button that opens the WebView2 download page
+  final String downloadWebViewText;
+
   /// Creates a player text configuration with default English labels.
   const PlayerTextConfig({
     this.languageCode,
@@ -191,6 +212,14 @@ class PlayerTextConfig {
     this.nowPlayingText = 'Now Playing',
     this.audioDescriptionText = 'Audio Description',
     this.audioAndSubtitlesText = 'Audio & Subtitles',
+    this.watchCreditsText = 'Watch credits',
+    this.seasonText = 'Season',
+    this.previousText = 'Previous',
+    this.nextText = 'Next',
+    this.minimizeText = 'Minimize',
+    this.webViewRequiredText =
+        'Microsoft Edge WebView2 Runtime is required for YouTube playback on Windows.',
+    this.downloadWebViewText = 'Download WebView2 Runtime',
   });
 
   /// Explicit English (LTR) localization constructor.
@@ -278,12 +307,8 @@ class PlayerTextConfig {
          volumeText: volumeText,
        );
 
-  /// Deprecated convenience constructor.
-  /// To localize the player into Arabic, provide Arabic strings in your app using
-  /// [PlayerTextConfig.fromMap] or custom language files as demonstrated in the example app.
-  @Deprecated(
-    'Use app-level language files (see example). Package defaults strictly to English.',
-  )
+  /// The built-in Arabic wording (RTL). The player uses it on its own for any
+  /// text left at its English default when the language is Arabic.
   const PlayerTextConfig.arabic({
     String? languageCode = 'ar',
     TextDirection? textDirection = TextDirection.rtl,
@@ -317,6 +342,7 @@ class PlayerTextConfig {
     String closeMiniPlayerText = 'إغلاق المشغل المصغر',
     String playText = 'تشغيل',
     String pauseText = 'إيقاف مؤقت',
+    String stopVideoText = 'إيقاف',
     String fullscreenText = 'ملء الشاشة',
     String exitFullscreenText = 'إنهاء ملء الشاشة',
     String liveText = 'مباشر',
@@ -330,6 +356,14 @@ class PlayerTextConfig {
     String nowPlayingText = 'يعرض الآن',
     String audioDescriptionText = 'الوصف الصوتي',
     String audioAndSubtitlesText = 'الصوت والترجمة',
+    String watchCreditsText = 'مشاهدة الشارة',
+    String seasonText = 'موسم',
+    String previousText = 'السابق',
+    String nextText = 'التالي',
+    String minimizeText = 'تصغير',
+    String webViewRequiredText =
+        'تشغيل يوتيوب على ويندوز يحتاج إلى Microsoft Edge WebView2 Runtime.',
+    String downloadWebViewText = 'تنزيل WebView2 Runtime',
   }) : this(
          languageCode: languageCode,
          textDirection: textDirection,
@@ -363,6 +397,7 @@ class PlayerTextConfig {
          closeMiniPlayerText: closeMiniPlayerText,
          playText: playText,
          pauseText: pauseText,
+         stopVideoText: stopVideoText,
          fullscreenText: fullscreenText,
          exitFullscreenText: exitFullscreenText,
          liveText: liveText,
@@ -376,6 +411,13 @@ class PlayerTextConfig {
          nowPlayingText: nowPlayingText,
          audioDescriptionText: audioDescriptionText,
          audioAndSubtitlesText: audioAndSubtitlesText,
+         watchCreditsText: watchCreditsText,
+         seasonText: seasonText,
+         previousText: previousText,
+         nextText: nextText,
+         minimizeText: minimizeText,
+         webViewRequiredText: webViewRequiredText,
+         downloadWebViewText: downloadWebViewText,
        );
 
   /// Deprecated convenience constructor.
@@ -863,6 +905,14 @@ class PlayerTextConfig {
           map['audio_description'] ?? def.audioDescriptionText,
       audioAndSubtitlesText:
           map['audio_and_subtitles'] ?? def.audioAndSubtitlesText,
+      stopVideoText: map['stop_video'] ?? def.stopVideoText,
+      watchCreditsText: map['watch_credits'] ?? def.watchCreditsText,
+      seasonText: map['season'] ?? def.seasonText,
+      previousText: map['previous'] ?? def.previousText,
+      nextText: map['next'] ?? def.nextText,
+      minimizeText: map['minimize'] ?? def.minimizeText,
+      webViewRequiredText: map['webview_required'] ?? def.webViewRequiredText,
+      downloadWebViewText: map['download_webview'] ?? def.downloadWebViewText,
     );
   }
 
@@ -911,6 +961,14 @@ class PlayerTextConfig {
       'now_playing': nowPlayingText,
       'audio_description': audioDescriptionText,
       'audio_and_subtitles': audioAndSubtitlesText,
+      'stop_video': stopVideoText,
+      'watch_credits': watchCreditsText,
+      'season': seasonText,
+      'previous': previousText,
+      'next': nextText,
+      'minimize': minimizeText,
+      'webview_required': webViewRequiredText,
+      'download_webview': downloadWebViewText,
     };
   }
 
@@ -959,6 +1017,16 @@ class PlayerTextConfig {
     'now_playing': 'Now Playing',
     'audio_description': 'Audio Description',
     'audio_and_subtitles': 'Audio & Subtitles',
+    'stop_video': 'Stop',
+    'retry': 'Retry',
+    'watch_credits': 'Watch credits',
+    'season': 'Season',
+    'previous': 'Previous',
+    'next': 'Next',
+    'minimize': 'Minimize',
+    'webview_required':
+        'Microsoft Edge WebView2 Runtime is required for YouTube playback on Windows.',
+    'download_webview': 'Download WebView2 Runtime',
   };
 
   /// Factory creating dynamic localization configuration using a custom translator callback
@@ -1066,6 +1134,19 @@ class PlayerTextConfig {
         'audio_and_subtitles',
         def.audioAndSubtitlesText,
       ),
+      watchCreditsText: resolveKey('watch_credits', def.watchCreditsText),
+      seasonText: resolveKey('season', def.seasonText),
+      previousText: resolveKey('previous', def.previousText),
+      nextText: resolveKey('next', def.nextText),
+      minimizeText: resolveKey('minimize', def.minimizeText),
+      webViewRequiredText: resolveKey(
+        'webview_required',
+        def.webViewRequiredText,
+      ),
+      downloadWebViewText: resolveKey(
+        'download_webview',
+        def.downloadWebViewText,
+      ),
     );
   }
 
@@ -1161,6 +1242,19 @@ class PlayerTextConfig {
         'audio_and_subtitles',
         def.audioAndSubtitlesText,
       ),
+      watchCreditsText: translate('watch_credits', def.watchCreditsText),
+      seasonText: translate('season', def.seasonText),
+      previousText: translate('previous', def.previousText),
+      nextText: translate('next', def.nextText),
+      minimizeText: translate('minimize', def.minimizeText),
+      webViewRequiredText: translate(
+        'webview_required',
+        def.webViewRequiredText,
+      ),
+      downloadWebViewText: translate(
+        'download_webview',
+        def.downloadWebViewText,
+      ),
     );
   }
 
@@ -1247,6 +1341,39 @@ class PlayerTextConfig {
         : 'en';
   }
 
+  /// This configuration with the built-in Arabic wording for every text still at
+  /// its English default, when [code] is Arabic. Texts you set are kept.
+  PlayerTextConfig withBuiltInLanguage(String? code) {
+    if (code?.trim().toLowerCase() != 'ar') return this;
+    final english = const PlayerTextConfig().toMap();
+    final arabic = const PlayerTextConfig.arabic().toMap();
+    final mine = toMap();
+    return PlayerTextConfig.fromMap(
+      {
+        for (final key in mine.keys)
+          key: mine[key] == english[key] ? arabic[key]! : mine[key]!,
+      },
+      languageCode: languageCode,
+      textDirection: textDirection,
+    );
+  }
+
+  /// The texts, language and direction the player shows in [context].
+  PlayerTextConfig resolveFor(BuildContext context) {
+    final ambient = Directionality.maybeOf(context);
+    final direction = resolveTextDirection(context, ambientDirection: ambient);
+    // The app's locale decides the wording: a right-to-left layout alone could
+    // be Hebrew or Persian.
+    final wording =
+        languageCode ??
+        Localizations.maybeLocaleOf(context)?.languageCode ??
+        (direction == TextDirection.rtl ? 'ar' : null);
+    return withBuiltInLanguage(wording).copyWith(
+      languageCode: resolveLanguageCode(context, ambientDirection: ambient),
+      textDirection: direction,
+    );
+  }
+
   /// Whether this configuration uses the default untouched constructor values.
   bool get isDefaultUnmodified {
     const def = PlayerTextConfig();
@@ -1314,6 +1441,13 @@ class PlayerTextConfig {
     String? nowPlayingText,
     String? audioDescriptionText,
     String? audioAndSubtitlesText,
+    String? watchCreditsText,
+    String? seasonText,
+    String? previousText,
+    String? nextText,
+    String? minimizeText,
+    String? webViewRequiredText,
+    String? downloadWebViewText,
   }) {
     return PlayerTextConfig(
       languageCode: languageCode ?? this.languageCode,
@@ -1368,6 +1502,13 @@ class PlayerTextConfig {
       audioDescriptionText: audioDescriptionText ?? this.audioDescriptionText,
       audioAndSubtitlesText:
           audioAndSubtitlesText ?? this.audioAndSubtitlesText,
+      watchCreditsText: watchCreditsText ?? this.watchCreditsText,
+      seasonText: seasonText ?? this.seasonText,
+      previousText: previousText ?? this.previousText,
+      nextText: nextText ?? this.nextText,
+      minimizeText: minimizeText ?? this.minimizeText,
+      webViewRequiredText: webViewRequiredText ?? this.webViewRequiredText,
+      downloadWebViewText: downloadWebViewText ?? this.downloadWebViewText,
     );
   }
 }

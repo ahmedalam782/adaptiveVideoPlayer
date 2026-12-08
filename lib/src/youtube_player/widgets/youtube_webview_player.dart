@@ -144,8 +144,6 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
       final version = await WebViewEnvironment.getAvailableVersion();
       if (version == null) {
         _isWebViewAvailableOnWindows = false;
-        _initErrorMessage =
-            'Microsoft Edge WebView2 Runtime is required for YouTube playback on Windows.\nPlease install WebView2 Runtime from Microsoft.';
       } else {
         _isWebViewAvailableOnWindows = true;
         if (_sharedWebViewEnvironment == null) {
@@ -260,14 +258,18 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
                 const SizedBox(height: 12),
                 Text(
                   _initErrorMessage ??
-                      'Microsoft Edge WebView2 Runtime is required for YouTube playback on Windows.',
+                      widget.config.text
+                          .resolveFor(context)
+                          .webViewRequiredText,
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white, fontSize: 13),
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton.icon(
                   icon: const PlayerGlyphIcon(Icons.download_rounded, size: 16),
-                  label: const Text('Download WebView2 Runtime'),
+                  label: Text(
+                    widget.config.text.resolveFor(context).downloadWebViewText,
+                  ),
                   onPressed: () {
                     launchUrl(
                       Uri.parse(

@@ -85,6 +85,7 @@ class _ResponsiveEpisodesRailState extends State<ResponsiveEpisodesRail> {
                                   season: season,
                                   isRtl: isRtl,
                                   episodesLabel: episodesLabel,
+                                  seasonWord: widget.messages?.seasonText,
                                 ),
                                 style: const TextStyle(color: Colors.white),
                               ),
@@ -107,6 +108,7 @@ class _ResponsiveEpisodesRailState extends State<ResponsiveEpisodesRail> {
                                   season: selectedSeason,
                                   isRtl: isRtl,
                                   episodesLabel: episodesLabel,
+                                  seasonWord: widget.messages?.seasonText,
                                 ),
                                 style: const TextStyle(
                                   color: Colors.white,

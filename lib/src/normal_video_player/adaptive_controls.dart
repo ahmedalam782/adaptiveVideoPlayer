@@ -20,7 +20,7 @@ import 'utils/video_player_web_safe.dart';
 import 'utils/player_surface_tier.dart';
 import 'widgets/adaptive_buffering_indicator.dart';
 import 'widgets/adaptive_controls_layer.dart';
-import 'widgets/mobile/mobile_next_episode_prompt.dart';
+import 'widgets/next_episode_prompt.dart';
 import 'widgets/adaptive_seek_feedback_overlay.dart';
 import 'widgets/adaptive_subtitle_layer.dart';
 import 'widgets/adaptive_video_surface.dart';
@@ -116,7 +116,19 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
   static final Expando<bool> _endedSent = Expando<bool>();
   static final Expando<double> _speed = Expando<double>();
   bool _screenLocked = false;
-  bool _creditsPromptDismissed = false;
+
+  // Per video, so fullscreen does not bring a dismissed prompt back.
+  static final Expando<bool> _creditsDismissed = Expando<bool>();
+
+  /// The last 20 seconds, when the next episode is offered.
+  bool _nearEnd = false;
+
+  bool _isNearEnd() {
+    final value = widget.controller.value;
+    return value.isInitialized &&
+        value.duration > Duration.zero &&
+        value.duration - value.position <= const Duration(seconds: 20);
+  }
 
   AdaptivePlayerKeyboardHandler get _keyboardHandler =>
       AdaptivePlayerKeyboardHandler(
@@ -166,6 +178,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
     widget.controller.addListener(_videoListener);
     _reportInitialized();
     _showCurrentSubtitle();
+    _nearEnd = _isNearEnd();
   }
 
   /// A paused video does not tick, so the line under the current position is
@@ -309,10 +322,12 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
     final position = widget.controller.value.position;
     final duration = widget.controller.value.duration;
 
-    if (_creditsPromptDismissed &&
-        duration > Duration.zero &&
-        duration - position > const Duration(seconds: 20)) {
-      _creditsPromptDismissed = false;
+    final nearEnd = _isNearEnd();
+    if (!nearEnd && duration > Duration.zero) {
+      _creditsDismissed[widget.controller] = false;
+    }
+    if (nearEnd != _nearEnd && mounted) {
+      setState(() => _nearEnd = nearEnd);
     }
 
     if (position >= duration && duration.inMilliseconds > 0) {
@@ -339,6 +354,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
       } catch (_) {}
       _speed[widget.controller] ??= widget.controller.value.playbackSpeed;
       _reportInitialized();
+      _nearEnd = _isNearEnd();
     }
     if (oldWidget.controller != widget.controller ||
         oldWidget.parsedSubtitles != widget.parsedSubtitles) {
@@ -386,6 +402,32 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
         controlsVisible &&
         widget.showControls &&
         constraints.maxHeight < 300;
+    // Where the end-of-episode card goes: above the controls while they show,
+    // near the bottom corner once they hide.
+    final offerNext =
+        widget.showControls &&
+        !widget.isLive &&
+        widget.onNextEpisode != null &&
+        (widget.visibility?.showNextEpisodePrompt ?? true) &&
+        _nearEnd &&
+        !_screenLocked &&
+        _creditsDismissed[widget.controller] != true &&
+        constraints.maxWidth >= 300 &&
+        constraints.maxHeight >= 150;
+    final compactPrompt = mobileChrome && constraints.maxHeight < 300;
+    final double promptBottom;
+    if (!controlsVisible) {
+      promptBottom = mobileChrome ? 12 : 20;
+    } else if (!mobileChrome) {
+      promptBottom = (widget.chapters?.isNotEmpty ?? false) ? 128 : 96;
+    } else if (compactPrompt) {
+      promptBottom = 56;
+    } else {
+      promptBottom = widget.isFullScreen && constraints.maxWidth >= 500
+          ? 88
+          : 68;
+    }
+
     final videoFit = widget.styling?.videoFit ?? BoxFit.contain;
     final isCover = videoFit == BoxFit.cover || videoFit == BoxFit.fill;
 
@@ -486,7 +528,14 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
 
           // Subtitle layer
           AdaptiveSubtitleLayer(
-            subtitleText: currentSubtitleText,
+            subtitleText: offerNext && compactPrompt && controlsVisible
+                ? ''
+                : currentSubtitleText,
+            bottomOverride: offerNext
+                ? promptBottom +
+                      NextEpisodePrompt.heightFor(compact: compactPrompt) +
+                      8
+                : null,
             showControls: widget.showControls,
             controlsVisible: controlsVisible,
             isFullScreen: widget.isFullScreen,
@@ -600,51 +649,47 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                 ],
               ),
             ),
-          if (mobileChrome &&
-              widget.showControls &&
-              !widget.isLive &&
-              widget.onNextEpisode != null &&
-              (widget.visibility?.showNextEpisodePrompt ?? true))
-            PositionedDirectional(
-              // Phone chrome lays the scrubber under an 8px pad, a 76px
-              // action row (omitted below 100px of height or width), and a
-              // 22px track. Keep the prompt in the gap above that track.
-              bottom:
-                  constraints.maxHeight >= 100 && constraints.maxWidth >= 100
-                  ? 124
-                  : 48,
-              end: 12,
-              child: ValueListenableBuilder<VideoPlayerValue>(
-                valueListenable: widget.controller,
-                builder: (context, value, _) {
-                  if (_screenLocked ||
-                      _creditsPromptDismissed ||
-                      holdControlsOpen) {
-                    return const SizedBox.shrink();
-                  }
-                  if (!value.isInitialized || value.duration <= Duration.zero) {
-                    return const SizedBox.shrink();
-                  }
-                  final remaining = value.duration - value.position;
-                  if (remaining > const Duration(seconds: 20)) {
-                    return const SizedBox.shrink();
-                  }
-                  final isRtl =
-                      (widget.messages?.resolveTextDirection(context) ??
-                          Directionality.maybeOf(context)) ==
-                      TextDirection.rtl;
-                  return MobileNextEpisodePrompt(
-                    nextLabel:
-                        widget.messages?.nextEpisodeText ??
-                        (isRtl ? 'الحلقة التالية' : 'Next Episode'),
-                    creditsLabel: isRtl ? 'مشاهدة الشارة' : 'Watch credits',
-                    onNext: widget.onNextEpisode!,
-                    onWatchCredits: () {
-                      setState(() => _creditsPromptDismissed = true);
-                    },
-                  );
-                },
-              ),
+          if (offerNext)
+            ValueListenableBuilder<Object?>(
+              // Hidden while a menu is open.
+              valueListenable: openMenuOf(widget.controller),
+              builder: (context, openMenu, _) {
+                if (openMenu != null) return const SizedBox.shrink();
+                final messages = widget.messages;
+                final direction =
+                    messages?.resolveTextDirection(context) ??
+                    Directionality.maybeOf(context) ??
+                    TextDirection.ltr;
+                final isRtl = direction == TextDirection.rtl;
+                final side = mobileChrome ? 12.0 : 20.0;
+                return Positioned(
+                  bottom: promptBottom,
+                  left: isRtl ? side : null,
+                  right: isRtl ? null : side,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth - side * 2,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: NextEpisodePrompt(
+                        nextLabel:
+                            messages?.nextEpisodeText ??
+                            (isRtl ? 'الحلقة التالية' : 'Next Episode'),
+                        creditsLabel:
+                            messages?.watchCreditsText ??
+                            (isRtl ? 'مشاهدة الشارة' : 'Watch credits'),
+                        textDirection: direction,
+                        compact: compactPrompt,
+                        onNext: widget.onNextEpisode!,
+                        onWatchCredits: () => setState(
+                          () => _creditsDismissed[widget.controller] = true,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
         ],
       ),

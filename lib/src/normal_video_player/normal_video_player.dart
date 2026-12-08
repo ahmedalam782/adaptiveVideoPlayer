@@ -396,19 +396,8 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   }
 
   @override
-  PlayerTextConfig resolveEffectiveMessages(BuildContext context) {
-    final ambientDir = Directionality.maybeOf(context);
-    final msg = widget.messages;
-    final resolvedDir = msg.resolveTextDirection(
-      context,
-      ambientDirection: ambientDir,
-    );
-    final resolvedLang = msg.resolveLanguageCode(
-      context,
-      ambientDirection: ambientDir,
-    );
-    return msg.copyWith(languageCode: resolvedLang, textDirection: resolvedDir);
-  }
+  PlayerTextConfig resolveEffectiveMessages(BuildContext context) =>
+      widget.messages.resolveFor(context);
 
   void _handleOpenFullscreen() {
     final window = MediaQuery.maybeSizeOf(context) ?? Size.zero;

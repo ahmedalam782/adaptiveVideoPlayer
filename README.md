@@ -13,6 +13,8 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 ## 🎉 What's New in 2.1.0
 
 - **New look:** one glass control bar on desktop and tablet, a matching phone layout, and a new rounded icon set. Your own icons, colors, texts and controls still replace any of it.
+- **Next episode card:** in the last 20 seconds it sits in the bottom corner, right in English and left in Arabic, with **Watch credits** next to it.
+- **Arabic built in:** an Arabic app gets Arabic player texts without passing any.
 - **Switch videos in place:** pass a new `videoUrl` and the same player plays it, staying in fullscreen.
 - **Analytics for YouTube too:** `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events.
 - **Many fixes** on Android, Windows and web: picture-in-picture, fullscreen, the Back button, Arabic layout, subtitles, network errors and players left running after you leave the page.
@@ -65,6 +67,10 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 |:---:|:---:|
 | ![Web episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-episodes.jpg) | ![Web quality and subtitle menu](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-settings.jpg) |
 
+| Next episode |
+|:---:|
+| ![Web next episode card in the bottom right corner](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-next.jpg) |
+
 | Arabic |
 |:---:|
 | ![Web player in Arabic with media controls left to right](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-arabic.jpg) |
@@ -89,9 +95,9 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 |:---:|:---:|:---:|
 | ![Android player with subtitles](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-player.jpg) | ![Android course with chapters](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-course.jpg) | ![Android next episode prompt](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-next.jpg) |
 
-| Arabic | Picture-in-Picture |
-|:---:|:---:|
-| ![Android series page in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-arabic.jpg) | ![Android picture-in-picture over the home screen](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-pip.jpg) |
+| Arabic | Next episode in Arabic | Picture-in-Picture |
+|:---:|:---:|:---:|
+| ![Android series page in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-arabic.jpg) | ![Android next episode card in the bottom left corner in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-next-arabic.jpg) | ![Android picture-in-picture over the home screen](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-pip.jpg) |
 
 | Fullscreen | Settings |
 |:---:|:---:|
@@ -129,6 +135,7 @@ Video frames: *Sintel*, © Blender Foundation, [durian.blender.org](https://duri
 - **Video Chapters (`VideoChapter`)** — Segmented progress bar with chapter gap markers and active chapter indicators.
 - **Hold-to-2x Speed Gesture (`2x ⏩`)** — Long-press anywhere on the video to boost playback to `2.0x` and release to restore.
 - **Speed Stepper Popup (`AdaptiveSpeedStepperPopup`)** — Granular speed steps (`0.25x`, `0.5x`, `0.75x`, `1.0x`, `1.25x`, `1.5x`, `1.75x`, `2.0x`).
+- **Next Episode Card** — Shown in the last 20 seconds when you pass `onNextEpisode`: bottom right in English, bottom left in Arabic, above the control bar. **Watch credits** hides it. Turn it off with `PlayerVisibilityConfig(showNextEpisodePrompt: false)`.
 - **Netflix-Style Episodes Drawer** — Next episode queue, thumbnail watched progress bar, and active episode indicator.
 - **Dual-Column Audio & Subtitles Modal** — High-fidelity sheet for selecting multi-language audio dubs and SRT/VTT subtitles.
 - **Persistent Disk Caching (`enableCache: true`)** — Local storage caching via `CachedVideoPlayerPlus` for instant zero-buffering replays.
@@ -642,6 +649,8 @@ AdaptiveVideoPlayer(
 | `bottomBarLayout` | `BottomBarLayout` | `inline` | Desktop and tablet bar layout. Phones use their own layout |
 
 #### PlayerTextConfig
+When the player's language is Arabic, every text you leave at its default is shown in Arabic. A text you pass is always kept. Other languages come from you.
+
 Defaults strictly to English (`PlayerTextConfig()`), allowing host applications to supply any language and text direction via `PlayerTextConfig.fromMap()` or custom translations (see `example/lib/languages/` for modular language file examples):
 
 | Property | Type | Default | Description |
@@ -662,6 +671,12 @@ Defaults strictly to English (`PlayerTextConfig()`), allowing host applications 
 | `noSubtitlesAvailableText` | `String` | `"No subtitles available"` | Notice when no subtitles exist |
 | `skipBackwardText` | `String` | `"Rewind 10s"` | Tooltip for `-10s` button |
 | `skipForwardText` | `String` | `"Forward 10s"` | Tooltip for `+10s` button |
+| `nextEpisodeText` | `String` | `"Next Episode"` | Next episode card and button |
+| `watchCreditsText` | `String` | `"Watch credits"` | Hides the next episode card |
+| `seasonText` | `String` | `"Season"` | Season picker label |
+| `previousText`, `nextText` | `String` | `"Previous"`, `"Next"` | Web mini player tooltips |
+| `minimizeText` | `String` | `"Minimize"` | Web mini player tooltip |
+| `webViewRequiredText`, `downloadWebViewText` | `String` | English | Windows without the WebView2 runtime |
 
 #### PlayerVisibilityConfig
 | Property | Type | Default | Description |

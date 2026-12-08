@@ -1,4 +1,6 @@
 {
+  "select_language": "Dil seçin",
+  "translations_note": "Metinler assets/translations içindeki JSON dosyalarından gelir.",
   "player_settings": "Oynatıcı Ayarları",
   "auto_play": "Otomatik Oynat",
   "loop_video": "Videoyu Döngüye Al",
@@ -41,5 +43,12 @@
   "audio": "Ses",
   "now_playing": "Şimdi Oynatılıyor",
   "audio_description": "Sesli Betimleme",
-  "audio_and_subtitles": "Ses ve Altyazılar"
+  "audio_and_subtitles": "Ses ve Altyazılar",
+  "watch_credits": "Jeneriği izle",
+  "season": "Sezon",
+  "previous": "Önceki",
+  "next": "Sonraki",
+  "minimize": "Küçült",
+  "webview_required": "Windows'ta YouTube oynatmak için Microsoft Edge WebView2 Runtime gerekir.",
+  "download_webview": "WebView2 Runtime'ı indir"
 }

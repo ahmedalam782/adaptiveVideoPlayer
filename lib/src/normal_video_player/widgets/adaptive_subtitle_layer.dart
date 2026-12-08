@@ -13,6 +13,9 @@ class AdaptiveSubtitleLayer extends StatelessWidget {
   final PlayerStyleConfig? styling;
   final double? controlsBottomInset;
 
+  /// Used instead of the usual position while something else sits at the bottom.
+  final double? bottomOverride;
+
   /// A short phone player with its controls showing: the text is drawn smaller
   /// so it fits between the bottom bar and the centre buttons.
   final bool compact;
@@ -30,6 +33,7 @@ class AdaptiveSubtitleLayer extends StatelessWidget {
     this.subtitleBuilder,
     this.styling,
     this.controlsBottomInset,
+    this.bottomOverride,
     this.compact = false,
     this.tiny = false,
   });
@@ -49,6 +53,8 @@ class AdaptiveSubtitleLayer extends StatelessWidget {
       right: tiny ? 6 : 20,
       bottom: tiny
           ? 4.0
+          : bottomOverride != null
+          ? bottomOverride!
           : showControls && controlsVisible
           ? (controlsBottomInset ??
                 (styling?.bottomBarLayout == BottomBarLayout.inline

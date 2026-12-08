@@ -34,10 +34,7 @@ class ResponsiveSpeedPanel extends StatelessWidget {
   });
 
   String _formatSpeedLabel(double speed, BuildContext context) {
-    final normalWord =
-        (messages?.resolveTextDirection(context) == TextDirection.rtl)
-        ? 'عادية'
-        : 'Normal';
+    final normalWord = messages?.normalSpeedText ?? 'Normal';
     if (speed == 1.0) {
       return '1x ($normalWord)';
     }
@@ -59,7 +56,7 @@ class ResponsiveSpeedPanel extends StatelessWidget {
           controller: controller,
           onClose: onClose,
           formatLabel: (speed) => speed == 1.0 ? '1x' : '${speed}x',
-          normalLabel: isRtl ? 'عادية' : 'Normal',
+          normalLabel: messages?.normalSpeedText ?? (isRtl ? 'عادي' : 'Normal'),
         ),
       );
     }
