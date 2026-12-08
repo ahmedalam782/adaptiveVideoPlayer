@@ -95,3 +95,24 @@ after fullscreen. The failing order was not repeated.
 - Play, pause and skip inside the mini player send no event.
 - Desktop menus open at the side of the player, not next to their buttons.
 - Linux was not tested.
+
+## Third pass, the new features
+
+Tried by hand with the sound off. Web and the Android emulator (in Arabic);
+Windows only where it says so. iOS, macOS and Linux were not tested.
+
+| Case | Web | Android emulator | Windows |
+|------|-----|------------------|---------|
+| Watching features | yes | yes | no |
+| Outside controller | yes | no | no |
+| Reels, stories, sound only, list and slider | yes | yes | no |
+| Ads before and during, banner | yes | yes | no |
+| Fullscreen in and out during an ad | no | yes | no |
+| TV list, playing-on screen, stop | yes | yes | no |
+| Refused device | yes | yes | no |
+| Download, then play with the network off | not supported | yes | no |
+| Download, then play the saved file | not supported | yes | yes, by a script |
+| Quality note, lessons done count | yes | no | no |
+
+Casting and the device check were tried with stand-ins in the example, not with
+a real TV or licence server.

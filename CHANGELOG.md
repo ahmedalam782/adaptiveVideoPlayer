@@ -1,5 +1,11 @@
 ## 2.1.0
 
+- **Added (watching):** `headers`, `startAt` with a resume question, `onProgress`, `onCompleted`, `poster`, `skipIntro`, `cues`, `preview`, `watermark`, `seekThumbnail`, your own `buttons` and an end screen with replay.
+- **Added:** `AdaptivePlayerController`.
+- **Added:** `AdaptiveReelsPlayer`, `AdaptiveStoriesPlayer`, `AdaptiveAudioPlayer`, `AdaptiveVideoPreview` and `AdaptiveVideoSlider`.
+- **Added:** `ads`, `banners`, `download` (`VideoDownload`, `AdaptiveDownloadList`), and `cast` and `drm` screens that call your own libraries. The package does not cast or decrypt.
+- **Added:** `VideoQuality.note`, a loop switch in the phone settings and a done count in the lesson list.
+- **Fixed:** A custom `analyticsService` now receives the events of direct videos, not only YouTube ones.
 - **New look:** One glass control bar on desktop and tablet, a matching phone layout, and restyled menus, error, lock, double-tap and mini player states.
 - **New icons:** A rounded icon family replaces the Material defaults. Your own `PlayerIcon` overrides are used as before.
 - **Changed defaults:** `bottomBarLayout` is now `BottomBarLayout.inline`; the accent is `#4D8DFF` with a white thumb; loading and error colors are white.

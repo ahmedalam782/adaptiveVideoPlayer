@@ -16,6 +16,10 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 - **Next episode card:** in the last 20 seconds it sits in the bottom corner, right in English and left in Arabic, with **Watch credits** next to it.
 - **Arabic built in:** an Arabic app gets Arabic player texts without passing any.
 - **Switch videos in place:** pass a new `videoUrl` and the same player plays it, staying in fullscreen.
+- **Watching features:** resume, skip intro, questions on the timeline, free preview lock, watermark, end screen, poster, request headers, progress callbacks and your own buttons.
+- **Ads and more:** video ads and banners, offline download, and screens for TV casting and a device check that you connect to your own libraries.
+- **Other shapes:** reels, stories, a sound-only player, a video slider and list previews.
+- **Control from your code:** `AdaptivePlayerController`.
 - **Analytics for YouTube too:** `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events.
 - **Many fixes** on Android, Windows and web: picture-in-picture, fullscreen, the Back button, Arabic layout, subtitles, network errors and players left running after you leave the page.
 - **Check before you upgrade:** the control bar is now `BottomBarLayout.inline`, media controls stay left to right in Arabic, an Arabic app now gets Arabic player texts (`PlayerTextConfig.english()` keeps English), and `video_initialized` can send a `null` duration.
@@ -50,6 +54,11 @@ Run it with `cd example && flutter run`. Each row is one page of the app.
 | Quality and subtitles | Quality picker, SRT/VTT subtitles, speed | [1](#1-quality-picker-video-chapters--multi-language-subtitles) |
 | Course | Lessons, chapters, next lesson | [9](#9-course-lessons-and-chapters) |
 | Series | Seasons, episodes, audio tracks, next episode card | [6](#6-series-episodes-and-audio-tracks) |
+| Watching features | Resume, skip intro, question, free preview, watermark, end screen | [14](#14-resume-skip-intro-questions-and-more) |
+| Control from outside | `AdaptivePlayerController` | [15](#15-control-the-player-from-your-code) |
+| Ads, TV and offline | Ads, banner, TV list, download, device check | [16](#16-ads-banners-and-offline-download), [17](#17-tv-casting-and-device-check) |
+| Reels and stories | Vertical feed with comments, stories with replies | [18](#18-reels-and-stories) |
+| Sound only, list and slider | Podcast layout, previews that play on screen, video slider | [19](#19-sound-only-list-previews-and-slider) |
 | Live stream | LIVE badge, viewer count, no seeking | [2](#2-recorded-vs-live-stream-switcher) |
 | Loading, error, gestures | Error with Retry, double-tap skip, hold for 2x, screen lock | [10](#10-loading-error-gestures-and-screen-lock) |
 | Mini player and PiP | Floating player and picture-in-picture | [11](#11-mini-player-and-picture-in-picture) |
@@ -735,6 +744,157 @@ AdaptiveVideoPlayer(
 );
 ```
 
+### 14. Resume, Skip Intro, Questions and More
+
+The package keeps nothing itself: you give it the values and save what it reports.
+These work with direct videos, not YouTube.
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    headers: {'Authorization': 'Bearer $token'}, // not sent by browsers
+    poster: NetworkImage(posterUrl),
+    startAt: savedPosition, // asks "resume or start over"
+    onProgress: (position, total) => save(position),
+    onCompleted: markAsWatched,
+    skipIntro: const SkipRange(Duration(seconds: 5), Duration(seconds: 35)),
+    cues: [
+      VideoCue(
+        at: const Duration(minutes: 2),
+        builder: (context, resume) => MyQuestion(onAnswered: resume),
+      ),
+    ],
+    preview: FreePreview(until: const Duration(minutes: 3), onLocked: buy),
+    watermark: VideoWatermark(user.email),
+    buttons: [
+      PlayerButton(icon: Icons.share, label: 'Share', onTap: share),
+    ],
+  ),
+);
+```
+
+### 15. Control the Player From Your Code
+
+```dart
+final controller = AdaptivePlayerController();
+
+AdaptiveVideoPlayer(
+  config: VideoConfig(videoUrl: url, controller: controller),
+);
+
+controller.pause();
+controller.seekTo(const Duration(seconds: 30));
+controller.setSpeed(1.5);
+controller.mute();
+```
+
+Listen to it for `isPlaying`, `position` and `duration`, and dispose it when you are done.
+
+### 16. Ads, Banners and Offline Download
+
+```dart
+final download = VideoDownload(
+  url: url,
+  savePath: () async => '${(await getApplicationDocumentsDirectory()).path}/a.mp4',
+);
+
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    ads: [
+      VideoAd(url: adUrl, skipAfter: const Duration(seconds: 5)),
+      VideoAd(url: adUrl, at: const Duration(minutes: 4), onTap: openOffer),
+    ],
+    banners: [
+      VideoBanner(at: const Duration(seconds: 30), builder: (_) => MyBanner()),
+    ],
+    download: download,
+  ),
+);
+
+AdaptiveDownloadList(
+  downloads: [download],
+  onPlay: (saved) => play(VideoConfig(videoUrl: saved.path!, isFile: true)),
+);
+```
+
+Download saves one file (such as MP4). It does not save HLS or DASH, and does
+nothing in a browser. `getApplicationDocumentsDirectory` comes from
+`path_provider`, which you add yourself.
+
+### 17. TV Casting and Device Check
+
+The package **draws** these screens. It does not cast or protect anything by
+itself: connect your own Chromecast, AirPlay or DRM library.
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    cast: CastConfig(
+      devices: foundDevices, // from your casting library
+      playingOn: currentTv,
+      isPlaying: tvIsPlaying,
+      onSelect: (device, position) => myCast.start(device.id, url, position),
+      onStop: myCast.stop,
+      onPlayPause: myCast.toggle,
+      onSeekBy: myCast.seekBy,
+    ),
+    drm: DrmConfig(
+      licenseUrl: licenseUrl,
+      check: (license) => myDrm.isAllowed(license), // false shows a message
+    ),
+  ),
+);
+```
+
+### 18. Reels and Stories
+
+```dart
+AdaptiveReelsPlayer<Post>(
+  loadMore: (page) => api.posts(page),
+  video: (post) => ReelVideo(url: post.url),
+  channel: (post) => ReelChannel(name: post.owner),
+  description: (post) => post.caption,
+  actions: (post) => [
+    ReelAction.like(count: post.likes, active: post.liked, onTap: () => like(post)),
+    const ReelAction.comment(),
+    ReelAction.share(onTap: () => share(post)),
+  ],
+  comments: ReelComments(load: (post, page) => api.comments(post, page)),
+);
+
+AdaptiveStoriesPlayer<Story>(
+  stories: stories,
+  video: (story) => ReelVideo(url: story.url),
+  onReply: (story, reply) => api.reply(story, reply),
+  onClose: () => Navigator.pop(context),
+);
+```
+
+### 19. Sound Only, List Previews and Slider
+
+```dart
+AdaptiveAudioPlayer(
+  config: VideoConfig(videoUrl: episodeUrl, title: 'Episode 4'),
+  artwork: NetworkImage(coverUrl),
+  subtitle: 'My podcast',
+);
+
+AdaptiveVideoPreview(
+  video: ReelVideo(url: url),
+  autoPlayMuted: true, // plays while at least half of it is on screen
+  onTap: openPlayer,
+);
+
+AdaptiveVideoSlider<Post>(
+  videos: posts,
+  video: (post) => ReelVideo(url: post.url),
+  onTap: openPost,
+);
+```
+
 ---
 
 ## 🎛️ Configuration Reference
@@ -772,6 +932,21 @@ AdaptiveVideoPlayer(
 | `volumeFeedbackBuilder` | `VolumeFeedbackBuilder?` | `null` | Your own volume indicator |
 | `autoPipOnBackground` | `bool` | `true` | Enter PiP when the app goes to the background while playing |
 | `onScreenshot` | `VoidCallback?` | `null` | A capture attempt was detected while protection is on |
+| `headers` | `Map<String, String>?` | `null` | Sent with the video request; browsers cannot add them |
+| `startAt`, `askBeforeResume` | `Duration?`, `bool` | `null`, `true` | Resume from a saved place |
+| `onProgress`, `onCompleted` | callbacks | `null` | Position about once a second, and the end |
+| `poster` | `ImageProvider?` | `null` | Picture until the first play |
+| `skipIntro` | `SkipRange?` | `null` | Offers Skip intro inside the range |
+| `cues` | `List<VideoCue>?` | `null` | Your widget at a time; the video waits |
+| `preview` | `FreePreview?` | `null` | Locks after the free part |
+| `watermark` | `VideoWatermark?` | `null` | Faint moving text |
+| `seekThumbnail` | `ImageProvider? Function(Duration)?` | `null` | Your picture while seeking |
+| `buttons` | `List<PlayerButton>?` | `null` | Your own buttons; in the settings menu on phones |
+| `ads`, `banners` | `List<VideoAd>?`, `List<VideoBanner>?` | `null` | Video ads and your banners |
+| `download` | `VideoDownload?` | `null` | Offline download button |
+| `cast` | `CastConfig?` | `null` | TV button and screens, using your casting library |
+| `drm` | `DrmConfig?` | `null` | Your check before playing |
+| `controller` | `AdaptivePlayerController?` | `null` | Drive the player from outside |
 | `playerConfig` | `YouTubePlayerConfig` | `const YouTubePlayerConfig()` | Player style, text, visibility, and playback config |
 
 ### YouTubePlayerConfig
@@ -871,6 +1046,7 @@ lib/
     │   ├── constants/                          # YouTube & HLS JS constants & strings
     │   ├── models/                             # Shared enums, player state & display modes
     │   └── services/                           # Screen protection, Native PiP & Fullscreen services
+    ├── feed/                                   # Reels, stories, sound only, slider, list preview
     ├── normal_video_player/                    # Normal video player implementation
     │   ├── coordinator/                        # Modular full-screen & PiP coordinators
     │   ├── mixins/                             # State mixins (Controller, Subtitles, Resilience, PiP)
@@ -927,25 +1103,16 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 - [x] YouTube Error 150/153 bypass via localhost origin
 - [x] YouTube's own controls and picture-in-picture
 - [x] Built-in Arabic (RTL) & English (LTR) localization (`PlayerTextConfig.arabic()`)
-- [ ] Custom HTTP headers for authenticated/tokenized video streams
+- [x] Custom HTTP headers for authenticated/tokenized video streams (not in browsers)
 - [ ] Automatic multi-bitrate track switcher directly from HLS manifests
-- [ ] Custom poster/thumbnail image before playback starts
+- [x] Custom poster/thumbnail image before playback starts
 
-### In the design, not built yet
+### What the package does not do
 
-These appear in the design mock-ups. **The package does not have them**:
-
-- Reels (vertical feed with like and comment buttons), stories and a video slider
-- Playing and pausing as a player scrolls in and out of a list (`autoPlay` and `mute` exist)
-- Poster image with the duration before playing
-- Audio only (podcast) layout
-- Watermark, DRM, and request headers or tokens
-- Controlling the player from your own code (external controller)
-- A position callback while playing (the end is reported by the `video_ended` event), resume from a saved position, skip intro
-- Quiz points on the timeline, free preview lock, ads
-- Offline download, Chromecast and AirPlay
-- Adding your own buttons next to the built-in ones (today you replace all the controls)
-- An end screen with replay
+- Casting and DRM: the screens and callbacks are there, but your own library casts and protects. Nothing is decrypted by the package.
+- Download of HLS or DASH streams, and any download in a browser.
+- Request headers in a browser; use a signed link there.
+- The watching features, ads, casting and download on YouTube videos.
 
 Got a feature request? [Open an issue](https://github.com/ahmedalam782/vidoes_player/issues).
 
