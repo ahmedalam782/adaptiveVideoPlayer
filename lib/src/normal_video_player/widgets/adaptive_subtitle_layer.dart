@@ -76,10 +76,7 @@ class AdaptiveSubtitleLayer extends StatelessWidget {
                       styling?.settingItemTextStyle?.copyWith(
                         fontSize: _fontSize,
                       ) ??
-                      TextStyle(
-                        color: Colors.white,
-                        fontSize: _fontSize,
-                      ),
+                      TextStyle(color: Colors.white, fontSize: _fontSize),
                 ),
               ),
             ),
