@@ -44,8 +44,10 @@ class _ResponsiveEpisodesRailState extends State<ResponsiveEpisodesRail> {
         Directionality.maybeOf(context) ??
         TextDirection.ltr;
     final isRtl = textDirection == TextDirection.rtl;
-    final episodesLabel =
-        widget.messages?.episodesText ?? (isRtl ? 'الحلقات' : 'Episodes');
+    final episodesLabel = PlayerTextConfig.orBuiltIn(
+      widget.messages,
+      rtl: isRtl,
+    ).episodesText;
     final groups = PlayerChromeUtils.groupBySeason(widget.episodes);
     final seasons = groups.keys.toList();
     final currentSeason = PlayerChromeUtils.seasonKey(
@@ -186,42 +188,6 @@ class ResponsiveEpisodeRailCard extends StatelessWidget {
     required this.onTap,
   });
 
-  Widget _buildThumbnail() {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ColoredBox(
-          color: isCurrent ? const Color(0xFF3A3A3A) : const Color(0xFF242424),
-          child: episode.thumbnailUrl == null
-              ? const SizedBox.shrink()
-              : Image.network(
-                  episode.thumbnailUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
-        ),
-        const Center(
-          child: PlayerGlyphIcon(
-            Icons.play_arrow_rounded,
-            color: Colors.white,
-            size: 36,
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: LinearProgressIndicator(
-            value: episode.watchedProgress.clamp(0.0, 1.0),
-            minHeight: 3,
-            backgroundColor: Colors.white24,
-            color: playedColor,
-          ),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final length = PlayerChromeUtils.clockLabel(episode.duration);
@@ -263,7 +229,11 @@ class ResponsiveEpisodeRailCard extends StatelessWidget {
                         width: thumbWidth,
                         child: AspectRatio(
                           aspectRatio: 16 / 9,
-                          child: _buildThumbnail(),
+                          child: _EpisodeThumbnail(
+                            episode: episode,
+                            isCurrent: isCurrent,
+                            playedColor: playedColor,
+                          ),
                         ),
                       ),
                     ),
@@ -348,7 +318,11 @@ class ResponsiveEpisodeRailCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                     child: AspectRatio(
                       aspectRatio: 16 / 9,
-                      child: _buildThumbnail(),
+                      child: _EpisodeThumbnail(
+                        episode: episode,
+                        isCurrent: isCurrent,
+                        playedColor: playedColor,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -393,6 +367,55 @@ class ResponsiveEpisodeRailCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _EpisodeThumbnail extends StatelessWidget {
+  final VideoEpisode episode;
+  final bool isCurrent;
+  final Color playedColor;
+
+  const _EpisodeThumbnail({
+    required this.episode,
+    required this.isCurrent,
+    required this.playedColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ColoredBox(
+          color: isCurrent ? const Color(0xFF3A3A3A) : const Color(0xFF242424),
+          child: episode.thumbnailUrl == null
+              ? const SizedBox.shrink()
+              : Image.network(
+                  episode.thumbnailUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+        ),
+        const Center(
+          child: PlayerGlyphIcon(
+            Icons.play_arrow_rounded,
+            color: Colors.white,
+            size: 36,
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: LinearProgressIndicator(
+            value: episode.watchedProgress.clamp(0.0, 1.0),
+            minHeight: 3,
+            backgroundColor: Colors.white24,
+            color: playedColor,
+          ),
+        ),
+      ],
     );
   }
 }

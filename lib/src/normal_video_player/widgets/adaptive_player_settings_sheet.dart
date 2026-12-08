@@ -164,53 +164,12 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
         if (showQuality)
-          ListTile(
-            dense: true,
-            visualDensity: VisualDensity.compact,
-            leading: PlayerIcon.resolve(
-              context,
-              icon: styling?.icons.qualityIcon,
-              fallbackIcon: Icons.hd,
-              defaultColor: styling?.iconColor ?? Colors.white,
-              defaultSize: 20,
-            ),
-            title: Text(
-              messages?.qualityText ?? 'Quality (Resolution)',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  styling?.settingItemTextStyle ??
-                  const TextStyle(color: Colors.white, fontSize: 13),
-            ),
-            trailing: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 130),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: Text(
-                      currentQuality?.title ?? (messages?.autoText ?? 'Auto'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color:
-                            styling?.iconColor.withValues(alpha: 0.7) ??
-                            Colors.white70,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  PlayerGlyphIcon(
-                    Icons.chevron_right,
-                    color:
-                        styling?.iconColor.withValues(alpha: 0.7) ??
-                        Colors.white70,
-                    size: 20,
-                  ),
-                ],
-              ),
-            ),
+          _SettingsRow(
+            styling: styling,
+            icon: styling?.icons.qualityIcon,
+            fallbackIcon: Icons.hd,
+            title: messages?.qualityText ?? 'Quality (Resolution)',
+            value: currentQuality?.title ?? (messages?.autoText ?? 'Auto'),
             onTap: () {
               onAnalyticsEvent?.call(
                 PlayerEvents.resolutionSettingsClicked,
@@ -220,54 +179,14 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
             },
           ),
         if (showSubtitles)
-          ListTile(
-            dense: true,
-            visualDensity: VisualDensity.compact,
-            leading: PlayerIcon.resolve(
-              context,
-              icon: styling?.icons.subtitlesIcon,
-              fallbackIcon: Icons.closed_caption,
-              defaultColor: styling?.iconColor ?? Colors.white,
-              defaultSize: 20,
-            ),
-            title: Text(
-              messages?.subtitlesText ?? PlayerStrings.subtitles,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  styling?.settingItemTextStyle ??
-                  const TextStyle(color: Colors.white, fontSize: 13),
-            ),
-            trailing: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 130),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: Text(
-                      currentSubtitleTrack?.title ??
-                          (messages?.offText ?? PlayerStrings.off),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color:
-                            styling?.iconColor.withValues(alpha: 0.7) ??
-                            Colors.white70,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  PlayerGlyphIcon(
-                    Icons.chevron_right,
-                    color:
-                        styling?.iconColor.withValues(alpha: 0.7) ??
-                        Colors.white70,
-                    size: 20,
-                  ),
-                ],
-              ),
-            ),
+          _SettingsRow(
+            styling: styling,
+            icon: styling?.icons.subtitlesIcon,
+            fallbackIcon: Icons.closed_caption,
+            title: messages?.subtitlesText ?? PlayerStrings.subtitles,
+            value:
+                currentSubtitleTrack?.title ??
+                (messages?.offText ?? PlayerStrings.off),
             onTap: () {
               onAnalyticsEvent?.call(PlayerEvents.subtitleSettingsClicked, {});
               onOpenSubtitles();
@@ -516,6 +435,69 @@ class ResponsiveSettingsChoice extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// One line of the settings menu: what it is and what is chosen.
+class _SettingsRow extends StatelessWidget {
+  final PlayerStyleConfig? styling;
+  final PlayerIcon? icon;
+  final IconData fallbackIcon;
+  final String title;
+  final String value;
+  final VoidCallback onTap;
+
+  const _SettingsRow({
+    required this.styling,
+    required this.icon,
+    required this.fallbackIcon,
+    required this.title,
+    required this.value,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = styling?.iconColor.withValues(alpha: 0.7) ?? Colors.white70;
+    return ListTile(
+      dense: true,
+      visualDensity: VisualDensity.compact,
+      leading: PlayerIcon.resolve(
+        context,
+        icon: icon,
+        fallbackIcon: fallbackIcon,
+        defaultColor: styling?.iconColor ?? Colors.white,
+        defaultSize: 20,
+      ),
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style:
+            styling?.settingItemTextStyle ??
+            const TextStyle(color: Colors.white, fontSize: 13),
+      ),
+      trailing: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 130),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Flexible(
+              child: Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: muted),
+              ),
+            ),
+            const SizedBox(width: 4),
+            PlayerGlyphIcon(Icons.chevron_right, color: muted, size: 20),
+          ],
+        ),
+      ),
+      onTap: onTap,
     );
   }
 }

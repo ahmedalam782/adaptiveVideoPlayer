@@ -116,6 +116,7 @@ class MobileControlsSurface extends StatelessWidget {
     if (screenLocked) {
       return MobileScreenLockBadge(
         isRtl: isRtl,
+        messages: messages,
         onUnlock: onUnlock ?? () {},
         onDismiss: onHideControls,
       );

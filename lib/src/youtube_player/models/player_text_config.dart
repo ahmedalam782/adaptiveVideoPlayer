@@ -146,6 +146,18 @@ class PlayerTextConfig {
   /// Button that keeps the credits playing
   final String watchCreditsText;
 
+  /// "Lock screen".
+  final String lockScreenText;
+
+  /// "Screen locked".
+  final String screenLockedText;
+
+  /// "Tap to unlock".
+  final String tapToUnlockText;
+
+  /// "Default".
+  final String defaultTrackText;
+
   /// Word shown before a season number
   final String seasonText;
 
@@ -213,6 +225,10 @@ class PlayerTextConfig {
     this.audioDescriptionText = 'Audio Description',
     this.audioAndSubtitlesText = 'Audio & Subtitles',
     this.watchCreditsText = 'Watch credits',
+    this.lockScreenText = 'Lock screen',
+    this.screenLockedText = 'Screen locked',
+    this.tapToUnlockText = 'Tap to unlock',
+    this.defaultTrackText = 'Default',
     this.seasonText = 'Season',
     this.previousText = 'Previous',
     this.nextText = 'Next',
@@ -357,6 +373,10 @@ class PlayerTextConfig {
     String audioDescriptionText = 'الوصف الصوتي',
     String audioAndSubtitlesText = 'الصوت والترجمة',
     String watchCreditsText = 'مشاهدة الشارة',
+    String lockScreenText = 'قفل الشاشة',
+    String screenLockedText = 'الشاشة مقفلة',
+    String tapToUnlockText = 'اضغط لفك القفل',
+    String defaultTrackText = 'افتراضي',
     String seasonText = 'موسم',
     String previousText = 'السابق',
     String nextText = 'التالي',
@@ -412,6 +432,10 @@ class PlayerTextConfig {
          audioDescriptionText: audioDescriptionText,
          audioAndSubtitlesText: audioAndSubtitlesText,
          watchCreditsText: watchCreditsText,
+         lockScreenText: lockScreenText,
+         screenLockedText: screenLockedText,
+         tapToUnlockText: tapToUnlockText,
+         defaultTrackText: defaultTrackText,
          seasonText: seasonText,
          previousText: previousText,
          nextText: nextText,
@@ -907,6 +931,10 @@ class PlayerTextConfig {
           map['audio_and_subtitles'] ?? def.audioAndSubtitlesText,
       stopVideoText: map['stop_video'] ?? def.stopVideoText,
       watchCreditsText: map['watch_credits'] ?? def.watchCreditsText,
+      lockScreenText: map['lock_screen'] ?? def.lockScreenText,
+      screenLockedText: map['screen_locked'] ?? def.screenLockedText,
+      tapToUnlockText: map['tap_to_unlock'] ?? def.tapToUnlockText,
+      defaultTrackText: map['default_track'] ?? def.defaultTrackText,
       seasonText: map['season'] ?? def.seasonText,
       previousText: map['previous'] ?? def.previousText,
       nextText: map['next'] ?? def.nextText,
@@ -963,6 +991,10 @@ class PlayerTextConfig {
       'audio_and_subtitles': audioAndSubtitlesText,
       'stop_video': stopVideoText,
       'watch_credits': watchCreditsText,
+      'lock_screen': lockScreenText,
+      'screen_locked': screenLockedText,
+      'tap_to_unlock': tapToUnlockText,
+      'default_track': defaultTrackText,
       'season': seasonText,
       'previous': previousText,
       'next': nextText,
@@ -1020,6 +1052,10 @@ class PlayerTextConfig {
     'stop_video': 'Stop',
     'retry': 'Retry',
     'watch_credits': 'Watch credits',
+    'lock_screen': 'Lock screen',
+    'screen_locked': 'Screen locked',
+    'tap_to_unlock': 'Tap to unlock',
+    'default_track': 'Default',
     'season': 'Season',
     'previous': 'Previous',
     'next': 'Next',
@@ -1135,6 +1171,10 @@ class PlayerTextConfig {
         def.audioAndSubtitlesText,
       ),
       watchCreditsText: resolveKey('watch_credits', def.watchCreditsText),
+      lockScreenText: resolveKey('lock_screen', def.lockScreenText),
+      screenLockedText: resolveKey('screen_locked', def.screenLockedText),
+      tapToUnlockText: resolveKey('tap_to_unlock', def.tapToUnlockText),
+      defaultTrackText: resolveKey('default_track', def.defaultTrackText),
       seasonText: resolveKey('season', def.seasonText),
       previousText: resolveKey('previous', def.previousText),
       nextText: resolveKey('next', def.nextText),
@@ -1243,6 +1283,10 @@ class PlayerTextConfig {
         def.audioAndSubtitlesText,
       ),
       watchCreditsText: translate('watch_credits', def.watchCreditsText),
+      lockScreenText: translate('lock_screen', def.lockScreenText),
+      screenLockedText: translate('screen_locked', def.screenLockedText),
+      tapToUnlockText: translate('tap_to_unlock', def.tapToUnlockText),
+      defaultTrackText: translate('default_track', def.defaultTrackText),
       seasonText: translate('season', def.seasonText),
       previousText: translate('previous', def.previousText),
       nextText: translate('next', def.nextText),
@@ -1340,6 +1384,14 @@ class PlayerTextConfig {
         ? 'ar'
         : 'en';
   }
+
+  /// [texts], or the built-in wording for a widget used without any.
+  static PlayerTextConfig orBuiltIn(
+    PlayerTextConfig? texts, {
+    required bool rtl,
+  }) =>
+      texts ??
+      (rtl ? const PlayerTextConfig.arabic() : const PlayerTextConfig());
 
   /// This configuration with the built-in Arabic wording for every text still at
   /// its English default, when [code] is Arabic. Texts you set are kept.
@@ -1442,6 +1494,10 @@ class PlayerTextConfig {
     String? audioDescriptionText,
     String? audioAndSubtitlesText,
     String? watchCreditsText,
+    String? lockScreenText,
+    String? screenLockedText,
+    String? tapToUnlockText,
+    String? defaultTrackText,
     String? seasonText,
     String? previousText,
     String? nextText,
@@ -1503,6 +1559,10 @@ class PlayerTextConfig {
       audioAndSubtitlesText:
           audioAndSubtitlesText ?? this.audioAndSubtitlesText,
       watchCreditsText: watchCreditsText ?? this.watchCreditsText,
+      lockScreenText: lockScreenText ?? this.lockScreenText,
+      screenLockedText: screenLockedText ?? this.screenLockedText,
+      tapToUnlockText: tapToUnlockText ?? this.tapToUnlockText,
+      defaultTrackText: defaultTrackText ?? this.defaultTrackText,
       seasonText: seasonText ?? this.seasonText,
       previousText: previousText ?? this.previousText,
       nextText: nextText ?? this.nextText,

@@ -1,4 +1,8 @@
 {
+  "lock_screen": "Bildschirm sperren",
+  "screen_locked": "Bildschirm gesperrt",
+  "tap_to_unlock": "Zum Entsperren tippen",
+  "default_track": "Standard",
   "select_language": "Sprache wählen",
   "translations_note": "Die Texte stammen aus den JSON-Dateien in assets/translations.",
   "player_settings": "Player-Einstellungen",

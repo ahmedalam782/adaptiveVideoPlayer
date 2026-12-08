@@ -116,7 +116,10 @@ class AdaptiveTopBar extends StatelessWidget {
                   onLockPressed != null
               ? AdaptiveCirclePillButton(
                   icon: Icons.lock_outline_rounded,
-                  tooltip: isRtl ? 'قفل الشاشة' : 'Lock screen',
+                  tooltip: PlayerTextConfig.orBuiltIn(
+                    messages,
+                    rtl: isRtl,
+                  ).lockScreenText,
                   onTap: onLockPressed!,
                   color: iconColor,
                 )

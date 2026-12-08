@@ -1,4 +1,8 @@
 {
+  "lock_screen": "Verrouiller l'écran",
+  "screen_locked": "Écran verrouillé",
+  "tap_to_unlock": "Touchez pour déverrouiller",
+  "default_track": "Par défaut",
   "select_language": "Choisir la langue",
   "translations_note": "Les textes viennent des fichiers JSON de assets/translations.",
   "player_settings": "Paramètres du lecteur",

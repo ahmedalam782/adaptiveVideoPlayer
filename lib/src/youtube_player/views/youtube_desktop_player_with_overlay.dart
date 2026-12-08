@@ -128,6 +128,27 @@ class YouTubeDesktopPlayerWithOverlay extends StatelessWidget {
                       fullscreenManager.isInPip ||
                       (fullscreenManager.wasPlaying ??
                           config.playback.autoPlay);
+                  final player = YouTubeWebViewPlayer(
+                    key: desktopWebViewKey,
+                    videoId: videoId,
+                    config: config,
+                    startAt: fullscreenManager.currentPositionSeconds,
+                    autoPlay: shouldAutoPlay,
+                    onPositionUpdate: onPositionUpdate,
+                    onPlayingStateChanged: onPlayingStateChanged,
+                    onReady: onReady,
+                    onPlayerStateChanged: onPlayerStateChanged,
+                    onEnded: onEnded,
+                    onEnterFullscreen: onOpenFullscreen,
+                    onExitFullscreen: fullscreenManager.closeFullscreen,
+                    onSeekForward: () => onTriggerSeekFeedback(1),
+                    onSeekBackward: () => onTriggerSeekFeedback(-1),
+                    onToggleFullscreen: onToggleFullscreen,
+                    onOpenPip: onOpenPip,
+                    onTouchActivity: onMouseActivity,
+                    onControlsVisibilityChanged: onControlsVisibilityChanged,
+                  );
+
                   return Stack(
                     alignment: Alignment.center,
                     children: [
@@ -139,64 +160,14 @@ class YouTubeDesktopPlayerWithOverlay extends StatelessWidget {
                             ? SizedBox.expand(
                                 child: IgnorePointer(
                                   ignoring: inNativePip,
-                                  child: YouTubeWebViewPlayer(
-                                    key: desktopWebViewKey,
-                                    videoId: videoId,
-                                    config: config,
-                                    startAt: fullscreenManager
-                                        .currentPositionSeconds,
-                                    autoPlay: shouldAutoPlay,
-                                    onPositionUpdate: onPositionUpdate,
-                                    onPlayingStateChanged:
-                                        onPlayingStateChanged,
-                                    onReady: onReady,
-                                    onPlayerStateChanged: onPlayerStateChanged,
-                                    onEnded: onEnded,
-                                    onEnterFullscreen: onOpenFullscreen,
-                                    onExitFullscreen:
-                                        fullscreenManager.closeFullscreen,
-                                    onSeekForward: () =>
-                                        onTriggerSeekFeedback(1),
-                                    onSeekBackward: () =>
-                                        onTriggerSeekFeedback(-1),
-                                    onToggleFullscreen: onToggleFullscreen,
-                                    onOpenPip: onOpenPip,
-                                    onTouchActivity: onMouseActivity,
-                                    onControlsVisibilityChanged:
-                                        onControlsVisibilityChanged,
-                                  ),
+                                  child: player,
                                 ),
                               )
                             : AspectRatio(
                                 aspectRatio: targetAspect,
                                 child: IgnorePointer(
                                   ignoring: inNativePip,
-                                  child: YouTubeWebViewPlayer(
-                                    key: desktopWebViewKey,
-                                    videoId: videoId,
-                                    config: config,
-                                    startAt: fullscreenManager
-                                        .currentPositionSeconds,
-                                    autoPlay: shouldAutoPlay,
-                                    onPositionUpdate: onPositionUpdate,
-                                    onPlayingStateChanged:
-                                        onPlayingStateChanged,
-                                    onReady: onReady,
-                                    onPlayerStateChanged: onPlayerStateChanged,
-                                    onEnded: onEnded,
-                                    onEnterFullscreen: onOpenFullscreen,
-                                    onExitFullscreen:
-                                        fullscreenManager.closeFullscreen,
-                                    onSeekForward: () =>
-                                        onTriggerSeekFeedback(1),
-                                    onSeekBackward: () =>
-                                        onTriggerSeekFeedback(-1),
-                                    onToggleFullscreen: onToggleFullscreen,
-                                    onOpenPip: onOpenPip,
-                                    onTouchActivity: onMouseActivity,
-                                    onControlsVisibilityChanged:
-                                        onControlsVisibilityChanged,
-                                  ),
+                                  child: player,
                                 ),
                               ),
                       ),

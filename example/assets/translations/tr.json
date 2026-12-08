@@ -1,4 +1,8 @@
 {
+  "lock_screen": "Ekranı kilitle",
+  "screen_locked": "Ekran kilitli",
+  "tap_to_unlock": "Kilidi açmak için dokunun",
+  "default_track": "Varsayılan",
   "select_language": "Dil seçin",
   "translations_note": "Metinler assets/translations içindeki JSON dosyalarından gelir.",
   "player_settings": "Oynatıcı Ayarları",

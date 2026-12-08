@@ -386,341 +386,350 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (context, constraints) =>
-          _buildFramedPlayer(context, constraints),
-    );
-  }
+      builder: (context, constraints) {
+        final tier = playerSurfaceTierOf(
+          context,
+          Size(constraints.maxWidth, constraints.maxHeight),
+        );
+        final mobileChrome = tier == PlayerSurfaceTier.phone;
+        final compactSubtitles =
+            mobileChrome &&
+            controlsVisible &&
+            widget.showControls &&
+            constraints.maxHeight < 300;
+        // Where the end-of-episode card goes: above the controls while they show,
+        // near the bottom corner once they hide.
+        final offerNext =
+            widget.showControls &&
+            !widget.isLive &&
+            widget.onNextEpisode != null &&
+            (widget.visibility?.showNextEpisodePrompt ?? true) &&
+            _nearEnd &&
+            !_screenLocked &&
+            _creditsDismissed[widget.controller] != true &&
+            constraints.maxWidth >= 300 &&
+            constraints.maxHeight >= 150;
+        final compactPrompt = mobileChrome && constraints.maxHeight < 300;
+        final double promptBottom;
+        if (!controlsVisible) {
+          promptBottom = mobileChrome ? 12 : 20;
+        } else if (!mobileChrome) {
+          promptBottom = (widget.chapters?.isNotEmpty ?? false) ? 128 : 96;
+        } else if (compactPrompt) {
+          promptBottom = 56;
+        } else {
+          promptBottom = widget.isFullScreen && constraints.maxWidth >= 500
+              ? 88
+              : 68;
+        }
 
-  Widget _buildFramedPlayer(BuildContext context, BoxConstraints constraints) {
-    final tier = playerSurfaceTierOf(
-      context,
-      Size(constraints.maxWidth, constraints.maxHeight),
-    );
-    final mobileChrome = tier == PlayerSurfaceTier.phone;
-    final compactSubtitles =
-        mobileChrome &&
-        controlsVisible &&
-        widget.showControls &&
-        constraints.maxHeight < 300;
-    // Where the end-of-episode card goes: above the controls while they show,
-    // near the bottom corner once they hide.
-    final offerNext =
-        widget.showControls &&
-        !widget.isLive &&
-        widget.onNextEpisode != null &&
-        (widget.visibility?.showNextEpisodePrompt ?? true) &&
-        _nearEnd &&
-        !_screenLocked &&
-        _creditsDismissed[widget.controller] != true &&
-        constraints.maxWidth >= 300 &&
-        constraints.maxHeight >= 150;
-    final compactPrompt = mobileChrome && constraints.maxHeight < 300;
-    final double promptBottom;
-    if (!controlsVisible) {
-      promptBottom = mobileChrome ? 12 : 20;
-    } else if (!mobileChrome) {
-      promptBottom = (widget.chapters?.isNotEmpty ?? false) ? 128 : 96;
-    } else if (compactPrompt) {
-      promptBottom = 56;
-    } else {
-      promptBottom = widget.isFullScreen && constraints.maxWidth >= 500
-          ? 88
-          : 68;
-    }
+        final videoFit = widget.styling?.videoFit ?? BoxFit.contain;
+        final isCover = videoFit == BoxFit.cover || videoFit == BoxFit.fill;
 
-    final videoFit = widget.styling?.videoFit ?? BoxFit.contain;
-    final isCover = videoFit == BoxFit.cover || videoFit == BoxFit.fill;
+        final videoContent = AdaptiveVideoSurface(
+          controller: widget.controller,
+          subtitleBuilder: widget.subtitleBuilder,
+          fit: videoFit,
+        );
 
-    final videoContent = AdaptiveVideoSurface(
-      controller: widget.controller,
-      subtitleBuilder: widget.subtitleBuilder,
-      fit: videoFit,
-    );
+        final playerContent = Container(
+          color: Colors.black,
+          width: (widget.isFullScreen || isCover) ? double.infinity : null,
+          height: (widget.isFullScreen || isCover) ? double.infinity : null,
+          child: Stack(
+            fit: (widget.isFullScreen || isCover)
+                ? StackFit.expand
+                : StackFit.loose,
+            alignment: Alignment.center,
+            children: [
+              Center(
+                child: isCover
+                    ? SizedBox.expand(child: videoContent)
+                    : videoContent,
+              ),
 
-    final playerContent = Container(
-      color: Colors.black,
-      width: (widget.isFullScreen || isCover) ? double.infinity : null,
-      height: (widget.isFullScreen || isCover) ? double.infinity : null,
-      child: Stack(
-        fit: (widget.isFullScreen || isCover)
-            ? StackFit.expand
-            : StackFit.loose,
-        alignment: Alignment.center,
-        children: [
-          Center(
-            child: isCover
-                ? SizedBox.expand(child: videoContent)
-                : videoContent,
-          ),
+              ValueListenableBuilder<double>(
+                valueListenable: _brightness,
+                builder: (context, brightness, _) {
+                  final dim = (1 - brightness).clamp(0.0, 0.85);
+                  if (dim <= 0.01) return const SizedBox.shrink();
+                  return IgnorePointer(
+                    child: ColoredBox(
+                      color: Colors.black.withValues(alpha: dim),
+                    ),
+                  );
+                },
+              ),
 
-          ValueListenableBuilder<double>(
-            valueListenable: _brightness,
-            builder: (context, brightness, _) {
-              final dim = (1 - brightness).clamp(0.0, 0.85);
-              if (dim <= 0.01) return const SizedBox.shrink();
-              return IgnorePointer(
-                child: ColoredBox(color: Colors.black.withValues(alpha: dim)),
-              );
-            },
-          ),
+              // Buffering/Loading Indicator Overlay
+              AdaptiveBufferingIndicator(
+                controller: widget.controller,
+                styling: widget.styling,
+              ),
 
-          // Buffering/Loading Indicator Overlay
-          AdaptiveBufferingIndicator(
-            controller: widget.controller,
-            styling: widget.styling,
-          ),
+              // Visual feedback overlay for Double-Tap seeking (+10s, +20s, +30s...)
+              AdaptiveSeekFeedbackOverlay(
+                mirrored:
+                    (widget.playback?.mirrorProgressBarInRtl ?? false) &&
+                    (widget.messages?.resolveTextDirection(context) ??
+                            Directionality.of(context)) ==
+                        TextDirection.rtl,
+                seekDirection: seekDirection,
+                seekSeconds: seekSeconds,
+                styling: widget.styling,
+              ),
 
-          // Visual feedback overlay for Double-Tap seeking (+10s, +20s, +30s...)
-          AdaptiveSeekFeedbackOverlay(
-            mirrored:
-                (widget.playback?.mirrorProgressBarInRtl ?? false) &&
-                (widget.messages?.resolveTextDirection(context) ??
-                        Directionality.of(context)) ==
-                    TextDirection.rtl,
-            seekDirection: seekDirection,
-            seekSeconds: seekSeconds,
-            styling: widget.styling,
-          ),
+              // Sleek Volume HUD Feedback Overlay
+              AdaptiveVolumeHudOverlay(
+                volume: feedbackVolume,
+                isFullScreen: widget.isFullScreen,
+                styling: widget.styling,
+              ),
 
-          // Sleek Volume HUD Feedback Overlay
-          AdaptiveVolumeHudOverlay(
-            volume: feedbackVolume,
-            isFullScreen: widget.isFullScreen,
-            styling: widget.styling,
-          ),
-
-          // YouTube-style Hold-to-2x Speed Pill Badge at top-center
-          if (isHold2xActive)
-            Positioned(
-              top: widget.isFullScreen ? 32 : 14,
-              child: IgnorePointer(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xBF000000),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        widget.messages?.speed2xText ?? '2x',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
+              // YouTube-style Hold-to-2x Speed Pill Badge at top-center
+              if (isHold2xActive)
+                Positioned(
+                  top: widget.isFullScreen ? 32 : 14,
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 6,
                       ),
-                      const SizedBox(width: 4),
-                      const PlayerGlyphIcon(
-                        Icons.fast_forward_rounded,
-                        color: Colors.white,
-                        size: 16,
+                      decoration: BoxDecoration(
+                        color: const Color(0xBF000000),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.messages?.speed2xText ?? '2x',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const PlayerGlyphIcon(
+                            Icons.fast_forward_rounded,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+              // Subtitle layer
+              AdaptiveSubtitleLayer(
+                subtitleText: offerNext && compactPrompt && controlsVisible
+                    ? ''
+                    : currentSubtitleText,
+                bottomOverride: offerNext
+                    ? promptBottom +
+                          NextEpisodePrompt.heightFor(compact: compactPrompt) +
+                          8
+                    : null,
+                showControls: widget.showControls,
+                controlsVisible: controlsVisible,
+                isFullScreen: widget.isFullScreen,
+                subtitleBuilder: widget.subtitleBuilder,
+                styling: widget.styling,
+                // With chapters, subtitles also clear the chapter chip.
+                compact: compactSubtitles,
+                tiny: constraints.maxWidth < 300,
+                controlsBottomInset: mobileChrome
+                    ? (compactSubtitles ? 54 : 68)
+                    : ((widget.chapters?.isNotEmpty ?? false) ? 128 : null),
+              ),
+
+              if (widget.showControls)
+                Positioned.fill(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapDown: (details) => _lastTapDownDetails = details,
+                        onTap: _handleSingleTap,
+                        onDoubleTapDown: _screenLocked
+                            ? null
+                            : (details) =>
+                                  handleDoubleTap(details, startHideTimer),
+                        onDoubleTap: () {},
+                        onLongPressStart: _screenLocked
+                            ? null
+                            : handleLongPressStart,
+                        onLongPressEnd: _screenLocked
+                            ? null
+                            : handleLongPressEnd,
+                        onLongPressCancel: _screenLocked
+                            ? null
+                            : stopHold2xSpeed,
+                      ),
+                      AnimatedOpacity(
+                        opacity: controlsVisible ? 1 : 0,
+                        duration: const Duration(milliseconds: 250),
+                        child: IgnorePointer(
+                          ignoring: !controlsVisible,
+                          child: widget.controlsBuilder != null
+                              ? widget.controlsBuilder!(
+                                  context,
+                                  widget.controller,
+                                  widget.isFullScreen,
+                                )
+                              : AdaptiveControlsLayer(
+                                  controller: widget.controller,
+                                  isFullScreen: widget.isFullScreen,
+                                  styling: widget.styling,
+                                  messages: widget.messages,
+                                  visibility: _visibility,
+                                  closeMenus: _closeMenus,
+                                  playback: widget.playback,
+                                  onAnalyticsEvent: widget.onAnalyticsEvent,
+                                  qualities: widget.qualities,
+                                  currentQuality: widget.currentQuality,
+                                  onQualitySelected: widget.onQualitySelected,
+                                  subtitles: widget.subtitles,
+                                  currentSubtitleTrack:
+                                      widget.currentSubtitleTrack,
+                                  onSubtitleSelected: widget.onSubtitleSelected,
+                                  parsedSubtitles: widget.parsedSubtitles,
+                                  chapters: widget.chapters,
+                                  controlsBuilder: widget.controlsBuilder,
+                                  subtitleBuilder: widget.subtitleBuilder,
+                                  isLive: widget.isLive,
+                                  viewerCount: widget.viewerCount,
+                                  onEnterFullscreen: widget.onEnterFullscreen,
+                                  onExitFullscreen: widget.onExitFullscreen,
+                                  onMiniPlayerPressed:
+                                      widget.onMiniPlayerPressed,
+                                  title: widget.title,
+                                  episodes: widget.episodes,
+                                  currentEpisode: widget.currentEpisode,
+                                  onEpisodeSelected: widget.onEpisodeSelected,
+                                  onNextEpisode: widget.onNextEpisode,
+                                  audioTracks: widget.audioTracks,
+                                  currentAudioTrack: widget.currentAudioTrack,
+                                  onAudioTrackSelected:
+                                      widget.onAudioTrackSelected,
+                                  brightnessListenable: mobileChrome
+                                      ? _brightness
+                                      : null,
+                                  screenLocked: _screenLocked,
+                                  onToggleScreenLock: () {
+                                    setState(() {
+                                      _screenLocked = !_screenLocked;
+                                      controlsVisible = true;
+                                    });
+                                    if (_screenLocked) {
+                                      hideTimer?.cancel();
+                                    }
+                                    startHideTimer();
+                                  },
+                                  onHideControls: () {
+                                    setState(() => controlsVisible = false);
+                                    hideTimer?.cancel();
+                                  },
+                                  onControlsPinnedChanged: (pinned) {
+                                    holdControlsOpen = pinned;
+                                    openMenuOf(widget.controller).value = pinned
+                                        ? _askMenusToClose
+                                        : null;
+                                    if (pinned) {
+                                      hideTimer?.cancel();
+                                      if (!controlsVisible) {
+                                        setState(() => controlsVisible = true);
+                                      }
+                                    } else {
+                                      startHideTimer();
+                                    }
+                                  },
+                                ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ),
-
-          // Subtitle layer
-          AdaptiveSubtitleLayer(
-            subtitleText: offerNext && compactPrompt && controlsVisible
-                ? ''
-                : currentSubtitleText,
-            bottomOverride: offerNext
-                ? promptBottom +
-                      NextEpisodePrompt.heightFor(compact: compactPrompt) +
-                      8
-                : null,
-            showControls: widget.showControls,
-            controlsVisible: controlsVisible,
-            isFullScreen: widget.isFullScreen,
-            subtitleBuilder: widget.subtitleBuilder,
-            styling: widget.styling,
-            // With chapters, subtitles also clear the chapter chip.
-            compact: compactSubtitles,
-            tiny: constraints.maxWidth < 300,
-            controlsBottomInset: mobileChrome
-                ? (compactSubtitles ? 54 : 68)
-                : ((widget.chapters?.isNotEmpty ?? false) ? 128 : null),
-          ),
-
-          if (widget.showControls)
-            Positioned.fill(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapDown: (details) => _lastTapDownDetails = details,
-                    onTap: _handleSingleTap,
-                    onDoubleTapDown: _screenLocked
-                        ? null
-                        : (details) => handleDoubleTap(details, startHideTimer),
-                    onDoubleTap: () {},
-                    onLongPressStart: _screenLocked
-                        ? null
-                        : handleLongPressStart,
-                    onLongPressEnd: _screenLocked ? null : handleLongPressEnd,
-                    onLongPressCancel: _screenLocked ? null : stopHold2xSpeed,
-                  ),
-                  AnimatedOpacity(
-                    opacity: controlsVisible ? 1 : 0,
-                    duration: const Duration(milliseconds: 250),
-                    child: IgnorePointer(
-                      ignoring: !controlsVisible,
-                      child: widget.controlsBuilder != null
-                          ? widget.controlsBuilder!(
-                              context,
-                              widget.controller,
-                              widget.isFullScreen,
-                            )
-                          : AdaptiveControlsLayer(
-                              controller: widget.controller,
-                              isFullScreen: widget.isFullScreen,
-                              styling: widget.styling,
-                              messages: widget.messages,
-                              visibility: _visibility,
-                              closeMenus: _closeMenus,
-                              playback: widget.playback,
-                              onAnalyticsEvent: widget.onAnalyticsEvent,
-                              qualities: widget.qualities,
-                              currentQuality: widget.currentQuality,
-                              onQualitySelected: widget.onQualitySelected,
-                              subtitles: widget.subtitles,
-                              currentSubtitleTrack: widget.currentSubtitleTrack,
-                              onSubtitleSelected: widget.onSubtitleSelected,
-                              parsedSubtitles: widget.parsedSubtitles,
-                              chapters: widget.chapters,
-                              controlsBuilder: widget.controlsBuilder,
-                              subtitleBuilder: widget.subtitleBuilder,
-                              isLive: widget.isLive,
-                              viewerCount: widget.viewerCount,
-                              onEnterFullscreen: widget.onEnterFullscreen,
-                              onExitFullscreen: widget.onExitFullscreen,
-                              onMiniPlayerPressed: widget.onMiniPlayerPressed,
-                              title: widget.title,
-                              episodes: widget.episodes,
-                              currentEpisode: widget.currentEpisode,
-                              onEpisodeSelected: widget.onEpisodeSelected,
-                              onNextEpisode: widget.onNextEpisode,
-                              audioTracks: widget.audioTracks,
-                              currentAudioTrack: widget.currentAudioTrack,
-                              onAudioTrackSelected: widget.onAudioTrackSelected,
-                              brightnessListenable: mobileChrome
-                                  ? _brightness
-                                  : null,
-                              screenLocked: _screenLocked,
-                              onToggleScreenLock: () {
-                                setState(() {
-                                  _screenLocked = !_screenLocked;
-                                  controlsVisible = true;
-                                });
-                                if (_screenLocked) {
-                                  hideTimer?.cancel();
-                                }
-                                startHideTimer();
-                              },
-                              onHideControls: () {
-                                setState(() => controlsVisible = false);
-                                hideTimer?.cancel();
-                              },
-                              onControlsPinnedChanged: (pinned) {
-                                holdControlsOpen = pinned;
-                                openMenuOf(widget.controller).value = pinned
-                                    ? _askMenusToClose
-                                    : null;
-                                if (pinned) {
-                                  hideTimer?.cancel();
-                                  if (!controlsVisible) {
-                                    setState(() => controlsVisible = true);
-                                  }
-                                } else {
-                                  startHideTimer();
-                                }
-                              },
+              if (offerNext)
+                ValueListenableBuilder<Object?>(
+                  // Hidden while a menu is open.
+                  valueListenable: openMenuOf(widget.controller),
+                  builder: (context, openMenu, _) {
+                    if (openMenu != null) return const SizedBox.shrink();
+                    final messages = widget.messages;
+                    final direction =
+                        messages?.resolveTextDirection(context) ??
+                        Directionality.maybeOf(context) ??
+                        TextDirection.ltr;
+                    final isRtl = direction == TextDirection.rtl;
+                    final side = mobileChrome ? 12.0 : 20.0;
+                    return Positioned(
+                      bottom: promptBottom,
+                      left: isRtl ? side : null,
+                      right: isRtl ? null : side,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth - side * 2,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: NextEpisodePrompt(
+                            nextLabel: PlayerTextConfig.orBuiltIn(
+                              messages,
+                              rtl: isRtl,
+                            ).nextEpisodeText,
+                            creditsLabel: PlayerTextConfig.orBuiltIn(
+                              messages,
+                              rtl: isRtl,
+                            ).watchCreditsText,
+                            textDirection: direction,
+                            compact: compactPrompt,
+                            onNext: widget.onNextEpisode!,
+                            onWatchCredits: () => setState(
+                              () => _creditsDismissed[widget.controller] = true,
                             ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          if (offerNext)
-            ValueListenableBuilder<Object?>(
-              // Hidden while a menu is open.
-              valueListenable: openMenuOf(widget.controller),
-              builder: (context, openMenu, _) {
-                if (openMenu != null) return const SizedBox.shrink();
-                final messages = widget.messages;
-                final direction =
-                    messages?.resolveTextDirection(context) ??
-                    Directionality.maybeOf(context) ??
-                    TextDirection.ltr;
-                final isRtl = direction == TextDirection.rtl;
-                final side = mobileChrome ? 12.0 : 20.0;
-                return Positioned(
-                  bottom: promptBottom,
-                  left: isRtl ? side : null,
-                  right: isRtl ? null : side,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: constraints.maxWidth - side * 2,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: NextEpisodePrompt(
-                        nextLabel:
-                            messages?.nextEpisodeText ??
-                            (isRtl ? 'الحلقة التالية' : 'Next Episode'),
-                        creditsLabel:
-                            messages?.watchCreditsText ??
-                            (isRtl ? 'مشاهدة الشارة' : 'Watch credits'),
-                        textDirection: direction,
-                        compact: compactPrompt,
-                        onNext: widget.onNextEpisode!,
-                        onWatchCredits: () => setState(
-                          () => _creditsDismissed[widget.controller] = true,
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              },
-            ),
-        ],
-      ),
-    );
+                    );
+                  },
+                ),
+            ],
+          ),
+        );
 
-    return Focus(
-      focusNode: _focusNode,
-      autofocus: true,
-      onKeyEvent: (node, event) {
-        if (_screenLocked) return KeyEventResult.handled;
-        // Escape closes an open menu before it leaves fullscreen.
-        if (event is KeyDownEvent &&
-            event.logicalKey == LogicalKeyboardKey.escape &&
-            holdControlsOpen) {
-          _closeMenus.value++;
-          return KeyEventResult.handled;
-        }
-        return _keyboardHandler.handleKeyEvent(node, event);
+        return Focus(
+          focusNode: _focusNode,
+          autofocus: true,
+          onKeyEvent: (node, event) {
+            if (_screenLocked) return KeyEventResult.handled;
+            // Escape closes an open menu before it leaves fullscreen.
+            if (event is KeyDownEvent &&
+                event.logicalKey == LogicalKeyboardKey.escape &&
+                holdControlsOpen) {
+              _closeMenus.value++;
+              return KeyEventResult.handled;
+            }
+            return _keyboardHandler.handleKeyEvent(node, event);
+          },
+          child: MouseRegion(
+            cursor: controlsVisible
+                ? SystemMouseCursors.basic
+                : SystemMouseCursors.none,
+            onHover: (_) {
+              startHideTimer();
+              if (!controlsVisible) {
+                setState(() => controlsVisible = true);
+              }
+            },
+            child: playerContent,
+          ),
+        );
       },
-      child: MouseRegion(
-        cursor: controlsVisible
-            ? SystemMouseCursors.basic
-            : SystemMouseCursors.none,
-        onHover: (_) {
-          startHideTimer();
-          if (!controlsVisible) {
-            setState(() => controlsVisible = true);
-          }
-        },
-        child: playerContent,
-      ),
     );
   }
 }

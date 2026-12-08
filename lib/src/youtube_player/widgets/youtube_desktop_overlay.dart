@@ -1,11 +1,10 @@
+import '../../core/utils/fullscreen_system_ui.dart';
 import 'dart:developer';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/constants/player_strings.dart';
 import '../../normal_video_player/utils/fullscreen_utils_export.dart';
-import 'youtube_desktop_fullscreen_button.dart';
 import 'youtube_desktop_pip_content.dart';
 import 'youtube_webview_player_export.dart';
 
@@ -103,24 +102,7 @@ class YouTubeDesktopFullscreenManager {
       });
     }
 
-    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    final isMobile =
-        !kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS);
-    if (isMobile) {
-      // One landscape direction. Listing both makes iOS rotate, then rotate again.
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.landscapeLeft,
-      ]);
-    } else {
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-      ]);
-    }
+    await applyFullscreenSystemUi();
 
     Future.delayed(const Duration(milliseconds: 600), () {
       _isTransitioning = false;
@@ -156,27 +138,7 @@ class YouTubeDesktopFullscreenManager {
       }
     }
 
-    final isMobile =
-        !kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS);
-    if (isMobile) {
-      // One restore. Portrait first, then every orientation 500ms later, turns the phone twice.
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ]);
-    } else {
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-      ]);
-    }
-    await SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: SystemUiOverlay.values,
-    );
+    await restoreSystemUi();
 
     Future.delayed(const Duration(milliseconds: 600), () {
       _isTransitioning = false;
@@ -294,16 +256,6 @@ class YouTubeDesktopFullscreenManager {
       _overlayEntry?.dispose();
       _overlayEntry = null;
     }
-  }
-
-  Widget buildFullscreenButton({
-    required bool isFullScreenMode,
-    VoidCallback? onEnterFullscreen,
-  }) {
-    return YouTubeDesktopFullscreenButton(
-      isFullScreenMode: isFullScreenMode,
-      onTap: isFullScreenMode ? closeFullscreen : (onEnterFullscreen ?? () {}),
-    );
   }
 }
 

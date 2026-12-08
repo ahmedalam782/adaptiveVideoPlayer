@@ -133,8 +133,10 @@ class _ResponsiveEpisodesPanelState extends State<ResponsiveEpisodesPanel>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      widget.messages?.episodesText ??
-                          (isRtl ? 'الحلقات' : 'Episodes'),
+                      PlayerTextConfig.orBuiltIn(
+                        widget.messages,
+                        rtl: isRtl,
+                      ).episodesText,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 17,
@@ -179,9 +181,10 @@ class _ResponsiveEpisodesPanelState extends State<ResponsiveEpisodesPanel>
                       playedColor:
                           widget.styling?.progressBarPlayedColor ??
                           PlayerTokens.accent,
-                      nowPlayingText:
-                          widget.messages?.nowPlayingText ??
-                          (isRtl ? 'يعرض الآن' : 'Now Playing'),
+                      nowPlayingText: PlayerTextConfig.orBuiltIn(
+                        widget.messages,
+                        rtl: isRtl,
+                      ).nowPlayingText,
                       wave: _waveController,
                       onTap: () {
                         setState(() => _selectedEpisode = ep);

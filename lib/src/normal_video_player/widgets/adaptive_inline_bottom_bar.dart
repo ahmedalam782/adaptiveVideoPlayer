@@ -140,69 +140,6 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
     }
   }
 
-  Widget _iconButton(
-    BuildContext context, {
-    required String tooltip,
-    required VoidCallback? onTap,
-    required IconData fallbackIcon,
-    PlayerIcon? icon,
-    double iconSize = 20,
-    double boxSize = 40,
-  }) {
-    return PlayerBarButton(
-      tooltip: tooltip,
-      onTap: onTap,
-      size: boxSize,
-      child: PlayerIcon.resolve(
-        context,
-        icon: icon,
-        fallbackIcon: fallbackIcon,
-        defaultColor: styling?.iconColor ?? Colors.white,
-        defaultSize: iconSize,
-      ),
-    );
-  }
-
-  /// A white circle with a dark glyph. A developer's own play or pause icon is
-  /// shown as it is, without the circle.
-  Widget _playButton(
-    BuildContext context,
-    VideoPlayerValue value, {
-    required double diameter,
-  }) {
-    final isPlaying = value.isPlaying;
-    final custom = isPlaying
-        ? styling?.icons.pauseIcon
-        : styling?.icons.playIcon;
-    final icon = PlayerIcon.resolve(
-      context,
-      icon: custom,
-      fallbackIcon: isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-      defaultColor: custom == null
-          ? PlayerTokens.ink
-          : styling?.iconColor ?? Colors.white,
-      defaultSize: custom == null ? diameter * 0.47 : 22,
-    );
-    return PlayerBarButton(
-      tooltip: isPlaying
-          ? (messages?.pauseText ?? PlayerStrings.pause)
-          : (messages?.playText ?? PlayerStrings.play),
-      onTap: () => _togglePlayback(value),
-      child: custom != null
-          ? icon
-          : Container(
-              width: diameter,
-              height: diameter,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-              child: icon,
-            ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final effectiveVisibility = visibility ?? const PlayerVisibilityConfig();
@@ -323,14 +260,16 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                           padding: padding,
                           child: Row(
                             children: [
-                              _playButton(
-                                context,
-                                value,
+                              _BarPlayButton(
+                                styling: styling,
+                                messages: messages,
+                                isPlaying: value.isPlaying,
+                                onTap: () => _togglePlayback(value),
                                 diameter: isCompact ? 32 : 38,
                               ),
                               if (effectiveVisibility.showStopButton)
-                                _iconButton(
-                                  context,
+                                _BarIconButton(
+                                  color: iconColor,
                                   tooltip:
                                       messages?.stopVideoText ??
                                       PlayerStrings.stop,
@@ -349,8 +288,8 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                               if (effectiveVisibility.showNextEpisodeButton &&
                                   onNextEpisode != null &&
                                   width > 480)
-                                _iconButton(
-                                  context,
+                                _BarIconButton(
+                                  color: iconColor,
                                   tooltip:
                                       messages?.nextEpisodeText ??
                                       'Next Episode',
@@ -359,8 +298,8 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                   onTap: onNextEpisode,
                                 ),
                               if (canShowSkip) ...[
-                                _iconButton(
-                                  context,
+                                _BarIconButton(
+                                  color: iconColor,
                                   tooltip:
                                       messages?.skipBackwardText ??
                                       PlayerStrings.seekBackward,
@@ -372,8 +311,8 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                   iconSize: 23,
                                   onTap: () => _seekRelative(-skipDuration),
                                 ),
-                                _iconButton(
-                                  context,
+                                _BarIconButton(
+                                  color: iconColor,
                                   tooltip:
                                       messages?.skipForwardText ??
                                       PlayerStrings.seekForward,
@@ -497,8 +436,8 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                         ),
                                       if (showSpeed)
                                         styling?.icons.speedIcon != null
-                                            ? _iconButton(
-                                                context,
+                                            ? _BarIconButton(
+                                                color: iconColor,
                                                 tooltip:
                                                     messages
                                                         ?.playbackSpeedText ??
@@ -549,8 +488,8 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                           messages: messages,
                                         ),
                                       if (showAudioSubtitles)
-                                        _iconButton(
-                                          context,
+                                        _BarIconButton(
+                                          color: iconColor,
                                           tooltip:
                                               messages?.audioAndSubtitlesText ??
                                               'Audio & Subtitles',
@@ -566,8 +505,8 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                           episodes != null &&
                                           episodes!.isNotEmpty &&
                                           onEpisodesPressed != null)
-                                        _iconButton(
-                                          context,
+                                        _BarIconButton(
+                                          color: iconColor,
                                           tooltip:
                                               messages?.episodesText ??
                                               'Episodes',
@@ -593,8 +532,8 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                           onPressed: onSettingsPressed,
                                         ),
                                       if (showMiniPlayer)
-                                        _iconButton(
-                                          context,
+                                        _BarIconButton(
+                                          color: iconColor,
                                           tooltip:
                                               messages?.miniPlayerText ??
                                               PlayerStrings.miniPlayer,
@@ -699,6 +638,94 @@ class _VolumeSlider extends StatelessWidget {
           onChanged: controller.setVolume,
         ),
       ),
+    );
+  }
+}
+
+class _BarIconButton extends StatelessWidget {
+  final String tooltip;
+  final VoidCallback? onTap;
+  final IconData fallbackIcon;
+  final PlayerIcon? icon;
+  final Color color;
+  final double iconSize;
+  final double boxSize;
+
+  const _BarIconButton({
+    required this.tooltip,
+    required this.onTap,
+    required this.fallbackIcon,
+    required this.color,
+    this.icon,
+    this.iconSize = 20,
+    this.boxSize = 40,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PlayerBarButton(
+      tooltip: tooltip,
+      onTap: onTap,
+      size: boxSize,
+      child: PlayerIcon.resolve(
+        context,
+        icon: icon,
+        fallbackIcon: fallbackIcon,
+        defaultColor: color,
+        defaultSize: iconSize,
+      ),
+    );
+  }
+}
+
+/// A white circle with a dark glyph. A developer's own play or pause icon is
+/// shown as it is, without the circle.
+class _BarPlayButton extends StatelessWidget {
+  final PlayerStyleConfig? styling;
+  final PlayerTextConfig? messages;
+  final bool isPlaying;
+  final VoidCallback onTap;
+  final double diameter;
+
+  const _BarPlayButton({
+    required this.styling,
+    required this.messages,
+    required this.isPlaying,
+    required this.onTap,
+    required this.diameter,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final custom = isPlaying
+        ? styling?.icons.pauseIcon
+        : styling?.icons.playIcon;
+    final icon = PlayerIcon.resolve(
+      context,
+      icon: custom,
+      fallbackIcon: isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+      defaultColor: custom == null
+          ? PlayerTokens.ink
+          : styling?.iconColor ?? Colors.white,
+      defaultSize: custom == null ? diameter * 0.47 : 22,
+    );
+    return PlayerBarButton(
+      tooltip: isPlaying
+          ? (messages?.pauseText ?? PlayerStrings.pause)
+          : (messages?.playText ?? PlayerStrings.play),
+      onTap: onTap,
+      child: custom != null
+          ? icon
+          : Container(
+              width: diameter,
+              height: diameter,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: icon,
+            ),
     );
   }
 }

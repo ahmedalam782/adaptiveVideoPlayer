@@ -22,20 +22,45 @@ PlayerTextConfig _playerText(BuildContext context) {
 String _say(BuildContext context, String en, String ar) =>
     context.locale.languageCode == 'ar' ? ar : en;
 
-Widget _choice(String label, bool selected, VoidCallback onTap) => ChoiceChip(
-  // "2. First project" would read as "First project .2" in Arabic.
-  label: Text(
-    label,
-    textDirection: label.startsWith(RegExp(r'\d[^\u0600-\u06FF]*$'))
-        ? TextDirection.ltr
-        : null,
-  ),
-  selected: selected,
-  onSelected: (_) => onTap(),
-);
+class _Choice extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
-Widget _toggle(String label, bool value, ValueChanged<bool> onChanged) =>
-    FilterChip(label: Text(label), selected: value, onSelected: onChanged);
+  const _Choice(this.label, this.selected, this.onTap);
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      // "2. First project" would read as "First project .2" in Arabic.
+      label: Text(
+        label,
+        textDirection: label.startsWith(RegExp(r'\d[^\u0600-\u06FF]*$'))
+            ? TextDirection.ltr
+            : null,
+      ),
+      selected: selected,
+      onSelected: (_) => onTap(),
+    );
+  }
+}
+
+class _Toggle extends StatelessWidget {
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _Toggle(this.label, this.value, this.onChanged);
+
+  @override
+  Widget build(BuildContext context) {
+    return FilterChip(
+      label: Text(label),
+      selected: value,
+      onSelected: onChanged,
+    );
+  }
+}
 
 /// Nothing but a link.
 class PlainVideoCase extends StatelessWidget {
@@ -115,7 +140,7 @@ class _CourseCaseState extends State<CourseCase> {
       text: _playerText(context),
       controls: [
         for (var i = 0; i < lessons.length; i++)
-          _choice(
+          _Choice(
             '${i + 1}. ${lessons[i].title}',
             i == _lesson,
             () => setState(() => _lesson = i),
@@ -252,12 +277,12 @@ class _StatesCaseState extends State<StatesCase> {
       text: _playerText(context),
       playerKey: (_broken, _attempt),
       controls: [
-        _choice(
+        _Choice(
           _say(context, 'Broken link', 'رابط بايظ'),
           _broken,
           () => setState(() => _broken = true),
         ),
-        _choice(
+        _Choice(
           _say(context, 'Working link', 'رابط شغال'),
           !_broken,
           () => setState(() => _broken = false),
@@ -324,13 +349,13 @@ class _LanguageCaseState extends State<LanguageCase> {
       ),
       text: _playerText(context),
       controls: [
-        _choice('العربية', code == 'ar', () {
+        _Choice('العربية', code == 'ar', () {
           context.setLocale(const Locale('ar'));
         }),
-        _choice('English', code == 'en', () {
+        _Choice('English', code == 'en', () {
           context.setLocale(const Locale('en'));
         }),
-        _toggle(
+        _Toggle(
           _say(context, 'Mirror the timeline', 'اعكس شريط التقدم'),
           _mirror,
           (value) => setState(() => _mirror = value),
@@ -393,37 +418,37 @@ class _CustomizeCaseState extends State<CustomizeCase> {
         _ownControls,
       ),
       controls: [
-        _choice(
+        _Choice(
           _say(context, 'One bar', 'شريط واحد'),
           _layout == BottomBarLayout.inline,
           () => setState(() => _layout = BottomBarLayout.inline),
         ),
-        _choice(
+        _Choice(
           _say(context, 'Separate pills', 'أزرار منفصلة'),
           _layout == BottomBarLayout.youtubePills,
           () => setState(() => _layout = BottomBarLayout.youtubePills),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'My color', 'لوني'),
           _ownColor,
           (v) => setState(() => _ownColor = v),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'My icons', 'أيقوناتي'),
           _ownIcons,
           (v) => setState(() => _ownIcons = v),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'Actions on top', 'الأزرار فوق'),
           _topActions,
           (v) => setState(() => _topActions = v),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'Fill the frame', 'املا الإطار'),
           _fill,
           (v) => setState(() => _fill = v),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'My controls', 'أزراري أنا'),
           _ownControls,
           (v) => setState(() => _ownControls = v),
@@ -498,12 +523,12 @@ class _ProtectionCaseState extends State<ProtectionCase> {
       text: _playerText(context),
       playerKey: (_protect, _cache),
       controls: [
-        _toggle(
+        _Toggle(
           _say(context, 'Block screen capture', 'امنع تصوير الشاشة'),
           _protect,
           (v) => setState(() => _protect = v),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'Cache the video', 'خزّن الفيديو'),
           _cache,
           (v) => setState(() => _cache = v),

@@ -1,3 +1,4 @@
+import '../../youtube_player/models/player_text_config.dart';
 import '../models/video_episode.dart';
 
 /// Shared calculations for the mobile design and the responsive window design.
@@ -92,6 +93,6 @@ class PlayerChromeUtils {
     String? seasonWord,
   }) {
     if (season.isEmpty) return episodesLabel;
-    return '${seasonWord ?? (isRtl ? 'موسم' : 'Season')} $season';
+    return '${seasonWord ?? PlayerTextConfig.orBuiltIn(null, rtl: isRtl).seasonText} $season';
   }
 }

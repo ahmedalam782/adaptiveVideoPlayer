@@ -226,6 +226,27 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
 
   void _toggle(VoidCallback change) => setState(change);
 
+  /// Opens one menu and closes the others.
+  void _only({
+    bool episodes = false,
+    bool audioSubtitles = false,
+    bool speed = false,
+    bool settings = false,
+  }) {
+    _showEpisodesDrawer = episodes;
+    _showAudioSubtitlesPopup = audioSubtitles;
+    _showSpeedStepperPopup = speed;
+    _showSettingsMenu = settings;
+  }
+
+  void _toggleEpisodes() =>
+      setState(() => _only(episodes: !_showEpisodesDrawer));
+
+  void _toggleAudioSubtitles() =>
+      setState(() => _only(audioSubtitles: !_showAudioSubtitlesPopup));
+
+  void _toggleSpeed() => setState(() => _only(speed: !_showSpeedStepperPopup));
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -276,30 +297,14 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
             onExitFullscreen: widget.onExitFullscreen,
             onMiniPlayerPressed: widget.onMiniPlayerPressed,
             onNextEpisode: widget.onNextEpisode,
-            onEpisodesPressed: () => _toggle(() {
-              _showEpisodesDrawer = !_showEpisodesDrawer;
-              _showAudioSubtitlesPopup = false;
-              _showSpeedStepperPopup = false;
-              _showSettingsMenu = false;
-            }),
-            onAudioSubtitlesPressed: () => _toggle(() {
-              _showAudioSubtitlesPopup = !_showAudioSubtitlesPopup;
-              _showEpisodesDrawer = false;
-              _showSpeedStepperPopup = false;
-              _showSettingsMenu = false;
-            }),
-            onSpeedPressed: () => _toggle(() {
-              _showSpeedStepperPopup = !_showSpeedStepperPopup;
-              _showEpisodesDrawer = false;
-              _showAudioSubtitlesPopup = false;
-              _showSettingsMenu = false;
-            }),
-            onSettingsPressed: () => _toggle(() {
-              _showSettingsMenu = !_showSettingsMenu;
-              _showEpisodesDrawer = false;
-              _showAudioSubtitlesPopup = false;
-              _showSpeedStepperPopup = false;
-            }),
+            onEpisodesPressed: () =>
+                _toggle(() => _only(episodes: !_showEpisodesDrawer)),
+            onAudioSubtitlesPressed: () =>
+                _toggle(() => _only(audioSubtitles: !_showAudioSubtitlesPopup)),
+            onSpeedPressed: () =>
+                _toggle(() => _only(speed: !_showSpeedStepperPopup)),
+            onSettingsPressed: () =>
+                _toggle(() => _only(settings: !_showSettingsMenu)),
             onLockPressed: widget.onToggleScreenLock,
             onUnlock: widget.onToggleScreenLock,
             onHideControls: widget.onHideControls,
@@ -324,6 +329,7 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
               TextDirection.rtl;
           return MobileScreenLockBadge(
             isRtl: isRtl,
+            messages: widget.messages,
             onUnlock: widget.onToggleScreenLock ?? () {},
             onDismiss: widget.onHideControls,
           );
@@ -385,25 +391,10 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                     title: _barTitle,
                     episodes: widget.episodes,
                     onNextEpisode: widget.onNextEpisode,
-                    onEpisodesPressed: () => setState(() {
-                      _showEpisodesDrawer = !_showEpisodesDrawer;
-                      _showAudioSubtitlesPopup = false;
-                      _showSpeedStepperPopup = false;
-                      _showSettingsMenu = false;
-                    }),
+                    onEpisodesPressed: _toggleEpisodes,
                     audioTracks: widget.audioTracks,
-                    onAudioSubtitlesPressed: () => setState(() {
-                      _showAudioSubtitlesPopup = !_showAudioSubtitlesPopup;
-                      _showEpisodesDrawer = false;
-                      _showSpeedStepperPopup = false;
-                      _showSettingsMenu = false;
-                    }),
-                    onSpeedPressed: () => setState(() {
-                      _showSpeedStepperPopup = !_showSpeedStepperPopup;
-                      _showEpisodesDrawer = false;
-                      _showAudioSubtitlesPopup = false;
-                      _showSettingsMenu = false;
-                    }),
+                    onAudioSubtitlesPressed: _toggleAudioSubtitles,
+                    onSpeedPressed: _toggleSpeed,
                   )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
@@ -455,25 +446,10 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                         title: _barTitle,
                         episodes: widget.episodes,
                         onNextEpisode: widget.onNextEpisode,
-                        onEpisodesPressed: () => setState(() {
-                          _showEpisodesDrawer = !_showEpisodesDrawer;
-                          _showAudioSubtitlesPopup = false;
-                          _showSpeedStepperPopup = false;
-                          _showSettingsMenu = false;
-                        }),
+                        onEpisodesPressed: _toggleEpisodes,
                         audioTracks: widget.audioTracks,
-                        onAudioSubtitlesPressed: () => setState(() {
-                          _showAudioSubtitlesPopup = !_showAudioSubtitlesPopup;
-                          _showEpisodesDrawer = false;
-                          _showSpeedStepperPopup = false;
-                          _showSettingsMenu = false;
-                        }),
-                        onSpeedPressed: () => setState(() {
-                          _showSpeedStepperPopup = !_showSpeedStepperPopup;
-                          _showEpisodesDrawer = false;
-                          _showAudioSubtitlesPopup = false;
-                          _showSettingsMenu = false;
-                        }),
+                        onAudioSubtitlesPressed: _toggleAudioSubtitles,
+                        onSpeedPressed: _toggleSpeed,
                         onSettingsPressed: () => setState(
                           () => _showSettingsMenu = !_showSettingsMenu,
                         ),
@@ -536,12 +512,7 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                                 episodeTitle: widget.currentEpisode?.title,
                               ),
                               episodes: widget.episodes,
-                              onEpisodesPressed: () => setState(() {
-                                _showEpisodesDrawer = !_showEpisodesDrawer;
-                                _showAudioSubtitlesPopup = false;
-                                _showSpeedStepperPopup = false;
-                                _showSettingsMenu = false;
-                              }),
+                              onEpisodesPressed: _toggleEpisodes,
                               audioTracks: widget.audioTracks,
                               subtitles: widget.subtitles,
                               currentSubtitleTrack: widget.currentSubtitleTrack,
@@ -603,12 +574,10 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                 child: SafeArea(
                   child: AdaptiveCirclePillButton(
                     icon: Icons.lock_outline_rounded,
-                    tooltip:
-                        (widget.messages ?? const PlayerTextConfig())
-                                .resolveTextDirection(context) ==
-                            TextDirection.rtl
-                        ? 'قفل الشاشة'
-                        : 'Lock screen',
+                    tooltip: PlayerTextConfig.orBuiltIn(
+                      widget.messages,
+                      rtl: Directionality.maybeOf(context) == TextDirection.rtl,
+                    ).lockScreenText,
                     onTap: widget.onToggleScreenLock!,
                     color: widget.styling?.iconColor ?? Colors.white,
                   ),

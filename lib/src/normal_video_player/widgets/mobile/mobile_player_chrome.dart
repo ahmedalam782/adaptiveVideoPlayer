@@ -278,9 +278,10 @@ class MobileTopBar extends StatelessWidget {
           icon: Icons.skip_next_rounded,
           playerIcon: styling?.icons.nextEpisodeIcon,
           color: color,
-          tooltip:
-              messages?.nextEpisodeText ??
-              (isRtl ? 'الحلقة التالية' : 'Next Episode'),
+          tooltip: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).nextEpisodeText,
           onTap: onNextEpisode!,
         ),
       if (visibility.showEpisodesButton &&
@@ -290,7 +291,10 @@ class MobileTopBar extends StatelessWidget {
           icon: Icons.video_library_outlined,
           playerIcon: styling?.icons.episodesIcon,
           color: color,
-          tooltip: messages?.episodesText ?? (isRtl ? 'الحلقات' : 'Episodes'),
+          tooltip: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).episodesText,
           onTap: onEpisodesPressed!,
         ),
       if (visibility.showAudioSubtitlesButton &&
@@ -300,9 +304,10 @@ class MobileTopBar extends StatelessWidget {
           icon: Icons.closed_caption_outlined,
           playerIcon: styling?.icons.audioSubtitlesIcon,
           color: color,
-          tooltip:
-              messages?.audioAndSubtitlesText ??
-              (isRtl ? 'الصوت والترجمة' : 'Audio & Subtitles'),
+          tooltip: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).audioAndSubtitlesText,
           onTap: onAudioSubtitlesPressed!,
         ),
       if (visibility.showSettingsButton && onSettingsPressed != null)
@@ -310,16 +315,20 @@ class MobileTopBar extends StatelessWidget {
           icon: Icons.settings_outlined,
           playerIcon: styling?.icons.settingsIcon,
           color: color,
-          tooltip:
-              messages?.playerSettingsText ??
-              (isRtl ? 'الإعدادات' : 'Settings'),
+          tooltip: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).playerSettingsText,
           onTap: onSettingsPressed!,
         ),
       if (visibility.showScreenLockButton && onLockPressed != null)
         MobileRoundIconButton(
           icon: Icons.lock_outline_rounded,
           color: color,
-          tooltip: isRtl ? 'قفل الشاشة' : 'Lock screen',
+          tooltip: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).lockScreenText,
           onTap: onLockPressed!,
         ),
     ];
@@ -332,7 +341,7 @@ class MobileTopBar extends StatelessWidget {
             icon: Icons.arrow_back_rounded,
             playerIcon: styling?.icons.backIcon,
             color: color,
-            tooltip: messages?.backText ?? (isRtl ? 'رجوع' : 'Back'),
+            tooltip: PlayerTextConfig.orBuiltIn(messages, rtl: isRtl).backText,
             onTap: onExitFullscreen!,
           ),
         if (isLive && visibility.showLiveBadge)

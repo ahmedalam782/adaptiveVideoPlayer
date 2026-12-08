@@ -1,4 +1,8 @@
 {
+  "lock_screen": "قفل الشاشة",
+  "screen_locked": "الشاشة مقفلة",
+  "tap_to_unlock": "اضغط لفك القفل",
+  "default_track": "افتراضي",
   "select_language": "اختار اللغة",
   "translations_note": "الكلام جاي من ملفات JSON اللي في assets/translations.",
   "player_settings": "إعدادات المشغل",

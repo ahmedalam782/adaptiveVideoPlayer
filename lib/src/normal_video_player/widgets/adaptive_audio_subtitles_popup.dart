@@ -85,12 +85,18 @@ class _ResponsiveAudioSubtitlesPanelState
         TextDirection.ltr;
     final isRtl = textDirection == TextDirection.rtl;
 
-    final audioLabel =
-        widget.messages?.audioText ?? (isRtl ? 'الصوت' : 'Audio');
-    final subtitlesLabel =
-        widget.messages?.subtitlesText ?? (isRtl ? 'الترجمة' : 'Subtitles');
-    final offLabel =
-        widget.messages?.offText ?? (isRtl ? 'إيقاف التشغيل' : 'Off');
+    final audioLabel = PlayerTextConfig.orBuiltIn(
+      widget.messages,
+      rtl: isRtl,
+    ).audioText;
+    final subtitlesLabel = PlayerTextConfig.orBuiltIn(
+      widget.messages,
+      rtl: isRtl,
+    ).subtitlesText;
+    final offLabel = PlayerTextConfig.orBuiltIn(
+      widget.messages,
+      rtl: isRtl,
+    ).offText;
 
     final audioList = widget.audioTracks ?? const [];
     final subList = widget.subtitles ?? const [];
@@ -98,7 +104,10 @@ class _ResponsiveAudioSubtitlesPanelState
       subtitlesLabel: subtitlesLabel,
       audioLabel: audioLabel,
       offLabel: offLabel,
-      emptyAudioLabel: isRtl ? 'افتراضي' : 'Default',
+      emptyAudioLabel: PlayerTextConfig.orBuiltIn(
+        widget.messages,
+        rtl: isRtl,
+      ).defaultTrackText,
       audioList: audioList,
       subList: subList,
       selectedSubtitle: _selectedSub,

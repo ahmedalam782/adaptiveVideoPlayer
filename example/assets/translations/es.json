@@ -1,4 +1,8 @@
 {
+  "lock_screen": "Bloquear pantalla",
+  "screen_locked": "Pantalla bloqueada",
+  "tap_to_unlock": "Toca para desbloquear",
+  "default_track": "Predeterminado",
   "select_language": "Elige un idioma",
   "translations_note": "Los textos vienen de los archivos JSON de assets/translations.",
   "player_settings": "Ajustes del reproductor",

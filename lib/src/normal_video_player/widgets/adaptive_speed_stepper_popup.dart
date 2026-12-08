@@ -56,7 +56,10 @@ class ResponsiveSpeedPanel extends StatelessWidget {
           controller: controller,
           onClose: onClose,
           formatLabel: (speed) => speed == 1.0 ? '1x' : '${speed}x',
-          normalLabel: messages?.normalSpeedText ?? (isRtl ? 'عادي' : 'Normal'),
+          normalLabel: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).normalSpeedText,
         ),
       );
     }
@@ -91,8 +94,10 @@ class ResponsiveSpeedPanel extends StatelessWidget {
                 children: [
                   // Header
                   Text(
-                    messages?.playbackSpeedText ??
-                        (isRtl ? 'سرعة العرض' : 'Playback Speed'),
+                    PlayerTextConfig.orBuiltIn(
+                      messages,
+                      rtl: isRtl,
+                    ).playbackSpeedText,
                     textAlign: isRtl ? TextAlign.right : TextAlign.left,
                     style: const TextStyle(
                       color: Colors.white,

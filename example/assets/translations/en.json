@@ -1,4 +1,8 @@
 {
+  "lock_screen": "Lock screen",
+  "screen_locked": "Screen locked",
+  "tap_to_unlock": "Tap to unlock",
+  "default_track": "Default",
   "select_language": "Choose a language",
   "translations_note": "Texts come from the JSON files in assets/translations.",
   "player_settings": "Player Settings",
