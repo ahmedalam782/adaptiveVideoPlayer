@@ -6,12 +6,18 @@ import '../../models/video_config.dart';
 import '../../utils/player_chrome_utils.dart';
 import '../../utils/video_player_web_safe.dart';
 import '../adaptive_progress_bar.dart';
+import '../../../core/widgets/player_tokens.dart';
+import '../../../core/widgets/player_glyphs.dart';
 
 /// Phone-only controls for normal video.
+///
+/// A top row, a centred transport and one glass bar. A button shows only when
+/// its data or callback is given.
 class MobilePlayerChrome extends StatelessWidget {
   final VideoPlayerController controller;
   final bool isFullScreen;
   final bool isLive;
+  final String? viewerCount;
   final PlayerStyleConfig? styling;
   final PlayerTextConfig? messages;
   final PlayerVisibilityConfig? visibility;
@@ -24,6 +30,8 @@ class MobilePlayerChrome extends StatelessWidget {
   final List<VideoEpisode>? episodes;
   final List<AudioTrack>? audioTracks;
   final List<SubtitleTrack>? subtitles;
+  final List<VideoQuality>? qualities;
+  final VideoQuality? currentQuality;
   final double? dragPosition;
   final ValueChanged<double>? onDragChanged;
   final ValueChanged<double>? onDragEnd;
@@ -50,10 +58,13 @@ class MobilePlayerChrome extends StatelessWidget {
     this.chapters,
     this.onAnalyticsEvent,
     this.title,
+    this.viewerCount,
     this.currentEpisode,
     this.episodes,
     this.audioTracks,
     this.subtitles,
+    this.qualities,
+    this.currentQuality,
     this.dragPosition,
     this.onDragChanged,
     this.onDragEnd,
@@ -83,18 +94,13 @@ class MobilePlayerChrome extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           // Phone chrome stays up while either side is still at least 100px.
-          final phoneBox =
-              constraints.maxHeight >= 120 && constraints.maxWidth >= 100;
-          final short = !phoneBox;
-          final showLabels = phoneBox;
+          final short =
+              constraints.maxHeight < 120 || constraints.maxWidth < 100;
+          final large = isFullScreen && constraints.maxWidth >= 500;
           final showTopBar = constraints.maxHeight >= 95;
           final showCenterTransport = constraints.maxHeight >= 55;
-          final showProgressBar =
-              effectiveVisibility.showProgressBar &&
-              !isLive &&
-              constraints.maxHeight >= 25;
-          final verticalPadding = constraints.maxHeight < 80 ? 2.0 : 8.0;
-          final horizontalPadding = constraints.maxWidth < 120 ? 6.0 : 12.0;
+          final showBottomBar = !short;
+          final inset = large ? 24.0 : (constraints.maxWidth < 120 ? 4.0 : 8.0);
 
           return Stack(
             fit: StackFit.expand,
@@ -106,43 +112,49 @@ class MobilePlayerChrome extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Color(0xCC000000),
-                        Color(0x00000000),
-                        Color(0x00000000),
-                        Color(0xE6000000),
+                        PlayerTokens.scrimTop,
+                        Color(0x0005080E),
+                        Color(0x0005080E),
+                        PlayerTokens.scrimBottom,
                       ],
-                      stops: [0.0, 0.28, 0.55, 1.0],
+                      stops: [0.0, 0.3, 0.66, 1.0],
                     ),
                   ),
                 ),
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  horizontalPadding,
-                  verticalPadding,
-                  horizontalPadding,
-                  verticalPadding,
+                  inset,
+                  short ? 2 : (large ? 12 : 4),
+                  inset,
+                  short ? 2 : (large ? 14 : 8),
                 ),
                 child: Column(
                   children: [
                     if (showTopBar)
                       MobileTopBar(
+                        width: constraints.maxWidth,
+                        viewerCount: viewerCount,
                         headline: PlayerChromeUtils.headline(
                           title: title,
                           episodeTitle: currentEpisode?.title,
                         ),
                         isRtl: isRtl,
                         isFullScreen: isFullScreen,
+                        isLarge: large,
                         isLive: isLive,
                         styling: styling,
                         messages: messages,
                         visibility: effectiveVisibility,
+                        episodes: episodes,
                         audioTracks: audioTracks,
                         subtitles: subtitles,
                         onExitFullscreen: onExitFullscreen,
-                        onEnterFullscreen: onEnterFullscreen,
+                        onNextEpisode: onNextEpisode,
+                        onEpisodesPressed: onEpisodesPressed,
                         onMiniPlayerPressed: onMiniPlayerPressed,
                         onAudioSubtitlesPressed: onAudioSubtitlesPressed,
+                        onSettingsPressed: onSettingsPressed,
                         onLockPressed: onLockPressed,
                       ),
                     if (showCenterTransport)
@@ -153,45 +165,40 @@ class MobilePlayerChrome extends StatelessWidget {
                           messages: messages,
                           visibility: effectiveVisibility,
                           isLive: isLive,
-                          compact: short,
+                          compact: !large,
                           onAnalyticsEvent: onAnalyticsEvent,
                         ),
                       )
                     else
                       const Spacer(),
-                    if (showProgressBar)
-                      AdaptiveProgressBar(
+                    if (showBottomBar)
+                      MobileBottomBar(
                         controller: controller,
-                        dragPosition: dragPosition,
-                        onDragChanged: onDragChanged ?? (_) {},
-                        onDragEnd: onDragEnd ?? (_) {},
+                        isFullScreen: isFullScreen,
+                        isLarge: large,
+                        isLive: isLive,
                         styling: styling,
-                        chapters: chapters,
+                        messages: messages,
+                        visibility: effectiveVisibility,
                         playback: playback,
-                        messages: messages,
-                        visibility: effectiveVisibility,
+                        chapters: chapters,
+                        qualities: qualities,
+                        currentQuality: currentQuality,
+                        dragPosition: dragPosition,
+                        onDragChanged: onDragChanged,
+                        onDragEnd: onDragEnd,
                         onAnalyticsEvent: onAnalyticsEvent,
-                      ),
-                    if (!short)
-                      MobileActionRow(
-                        controller: controller,
-                        isRtl: isRtl,
-                        showLabels: showLabels,
-                        messages: messages,
-                        visibility: effectiveVisibility,
-                        episodes: episodes,
-                        audioTracks: audioTracks,
-                        subtitles: subtitles,
-                        onNextEpisode: onNextEpisode,
-                        onEpisodesPressed: onEpisodesPressed,
-                        onAudioSubtitlesPressed: onAudioSubtitlesPressed,
                         onSpeedPressed: onSpeedPressed,
                         onSettingsPressed: onSettingsPressed,
+                        onMiniPlayerPressed: onMiniPlayerPressed,
+                        onEnterFullscreen: onEnterFullscreen,
+                        onExitFullscreen: onExitFullscreen,
                       ),
                   ],
                 ),
               ),
-              if (!short &&
+              // Only where it fits between the top and bottom rows.
+              if (constraints.maxHeight >= 260 &&
                   effectiveVisibility.showBrightnessSlider &&
                   brightnessListenable != null)
                 Positioned(
@@ -212,115 +219,207 @@ class MobilePlayerChrome extends StatelessWidget {
   }
 }
 
-/// Phone top row: title, captions, lock, mini player, fullscreen.
+/// Phone top row: back, title, then the actions that have data.
 class MobileTopBar extends StatelessWidget {
+  /// Width of the player, not of the screen.
+  final double width;
   final String headline;
   final bool isRtl;
   final bool isFullScreen;
+  final bool isLarge;
   final bool isLive;
+  final String? viewerCount;
   final PlayerStyleConfig? styling;
   final PlayerTextConfig? messages;
   final PlayerVisibilityConfig visibility;
+  final List<VideoEpisode>? episodes;
   final List<AudioTrack>? audioTracks;
   final List<SubtitleTrack>? subtitles;
   final VoidCallback? onExitFullscreen;
-  final VoidCallback? onEnterFullscreen;
+  final VoidCallback? onNextEpisode;
+  final VoidCallback? onEpisodesPressed;
   final VoidCallback? onMiniPlayerPressed;
   final VoidCallback? onAudioSubtitlesPressed;
+  final VoidCallback? onSettingsPressed;
   final VoidCallback? onLockPressed;
 
   const MobileTopBar({
     super.key,
+    required this.width,
     required this.headline,
     required this.isRtl,
     required this.isFullScreen,
+    required this.isLarge,
     required this.isLive,
     required this.visibility,
+    this.viewerCount,
     this.styling,
     this.messages,
+    this.episodes,
     this.audioTracks,
     this.subtitles,
     this.onExitFullscreen,
-    this.onEnterFullscreen,
+    this.onNextEpisode,
+    this.onEpisodesPressed,
     this.onMiniPlayerPressed,
     this.onAudioSubtitlesPressed,
+    this.onSettingsPressed,
     this.onLockPressed,
   });
 
   @override
   Widget build(BuildContext context) {
-    final hasAudio =
-        onAudioSubtitlesPressed != null &&
-        visibility.showAudioSubtitlesButton &&
-        ((audioTracks != null && audioTracks!.isNotEmpty) ||
-            (subtitles != null && subtitles!.isNotEmpty));
+    final hasTracks =
+        (audioTracks?.isNotEmpty ?? false) || (subtitles?.isNotEmpty ?? false);
+    final color = styling?.iconColor ?? Colors.white;
+    final actions = <Widget>[
+      if (visibility.showNextEpisodeButton && onNextEpisode != null)
+        MobileRoundIconButton(
+          icon: Icons.skip_next_rounded,
+          playerIcon: styling?.icons.nextEpisodeIcon,
+          color: color,
+          tooltip:
+              messages?.nextEpisodeText ??
+              (isRtl ? 'الحلقة التالية' : 'Next Episode'),
+          onTap: onNextEpisode!,
+        ),
+      if (visibility.showEpisodesButton &&
+          onEpisodesPressed != null &&
+          (episodes?.isNotEmpty ?? false))
+        MobileRoundIconButton(
+          icon: Icons.video_library_outlined,
+          playerIcon: styling?.icons.episodesIcon,
+          color: color,
+          tooltip: messages?.episodesText ?? (isRtl ? 'الحلقات' : 'Episodes'),
+          onTap: onEpisodesPressed!,
+        ),
+      if (visibility.showAudioSubtitlesButton &&
+          onAudioSubtitlesPressed != null &&
+          hasTracks)
+        MobileRoundIconButton(
+          icon: Icons.closed_caption_outlined,
+          playerIcon: styling?.icons.audioSubtitlesIcon,
+          color: color,
+          tooltip:
+              messages?.audioAndSubtitlesText ??
+              (isRtl ? 'الصوت والترجمة' : 'Audio & Subtitles'),
+          onTap: onAudioSubtitlesPressed!,
+        ),
+      if (visibility.showSettingsButton && onSettingsPressed != null)
+        MobileRoundIconButton(
+          icon: Icons.settings_outlined,
+          playerIcon: styling?.icons.settingsIcon,
+          color: color,
+          tooltip:
+              messages?.playerSettingsText ??
+              (isRtl ? 'الإعدادات' : 'Settings'),
+          onTap: onSettingsPressed!,
+        ),
+      if (visibility.showScreenLockButton && onLockPressed != null)
+        MobileRoundIconButton(
+          icon: Icons.lock_outline_rounded,
+          color: color,
+          tooltip: isRtl ? 'قفل الشاشة' : 'Lock screen',
+          onTap: onLockPressed!,
+        ),
+    ];
 
     return Row(
       children: [
-        Expanded(
-          child: !isFullScreen && visibility.showTitle
-              ? Text(
-                  headline,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+        if (isFullScreen && onExitFullscreen != null)
+          MobileRoundIconButton(
+            // Material mirrors this arrow in right-to-left layouts.
+            icon: Icons.arrow_back_rounded,
+            playerIcon: styling?.icons.backIcon,
+            color: color,
+            tooltip: messages?.backText ?? (isRtl ? 'رجوع' : 'Back'),
+            onTap: onExitFullscreen!,
+          ),
+        if (isLive && visibility.showLiveBadge)
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: PlayerTokens.live,
+              borderRadius: BorderRadius.circular(7),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox.square(
+                  dimension: 6,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  messages?.liveText ?? 'LIVE',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 14,
                     fontWeight: FontWeight.w700,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        Expanded(
+          child: visibility.showTitle
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text(
+                    headline,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: styling?.textColor ?? Colors.white,
+                      fontSize: isLarge ? 15 : 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 )
               : const SizedBox.shrink(),
         ),
-        if (isLive && visibility.showLiveBadge)
+        if (viewerCount?.isNotEmpty ?? false)
           Padding(
-            padding: const EdgeInsetsDirectional.only(end: 8),
-            child: Text(
-              messages?.liveText ?? 'LIVE',
-              style: const TextStyle(
-                color: Color(0xFFE50914),
-                fontWeight: FontWeight.w800,
-                fontSize: 12,
-              ),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PlayerIcon.resolve(
+                  context,
+                  icon: styling?.icons.viewerCountIcon,
+                  fallbackIcon: Icons.remove_red_eye_outlined,
+                  defaultColor: color,
+                  defaultSize: 14,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  viewerCount!,
+                  style: TextStyle(
+                    color: styling?.textColor ?? Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
             ),
           ),
-        if (hasAudio)
-          MobileRoundIconButton(
-            icon: Icons.closed_caption_outlined,
-            tooltip:
-                messages?.audioAndSubtitlesText ??
-                (isRtl ? 'الصوت والترجمة' : 'Audio & Subtitles'),
-            onTap: onAudioSubtitlesPressed!,
+        // Many actions on a narrow phone scroll instead of overflowing.
+        Flexible(
+          flex: 0,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: width * 0.55),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+            ),
           ),
-        if (visibility.showScreenLockButton && onLockPressed != null)
-          MobileRoundIconButton(
-            icon: Icons.lock_outline_rounded,
-            tooltip: isRtl ? 'قفل الشاشة' : 'Lock screen',
-            onTap: onLockPressed!,
-          ),
-        if (visibility.showMiniPlayerButton &&
-            onMiniPlayerPressed != null &&
-            !isFullScreen)
-          MobileRoundIconButton(
-            icon: Icons.picture_in_picture_alt_rounded,
-            tooltip: messages?.miniPlayerText ?? 'Miniplayer',
-            onTap: onMiniPlayerPressed!,
-          ),
-        if (visibility.showFullscreenButton &&
-            isFullScreen &&
-            onExitFullscreen != null)
-          MobileRoundIconButton(
-            icon: Icons.close_rounded,
-            tooltip: messages?.exitFullscreenText ?? 'Close',
-            onTap: onExitFullscreen!,
-          )
-        else if (visibility.showFullscreenButton &&
-            !isFullScreen &&
-            onEnterFullscreen != null)
-          MobileRoundIconButton(
-            icon: Icons.fullscreen_rounded,
-            tooltip: messages?.fullscreenText ?? 'Fullscreen',
-            onTap: onEnterFullscreen!,
-          ),
+        ),
       ],
     );
   }
@@ -352,34 +451,41 @@ class MobileCenterTransport extends StatelessWidget {
   Widget build(BuildContext context) {
     final showSkip = visibility.showSkipButtons && !isLive;
     final diameter = compact ? 46.0 : 54.0;
+    final gap = compact ? 26.0 : 48.0;
     final skip = visibility.skipDuration;
 
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
+        // Rewind stays on the left in every language.
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          textDirection: TextDirection.ltr,
           children: [
             if (showSkip)
               MobileSkipButton(
+                skipDuration: skip,
                 forward: false,
                 diameter: diameter,
+                styling: styling,
                 tooltip: messages?.skipBackwardText ?? 'Back',
                 onTap: () => _seek(-skip),
               ),
             if (visibility.showCenterPlayPause) ...[
-              SizedBox(width: compact ? 28 : 40),
+              SizedBox(width: gap),
               MobilePlayIcon(
                 controller: controller,
                 styling: styling,
                 compact: compact,
               ),
-              SizedBox(width: compact ? 28 : 40),
+              SizedBox(width: gap),
             ],
             if (showSkip)
               MobileSkipButton(
+                skipDuration: skip,
                 forward: true,
                 diameter: diameter,
+                styling: styling,
                 tooltip: messages?.skipForwardText ?? 'Forward',
                 onTap: () => _seek(skip),
               ),
@@ -402,7 +508,7 @@ class MobileCenterTransport extends StatelessWidget {
   }
 }
 
-/// Phone play glyph. Pointers pass through so the video gesture stays in charge.
+/// Phone play button. Pointers pass through so the video gesture stays in charge.
 class MobilePlayIcon extends StatelessWidget {
   final VideoPlayerController controller;
   final PlayerStyleConfig? styling;
@@ -417,14 +523,30 @@ class MobilePlayIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final diameter = compact ? 60.0 : 70.0;
     return ValueListenableBuilder<VideoPlayerValue>(
       valueListenable: controller,
       builder: (context, value, _) {
         return IgnorePointer(
-          child: Icon(
-            value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            color: styling?.centerButtonColor ?? Colors.white,
-            size: compact ? 52 : 64,
+          child: Container(
+            width: diameter,
+            height: diameter,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: styling?.centerButtonColor ?? Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: PlayerIcon.resolve(
+              context,
+              icon: value.isPlaying
+                  ? styling?.icons.pauseIcon
+                  : styling?.icons.playIcon,
+              fallbackIcon: value.isPlaying
+                  ? Icons.pause_rounded
+                  : Icons.play_arrow_rounded,
+              defaultColor: styling?.centerIconColor ?? PlayerTokens.ink,
+              defaultSize: diameter * 0.44,
+            ),
           ),
         );
       },
@@ -438,6 +560,8 @@ class MobileSkipButton extends StatelessWidget {
   final double diameter;
   final String tooltip;
   final VoidCallback onTap;
+  final Duration skipDuration;
+  final PlayerStyleConfig? styling;
 
   const MobileSkipButton({
     super.key,
@@ -445,27 +569,35 @@ class MobileSkipButton extends StatelessWidget {
     required this.diameter,
     required this.tooltip,
     required this.onTap,
+    this.skipDuration = const Duration(seconds: 10),
+    this.styling,
   });
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
-      child: InkWell(
-        customBorder: const CircleBorder(),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: PlayerGlass(
+          blurred: styling?.useGlassmorphicControls ?? true,
+          borderRadius: BorderRadius.circular(diameter / 2),
           width: diameter,
           height: diameter,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 1.6),
-          ),
-          child: Icon(
-            forward ? Icons.forward_10_rounded : Icons.replay_10_rounded,
-            color: Colors.white,
-            size: diameter * 0.62,
+          child: Center(
+            child: PlayerIcon.resolve(
+              context,
+              icon: forward
+                  ? styling?.icons.skipForwardIcon
+                  : styling?.icons.skipBackwardIcon,
+              fallbackIcon: PlayerGlyphIcon.skipIcon(
+                skipDuration,
+                forward: forward,
+              ),
+              defaultColor: styling?.iconColor ?? Colors.white,
+              defaultSize: diameter * 0.54,
+            ),
           ),
         ),
       ),
@@ -473,179 +605,235 @@ class MobileSkipButton extends StatelessWidget {
   }
 }
 
-/// Phone bottom actions.
-class MobileActionRow extends StatelessWidget {
+/// Phone bottom bar: time, progress, speed and quality chips, fullscreen.
+class MobileBottomBar extends StatelessWidget {
   final VideoPlayerController controller;
-  final bool isRtl;
-  final bool showLabels;
+  final bool isFullScreen;
+  final bool isLarge;
+  final bool isLive;
+  final PlayerStyleConfig? styling;
   final PlayerTextConfig? messages;
   final PlayerVisibilityConfig visibility;
-  final List<VideoEpisode>? episodes;
-  final List<AudioTrack>? audioTracks;
-  final List<SubtitleTrack>? subtitles;
-  final VoidCallback? onNextEpisode;
-  final VoidCallback? onEpisodesPressed;
-  final VoidCallback? onAudioSubtitlesPressed;
+  final PlayerPlaybackConfig? playback;
+  final List<VideoChapter>? chapters;
+  final List<VideoQuality>? qualities;
+  final VideoQuality? currentQuality;
+  final double? dragPosition;
+  final ValueChanged<double>? onDragChanged;
+  final ValueChanged<double>? onDragEnd;
+  final void Function(String event, Map<String, dynamic> data)?
+  onAnalyticsEvent;
   final VoidCallback? onSpeedPressed;
   final VoidCallback? onSettingsPressed;
+  final VoidCallback? onMiniPlayerPressed;
+  final VoidCallback? onEnterFullscreen;
+  final VoidCallback? onExitFullscreen;
 
-  const MobileActionRow({
+  const MobileBottomBar({
     super.key,
     required this.controller,
-    required this.isRtl,
-    required this.showLabels,
+    required this.isFullScreen,
+    required this.isLarge,
+    required this.isLive,
     required this.visibility,
+    this.styling,
     this.messages,
-    this.episodes,
-    this.audioTracks,
-    this.subtitles,
-    this.onNextEpisode,
-    this.onEpisodesPressed,
-    this.onAudioSubtitlesPressed,
+    this.playback,
+    this.chapters,
+    this.qualities,
+    this.currentQuality,
+    this.dragPosition,
+    this.onDragChanged,
+    this.onDragEnd,
+    this.onAnalyticsEvent,
     this.onSpeedPressed,
     this.onSettingsPressed,
+    this.onMiniPlayerPressed,
+    this.onEnterFullscreen,
+    this.onExitFullscreen,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final hasTracks =
-        (audioTracks != null && audioTracks!.isNotEmpty) ||
-        (subtitles != null && subtitles!.isNotEmpty);
-    final actions = <Widget>[
-      if (visibility.showNextEpisodeButton && onNextEpisode != null)
-        MobileLabeledAction(
-          icon: Icons.skip_next_rounded,
-          label:
-              messages?.nextEpisodeText ??
-              (isRtl ? 'الحلقة التالية' : 'Next Episode'),
-          showLabel: showLabels,
-          onTap: onNextEpisode!,
-        ),
-      if (visibility.showAudioSubtitlesButton &&
-          onAudioSubtitlesPressed != null &&
-          hasTracks)
-        MobileLabeledAction(
-          icon: Icons.subtitles_outlined,
-          label:
-              messages?.audioAndSubtitlesText ??
-              (isRtl ? 'الصوت والترجمة' : 'Audio & Subtitles'),
-          showLabel: showLabels,
-          onTap: onAudioSubtitlesPressed!,
-        ),
-      if (visibility.showEpisodesButton &&
-          onEpisodesPressed != null &&
-          episodes != null &&
-          episodes!.isNotEmpty)
-        MobileLabeledAction(
-          icon: Icons.video_library_outlined,
-          label: messages?.episodesText ?? (isRtl ? 'الحلقات' : 'Episodes'),
-          showLabel: showLabels,
-          onTap: onEpisodesPressed!,
-        ),
-      if (visibility.showSpeedButton && onSpeedPressed != null)
-        ValueListenableBuilder<VideoPlayerValue>(
-          valueListenable: controller,
-          builder: (context, value, _) {
-            final rateLabel = PlayerChromeUtils.playbackRateLabel(
-              value.playbackSpeed,
-            );
-            return MobileLabeledAction(
-              icon: Icons.speed_rounded,
-              label: isRtl ? 'السرعة ($rateLabel)' : 'Speed ($rateLabel)',
-              showLabel: showLabels,
-              onTap: onSpeedPressed!,
-            );
-          },
-        ),
-      if (visibility.showSettingsButton && onSettingsPressed != null)
-        MobileLabeledAction(
-          icon: Icons.settings_outlined,
-          label:
-              messages?.playerSettingsText ??
-              (isRtl ? 'الإعدادات' : 'Settings'),
-          showLabel: showLabels,
-          onTap: onSettingsPressed!,
-        ),
-    ];
-
-    if (actions.isEmpty) return const SizedBox(height: 4);
-
-    return SizedBox(
-      height: showLabels ? 76 : 40,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: constraints.maxWidth),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var index = 0; index < actions.length; index++) ...[
-                    if (index > 0) const SizedBox(width: 28),
-                    actions[index],
-                  ],
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
+  static String _clock(Duration time) {
+    final label = PlayerChromeUtils.clockLabel(time);
+    return label.isEmpty ? '0:00' : label;
   }
-}
-
-/// Phone action with an icon and a short label.
-class MobileLabeledAction extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool showLabel;
-  final VoidCallback onTap;
-
-  const MobileLabeledAction({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.showLabel,
-    required this.onTap,
-  });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: SizedBox(
-        width: 88,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: Colors.white, size: 22),
-            if (showLabel) ...[
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  height: 1.15,
-                  fontWeight: FontWeight.w500,
+    final color = styling?.iconColor ?? Colors.white;
+    final textColor = styling?.textColor ?? Colors.white;
+    // Media controls keep left-to-right order in every language unless the
+    // developer asks for a mirrored bar.
+    final isRtl =
+        (playback?.mirrorProgressBarInRtl ?? false) &&
+        Directionality.of(context) == TextDirection.rtl;
+    final timeStyle =
+        styling?.timeTextStyle ??
+        const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          fontFeatures: [FontFeature.tabularFigures()],
+        );
+    final height = styling?.bottomBarHeight ?? (isLarge ? 52.0 : 44.0);
+    final radius = BorderRadius.circular(isLarge ? 16 : 14);
+    final showProgress = visibility.showProgressBar && !isLive;
+    final quality =
+        currentQuality ??
+        ((qualities?.isNotEmpty ?? false) ? qualities!.first : null);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final showSpeed =
+            !isLive &&
+            visibility.showSpeedButton &&
+            onSpeedPressed != null &&
+            width >= 280;
+        final showQuality =
+            isLarge &&
+            visibility.showSettingsButton &&
+            onSettingsPressed != null &&
+            quality != null;
+        final showMiniPlayer =
+            visibility.showMiniPlayerButton &&
+            onMiniPlayerPressed != null &&
+            !isFullScreen &&
+            width >= 340;
+        final onFullscreen = isFullScreen
+            ? onExitFullscreen
+            : onEnterFullscreen;
+
+        return SizedBox(
+          height: height,
+          child: Directionality(
+            textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Behind the row, so the seek preview is not clipped.
+                Positioned.fill(
+                  child: PlayerGlass(
+                    blurred: styling?.useGlassmorphicControls ?? true,
+                    color: styling?.controlsBackgroundColor,
+                    borderRadius: radius,
+                  ),
                 ),
-              ),
-            ],
-          ],
-        ),
-      ),
+                Positioned.fill(
+                  child: ValueListenableBuilder<VideoPlayerValue>(
+                    valueListenable: controller,
+                    builder: (context, value, _) {
+                      return Row(
+                        children: [
+                          const SizedBox(width: 12),
+                          if (visibility.showTimeDisplay && !isLive)
+                            Text.rich(
+                              TextSpan(
+                                text: _clock(value.position),
+                                children: [
+                                  if (width >= 340)
+                                    TextSpan(
+                                      text: ' / ${_clock(value.duration)}',
+                                      style: TextStyle(
+                                        color: textColor.withValues(
+                                          alpha: 0.55,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              textDirection: TextDirection.ltr,
+                              style: timeStyle.copyWith(color: textColor),
+                            ),
+                          if (showProgress)
+                            Expanded(
+                              child: AdaptiveProgressBar(
+                                controller: controller,
+                                dragPosition: dragPosition,
+                                onDragChanged: onDragChanged ?? (_) {},
+                                onDragEnd: onDragEnd ?? (_) {},
+                                styling: styling,
+                                chapters: chapters,
+                                playback: playback,
+                                messages: messages,
+                                onAnalyticsEvent: onAnalyticsEvent,
+                                padding: EdgeInsets.zero,
+                              ),
+                            )
+                          else
+                            const Spacer(),
+                          if (showSpeed)
+                            PlayerBarChip(
+                              label: PlayerChromeUtils.playbackRateLabel(
+                                value.playbackSpeed,
+                              ),
+                              tooltip:
+                                  messages?.playbackSpeedText ??
+                                  'Playback Speed',
+                              color: color,
+                              onTap: onSpeedPressed,
+                            ),
+                          if (showQuality)
+                            PlayerBarChip(
+                              label: quality.title,
+                              tooltip: messages?.qualityText ?? 'Quality',
+                              color: color,
+                              onTap: onSettingsPressed,
+                            ),
+                          if (showMiniPlayer)
+                            PlayerBarButton(
+                              size: 44,
+                              tooltip: messages?.miniPlayerText ?? 'Miniplayer',
+                              onTap: onMiniPlayerPressed,
+                              child: PlayerIcon.resolve(
+                                context,
+                                icon: styling?.icons.miniPlayerIcon,
+                                fallbackIcon:
+                                    Icons.picture_in_picture_alt_rounded,
+                                defaultColor: color,
+                                defaultSize: 20,
+                              ),
+                            ),
+                          if (visibility.showFullscreenButton &&
+                              onFullscreen != null)
+                            PlayerBarButton(
+                              size: 44,
+                              tooltip: isFullScreen
+                                  ? (messages?.exitFullscreenText ??
+                                        'Exit Fullscreen')
+                                  : (messages?.fullscreenText ?? 'Fullscreen'),
+                              onTap: onFullscreen,
+                              child: PlayerIcon.resolve(
+                                context,
+                                icon: isFullScreen
+                                    ? styling?.icons.exitFullscreenIcon
+                                    : styling?.icons.fullscreenIcon,
+                                fallbackIcon: isFullScreen
+                                    ? Icons.fullscreen_exit_rounded
+                                    : Icons.fullscreen_rounded,
+                                defaultColor: color,
+                                defaultSize: 20,
+                              ),
+                            ),
+                          const SizedBox(width: 4),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
-/// Phone top-bar icon.
+/// Phone top-bar icon in a 44px target.
 class MobileRoundIconButton extends StatelessWidget {
   final IconData icon;
+  final PlayerIcon? playerIcon;
+  final Color color;
   final String tooltip;
   final VoidCallback onTap;
 
@@ -654,16 +842,22 @@ class MobileRoundIconButton extends StatelessWidget {
     required this.icon,
     required this.tooltip,
     required this.onTap,
+    this.playerIcon,
+    this.color = Colors.white,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: IconButton(
-        onPressed: onTap,
-        icon: Icon(icon, color: Colors.white, size: 22),
-        visualDensity: VisualDensity.compact,
+    return PlayerBarButton(
+      size: 44,
+      tooltip: tooltip,
+      onTap: onTap,
+      child: PlayerIcon.resolve(
+        context,
+        icon: playerIcon,
+        fallbackIcon: icon,
+        defaultColor: color,
+        defaultSize: 22,
       ),
     );
   }
@@ -683,7 +877,11 @@ class MobileBrightnessSlider extends StatelessWidget {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.wb_sunny_rounded, color: Colors.white, size: 14),
+            const PlayerGlyphIcon(
+              Icons.wb_sunny_rounded,
+              color: Colors.white,
+              size: 14,
+            ),
             const SizedBox(height: 4),
             SizedBox(
               width: 22,

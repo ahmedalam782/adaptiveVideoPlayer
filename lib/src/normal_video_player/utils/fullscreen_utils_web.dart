@@ -41,9 +41,12 @@ void listenToFullscreenChange(FullscreenChangeCallback callback) {
 bool enterDesktopPipMode({int width = 380, int height = 214}) {
   try {
     final video = web.document.querySelector('video') as web.HTMLVideoElement?;
-    if (video != null && web.document.pictureInPictureElement == null) {
+    if (video != null &&
+        web.document.pictureInPictureEnabled &&
+        web.document.pictureInPictureElement == null) {
       video.setAttribute('autopictureinpicture', '');
-      video.requestPictureInPicture();
+      // A try/catch cannot see a rejected promise.
+      video.requestPictureInPicture().toDart.then((_) {}, onError: (_) {});
       return true;
     }
   } catch (_) {}

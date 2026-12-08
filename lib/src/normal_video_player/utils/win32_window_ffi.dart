@@ -98,41 +98,44 @@ int findFlutterWindow(DynamicLibrary user32) {
     _cachedFlutterHwnd = 0;
   }
 
+  // Only ever touch a window of this process. Fullscreen and PiP resize it, so
+  // falling back to whatever is in front would move another app's window.
+  final kernel32 = DynamicLibrary.open('kernel32.dll');
+  final myPid = kernel32.lookupFunction<Uint32 Function(), int Function()>(
+    'GetCurrentProcessId',
+  )();
+  final getWindowThreadProcessId = user32
+      .lookupFunction<
+        Uint32 Function(IntPtr, Pointer<Uint32>),
+        int Function(int, Pointer<Uint32>)
+      >('GetWindowThreadProcessId');
+  bool isOurs(int window) {
+    final pidPtr = calloc<Uint32>();
+    getWindowThreadProcessId(window, pidPtr);
+    final ours = pidPtr.value == myPid;
+    calloc.free(pidPtr);
+    return ours;
+  }
+
   // 1. Look for top-level FLUTTER_RUNNER_WIN32_WINDOW belonging to current process
   try {
-    final kernel32 = DynamicLibrary.open('kernel32.dll');
-    final getCurrentProcessId = kernel32
-        .lookupFunction<Uint32 Function(), int Function()>(
-          'GetCurrentProcessId',
-        );
-    final myPid = getCurrentProcessId();
-
     final findWindowEx = user32
         .lookupFunction<
           IntPtr Function(IntPtr, IntPtr, Pointer<Utf16>, Pointer<Utf16>),
           int Function(int, int, Pointer<Utf16>, Pointer<Utf16>)
         >('FindWindowExW');
-    final getWindowThreadProcessId = user32
-        .lookupFunction<
-          Uint32 Function(IntPtr, Pointer<Uint32>),
-          int Function(int, Pointer<Uint32>)
-        >('GetWindowThreadProcessId');
-
     final classNamePtr = 'FLUTTER_RUNNER_WIN32_WINDOW'.toNativeUtf16();
-    final pidPtr = calloc<Uint32>();
 
     int current = 0;
     while (true) {
       current = findWindowEx(0, current, classNamePtr, nullptr);
       if (current == 0) break;
-      getWindowThreadProcessId(current, pidPtr);
-      if (pidPtr.value == myPid) {
+      if (isOurs(current)) {
         _cachedFlutterHwnd = current;
         break;
       }
     }
 
-    calloc.free(pidPtr);
     calloc.free(classNamePtr);
 
     if (_cachedFlutterHwnd != 0) {
@@ -142,27 +145,20 @@ int findFlutterWindow(DynamicLibrary user32) {
     log('Error searching for FLUTTER_RUNNER_WIN32_WINDOW: $e');
   }
 
-  // Fallback to active/foreground window if class search didn't match
-  final getActiveWindow = user32
-      .lookupFunction<IntPtr Function(), int Function()>('GetActiveWindow');
-  final getForegroundWindow = user32
-      .lookupFunction<IntPtr Function(), int Function()>('GetForegroundWindow');
+  // 2. A runner with its own window class: the active or foreground window,
+  // if it is ours.
   final getAncestor = user32
       .lookupFunction<IntPtr Function(IntPtr, Uint32), int Function(int, int)>(
         'GetAncestor',
       );
-
-  int hwnd = getActiveWindow();
-  if (hwnd != 0) {
+  for (final name in ['GetActiveWindow', 'GetForegroundWindow']) {
+    final hwnd = user32.lookupFunction<IntPtr Function(), int Function()>(
+      name,
+    )();
+    if (hwnd == 0) continue;
     final root = getAncestor(hwnd, gaRoot);
-    if (root != 0) return root;
-    return hwnd;
-  }
-  hwnd = getForegroundWindow();
-  if (hwnd != 0) {
-    final root = getAncestor(hwnd, gaRoot);
-    if (root != 0) return root;
-    return hwnd;
+    final window = root != 0 ? root : hwnd;
+    if (isOurs(window)) return window;
   }
   return 0;
 }

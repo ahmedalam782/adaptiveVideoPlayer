@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:example/screens/showcase_screen.dart';
+import 'package:example/screens/home_screen.dart';
 
 void main() {
   testWidgets('App renders smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: ShowcaseScreen(
+        home: HomeScreen(
           isDark: true,
           onToggleTheme: () {},
           currentLanguageCode: 'en',

@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/widgets/player_glyphs.dart';
+import '../../../core/widgets/player_tokens.dart';
 
 /// Phone lock confirmation. Shown only while the screen is locked.
 class MobileScreenLockBadge extends StatelessWidget {
@@ -28,11 +30,11 @@ class MobileScreenLockBadge extends StatelessWidget {
                 width: 54,
                 height: 54,
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.55),
+                  color: PlayerTokens.glass,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.4),
+                  border: Border.all(color: PlayerTokens.glassBorder),
                 ),
-                child: const Icon(
+                child: const PlayerGlyphIcon(
                   Icons.lock_outline_rounded,
                   color: Colors.white,
                   size: 26,

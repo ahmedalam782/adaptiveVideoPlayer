@@ -1,0 +1,73 @@
+# 2.1.0 test report
+
+Run on Windows 11 before the 2.1.0 merge. iOS, macOS and Linux were not tested.
+
+## Automated checks
+
+- `flutter test` in the package.
+- `flutter test test/sweep_test.dart` in `example`: every non-YouTube case at
+  7 screen sizes, in English and Arabic. It presses each control, sends the
+  keyboard shortcuts and gestures, leaves the page, and fails on any error,
+  overflow, or video player that is never closed. It uses a fake video backend,
+  so it plays nothing.
+
+## Found and fixed
+
+| # | Platform | Problem | Fix |
+|---|----------|---------|-----|
+| 1 | Windows | Fullscreen and mini player could resize **another app's window** when the app's own window was not found. | Only windows of this process are ever touched. |
+| 2 | Windows, macOS | The mini player fallback asked for an OS PiP window on top of itself, showing the same video twice. | The extra request is made on web only. |
+| 3 | All | A video that failed to load was never closed, once per attempt. | Failed players are released. |
+| 4 | All | Leaving a page while the video was still loading started it with nothing on screen. | The player is released instead. |
+| 5 | All | After leaving the page, the mini player's expand button hid the picture and left the sound playing. | The button is hidden once there is no page to return to. |
+| 6 | All | A mini player left from another page kept playing over a new video. | It pauses when another video starts. |
+| 7 | Tablet widths | The control bar squeezed the progress bar and could overflow. | The action buttons take less of the row below 900 px. |
+| 8 | All | `video_initialized` was sent again on every fullscreen and mini player change. | Sent once per video. |
+| 9 | All | The settings menu offered quality and subtitles for videos that have none. | Rows, and the button, appear only with data. |
+| 10 | Web, desktop | Escape did not close the speed, settings, episodes or audio menus. | It closes them first. |
+| 11 | Web, desktop, Arabic | The left and right arrow keys seeked opposite to the timeline. | They follow the timeline. |
+| 12 | Phones | The brightness slider overlapped the buttons of an inline player. | Shown only from 260 px of height. |
+| 13 | All | Keyboard and double-tap skips, speed, quality and subtitle changes sent no event, and the keyboard ignored `skipDuration`. | They are reported, and `skipDuration` is used. |
+| 14 | Windows | A connection dropped after a long pause ended in an error screen. | Reloads once at the same position. Retry continues from there. |
+| 15 | Windows, Linux | A broken link loaded forever. | Error after 30 seconds. |
+| 16 | Android | Back with a menu open left the page, or left fullscreen. | Back closes the menu first. |
+| 17 | All, Arabic | Mini player skip buttons, the time display and English subtitles or episode texts were laid out backwards. Retry was English. | Fixed, and Retry is translated. |
+| 18 | All | A new `videoUrl` without a new `key` was ignored. | The new video plays. |
+| 19 | All | The next episode opened at the previous video's position. | Starts at the beginning, keeps playing and stays in fullscreen. |
+| 20 | All | A video failing in fullscreen would leave the screen sideways with no player. | Fullscreen is closed first. |
+| 21 | Phones | The live viewer count was missing from the new phone layout. | Shown across from the LIVE badge. |
+| 22 | Android | A missing file read as "format not compatible". | Reads as "failed to load". |
+| 23 | Phones | Subtitles sat on top of the play and skip buttons in a short player. | Drawn smaller, below the buttons. |
+| 24 | Android PiP | Subtitles filled most of the Picture-in-Picture window. | Scaled down with the window. |
+| 25 | All | The episode rail showed two icons on top of each other when there was no thumbnail. | Only the play icon. |
+| 26 | All | With the video paused, fullscreen had no subtitle and a new language kept the old line until play. | The current line shows at once. |
+
+## Tried by hand
+
+| Case | Web | Windows | Android emulator |
+|------|-----|---------|------------------|
+| Plain video, seek, speed, fullscreen | yes | yes | yes |
+| Quality and subtitles | yes | yes | yes |
+| Course and series, next episode | yes | yes | yes |
+| Live | yes | yes | yes |
+| Broken link and Retry | yes | yes | yes |
+| Mini player or PiP | yes | yes | yes |
+| Screen capture protection | n/a | yes | yes |
+| Custom look, Arabic and English | yes | yes | yes |
+| YouTube video | yes | yes | yes |
+| Own link, MP4 to YouTube and back | yes | yes | yes |
+
+All sound was muted. "Web" is Chrome. On Windows, mouse hover (controls
+reappearing and the timeline preview) was checked with injected mouse input.
+
+## Seen and left as it is
+
+- YouTube live on web and Windows: the player's LIVE badge sits over YouTube's own title.
+- YouTube on Android and desktop: `video_initialized` has a `null` duration.
+- YouTube ignores `autoPipOnBackground: false`.
+- YouTube on iOS asks for picture-in-picture when the app turns inactive. Not tested.
+- Phones draw their own layout, so `bottomBarLayout` and `showActionsInTopBar` change nothing there.
+- In Arabic the separate-buttons layout mirrors the button order.
+- Play, pause and skip inside the mini player send no event.
+- Desktop menus open at the side of the player, not next to their buttons.
+- Linux was not tested.

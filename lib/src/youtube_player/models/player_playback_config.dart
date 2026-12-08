@@ -26,7 +26,7 @@ class PlayerPlaybackConfig {
 
   /// Whether the timeline runs from the right in Arabic.
   ///
-  /// On by default, so Arabic starts on the right and English starts on the left.
+  /// Off by default, so media controls run left to right in every language.
   final bool mirrorProgressBarInRtl;
 
   const PlayerPlaybackConfig({
@@ -38,7 +38,7 @@ class PlayerPlaybackConfig {
     this.forceDesktopMode = false,
     this.allowExternalLinks = true,
     this.playbackSpeed,
-    this.mirrorProgressBarInRtl = true,
+    this.mirrorProgressBarInRtl = false,
   });
 
   /// Convenience getter for mute state

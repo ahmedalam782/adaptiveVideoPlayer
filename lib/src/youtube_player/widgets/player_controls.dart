@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 export 'player_error_widget.dart';
 export 'player_loading_widget.dart';
@@ -38,7 +39,7 @@ class SeekButton extends StatelessWidget {
             ),
           ),
           alignment: Alignment.center,
-          child: Icon(icon, color: Colors.white, size: size),
+          child: PlayerGlyphIcon(icon, color: Colors.white, size: size),
         ),
       ),
     );
@@ -60,6 +61,8 @@ class SeekButtonsOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Row(
+        // Back stays on the left, like the main control bar.
+        textDirection: TextDirection.ltr,
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           SeekButton(

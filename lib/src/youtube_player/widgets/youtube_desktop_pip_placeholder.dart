@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// Restore button placeholder UI shown in desktop views when player is docked in PiP mode.
 class YouTubeDesktopPipPlaceholder extends StatelessWidget {
@@ -53,7 +54,7 @@ class YouTubeDesktopPipPlaceholder extends StatelessWidget {
                           width: 1.2,
                         ),
                       ),
-                      child: const Icon(
+                      child: const PlayerGlyphIcon(
                         Icons.picture_in_picture_alt_rounded,
                         color: Colors.white70,
                         size: 32,
@@ -70,7 +71,10 @@ class YouTubeDesktopPipPlaceholder extends StatelessWidget {
                         backgroundColor: Colors.white.withValues(alpha: 0.14),
                         foregroundColor: Colors.white,
                       ),
-                      icon: const Icon(Icons.open_in_full_rounded, size: 16),
+                      icon: const PlayerGlyphIcon(
+                        Icons.open_in_full_rounded,
+                        size: 16,
+                      ),
                       label: Text(
                         restorePlayerText,
                         style: const TextStyle(fontWeight: FontWeight.w600),

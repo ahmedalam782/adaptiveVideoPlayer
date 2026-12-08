@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constants/player_strings.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
+import '../../core/widgets/player_glyphs.dart';
+import '../../core/widgets/player_tokens.dart';
 
 /// Error display widget for normal video player.
 class NormalPlayerErrorWidget extends StatelessWidget {
@@ -9,6 +12,7 @@ class NormalPlayerErrorWidget extends StatelessWidget {
   final Widget Function(BuildContext context, String errorMessage)?
   customBuilder;
   final VoidCallback? onRetry;
+  final String retryText;
 
   const NormalPlayerErrorWidget({
     super.key,
@@ -16,6 +20,7 @@ class NormalPlayerErrorWidget extends StatelessWidget {
     this.styling,
     this.customBuilder,
     this.onRetry,
+    this.retryText = PlayerStrings.retry,
   });
 
   @override
@@ -42,18 +47,14 @@ class NormalPlayerErrorWidget extends StatelessWidget {
                   context,
                   icon: styling?.icons.errorIcon,
                   fallbackIcon: Icons.error_outline,
-                  defaultColor:
-                      styling?.errorIconColor ??
-                      const Color.fromRGBO(255, 0, 0, 0.7),
-                  defaultSize: 48,
+                  defaultColor: styling?.errorIconColor ?? Colors.white,
+                  defaultSize: 40,
                 ),
                 const SizedBox(height: 8),
                 Text(
                   errorMessage,
                   style: TextStyle(
-                    color:
-                        styling?.textColor ??
-                        const Color.fromRGBO(255, 0, 0, 0.7),
+                    color: styling?.textColor ?? Colors.white,
                     fontSize: 14,
                   ),
                   textAlign: TextAlign.center,
@@ -62,37 +63,25 @@ class NormalPlayerErrorWidget extends StatelessWidget {
                 ),
                 if (onRetry != null) ...[
                   const SizedBox(height: 12),
-                  InkWell(
-                    onTap: onRetry,
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
+                  FilledButton.icon(
+                    onPressed: onRetry,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: PlayerTokens.ink,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white24),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.refresh_rounded,
-                            size: 16,
-                            color: styling?.iconColor ?? Colors.white,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Retry',
-                            style: TextStyle(
-                              color: styling?.textColor ?? Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                    ),
+                    icon: const PlayerGlyphIcon(
+                      Icons.refresh_rounded,
+                      size: 16,
+                      color: PlayerTokens.ink,
+                    ),
+                    label: Text(
+                      retryText,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

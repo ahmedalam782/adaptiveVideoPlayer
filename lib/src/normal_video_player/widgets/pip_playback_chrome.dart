@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/player_strings.dart';
 import 'pip_circle_button.dart';
+import '../../core/widgets/player_tokens.dart';
 
 /// YouTube-style controls drawn over a picture-in-picture window.
 ///
@@ -12,7 +13,7 @@ class PipPlaybackChrome extends StatefulWidget {
   final bool isPlaying;
   final double progress;
   final VoidCallback onClose;
-  final VoidCallback onExpand;
+  final VoidCallback? onExpand;
   final VoidCallback onPlayPause;
   final VoidCallback? onSeekBackward;
   final VoidCallback? onSeekForward;
@@ -24,12 +25,16 @@ class PipPlaybackChrome extends StatefulWidget {
   final TextDirection? textDirection;
   final bool initiallyVisible;
 
+  /// Whether the skip buttons and progress line run right to left in
+  /// right-to-left languages, like the main control bar.
+  final bool mirrorTimeline;
+
   const PipPlaybackChrome({
     super.key,
     required this.isPlaying,
     required this.progress,
     required this.onClose,
-    required this.onExpand,
+    this.onExpand,
     required this.onPlayPause,
     this.onSeekBackward,
     this.onSeekForward,
@@ -40,7 +45,12 @@ class PipPlaybackChrome extends StatefulWidget {
     this.pauseTooltip = PlayerStrings.pause,
     this.textDirection,
     this.initiallyVisible = false,
+    this.mirrorTimeline = false,
   });
+
+  TextDirection _timelineDirection(BuildContext context) => mirrorTimeline
+      ? textDirection ?? Directionality.of(context)
+      : TextDirection.ltr;
 
   @override
   State<PipPlaybackChrome> createState() => _PipPlaybackChromeState();
@@ -120,8 +130,7 @@ class _PipPlaybackChromeState extends State<PipPlaybackChrome> {
               right: 10,
               bottom: 8,
               child: Directionality(
-                textDirection:
-                    widget.textDirection ?? Directionality.of(context),
+                textDirection: widget._timelineDirection(context),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: SizedBox(
@@ -130,7 +139,7 @@ class _PipPlaybackChromeState extends State<PipPlaybackChrome> {
                       value: widget.progress.clamp(0.0, 1.0),
                       backgroundColor: const Color(0x66FFFFFF),
                       valueColor: const AlwaysStoppedAnimation<Color>(
-                        Colors.white,
+                        PlayerTokens.accent,
                       ),
                     ),
                   ),
@@ -156,7 +165,7 @@ class _PipPlaybackButtons extends StatelessWidget {
         final compact = constraints.maxHeight < 150;
         final side = compact ? 32.0 : 40.0;
         final skip = compact ? 40.0 : 52.0;
-        final play = compact ? 52.0 : 68.0;
+        final play = compact ? 44.0 : 56.0;
         return Padding(
           padding: EdgeInsets.fromLTRB(
             compact ? 8 : 12,
@@ -169,19 +178,20 @@ class _PipPlaybackButtons extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  if (chrome.onExpand != null)
+                    PipCircleButton(
+                      icon: Icons.open_in_full_rounded,
+                      tooltip: chrome.expandTooltip,
+                      onTap: chrome.onExpand!,
+                      size: side,
+                      iconSize: compact ? 16 : 18,
+                    ),
                   PipCircleButton(
                     icon: Icons.close_rounded,
                     tooltip: chrome.closeTooltip,
                     onTap: chrome.onClose,
                     size: side,
                     iconSize: compact ? 16 : 20,
-                  ),
-                  PipCircleButton(
-                    icon: Icons.picture_in_picture_alt_rounded,
-                    tooltip: chrome.expandTooltip,
-                    onTap: chrome.onExpand,
-                    size: side,
-                    iconSize: compact ? 16 : 18,
                   ),
                 ],
               ),
@@ -190,6 +200,7 @@ class _PipPlaybackButtons extends StatelessWidget {
                   behavior: HitTestBehavior.translucent,
                   onTap: chrome.onPlayPause,
                   child: Row(
+                    textDirection: chrome._timelineDirection(context),
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       PipCircleButton(
@@ -209,7 +220,9 @@ class _PipPlaybackButtons extends StatelessWidget {
                             : chrome.playTooltip,
                         onTap: chrome.onPlayPause,
                         size: play,
-                        iconSize: compact ? 28 : 36,
+                        iconSize: compact ? 20 : 26,
+                        backgroundColor: Colors.white,
+                        iconColor: PlayerTokens.ink,
                       ),
                       SizedBox(width: compact ? 12 : 22),
                       PipCircleButton(

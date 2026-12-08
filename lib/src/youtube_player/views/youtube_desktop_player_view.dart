@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/services/native_pip_service.dart';
+import '../../core/utils/player_rules.dart';
 import '../models/youtube_player_config.dart';
 import '../widgets/youtube_desktop_overlay.dart';
 import '../widgets/youtube_desktop_pip_placeholder.dart';
@@ -21,6 +22,7 @@ class YouTubeDesktopPlayerView extends StatefulWidget {
   final double? aspectRatio;
   final VoidCallback onReady;
   final VoidCallback? onEnded;
+  final ValueChanged<int>? onPlayerStateChanged;
   final bool isLive;
   final String? viewerCount;
   final YouTubeLiveBadgeBuilder? liveBadgeBuilder;
@@ -34,6 +36,7 @@ class YouTubeDesktopPlayerView extends StatefulWidget {
     this.aspectRatio,
     required this.onReady,
     this.onEnded,
+    this.onPlayerStateChanged,
     this.isLive = false,
     this.viewerCount,
     this.liveBadgeBuilder,
@@ -80,27 +83,12 @@ class _YouTubeDesktopPlayerViewState extends State<YouTubeDesktopPlayerView>
       _backgroundPipRequested = false;
       return;
     }
-    if (_usesWebViewPip) {
-      if ((state == AppLifecycleState.inactive ||
-              state == AppLifecycleState.paused ||
-              state == AppLifecycleState.hidden) &&
-          !_backgroundPipRequested &&
-          _isPlaying) {
-        _backgroundPipRequested = true;
-        widget.desktopWebViewKey.currentState?.enterPictureInPicture();
-      }
-      return;
-    }
-    if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android)) {
-      if ((state == AppLifecycleState.paused ||
-              state == AppLifecycleState.inactive ||
-              state == AppLifecycleState.hidden) &&
-          !_backgroundPipRequested &&
-          _isPlaying &&
-          !NativePipService.isInPip.value) {
-        _backgroundPipRequested = true;
-        NativePipService.enterPip();
-      }
+    if (!kIsWeb &&
+        youTubeStartsPipOnLifecycle(state, defaultTargetPlatform) &&
+        !_backgroundPipRequested &&
+        _isPlaying) {
+      _backgroundPipRequested = true;
+      widget.desktopWebViewKey.currentState?.enterPictureInPicture();
     }
   }
 
@@ -363,6 +351,7 @@ class _YouTubeDesktopPlayerViewState extends State<YouTubeDesktopPlayerView>
       },
       onControlsVisibilityChanged: _onControlsVisibilityChanged,
       onReady: widget.onReady,
+      onPlayerStateChanged: widget.onPlayerStateChanged,
       onEnded: widget.onEnded,
       onTriggerSeekFeedback: _triggerSeekFeedback,
       isLive: widget.isLive,

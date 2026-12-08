@@ -35,6 +35,7 @@ class YouTubeDesktopPlayerWithOverlay extends StatelessWidget {
   final VoidCallback onMouseExit;
   final void Function(int position, int duration) onPositionUpdate;
   final ValueChanged<bool> onPlayingStateChanged;
+  final ValueChanged<int>? onPlayerStateChanged;
   final ValueChanged<bool> onControlsVisibilityChanged;
   final VoidCallback? onReady;
   final VoidCallback? onEnded;
@@ -66,6 +67,7 @@ class YouTubeDesktopPlayerWithOverlay extends StatelessWidget {
     required this.onMouseExit,
     required this.onPositionUpdate,
     required this.onPlayingStateChanged,
+    this.onPlayerStateChanged,
     required this.onControlsVisibilityChanged,
     this.onReady,
     this.onEnded,
@@ -148,6 +150,7 @@ class YouTubeDesktopPlayerWithOverlay extends StatelessWidget {
                                     onPlayingStateChanged:
                                         onPlayingStateChanged,
                                     onReady: onReady,
+                                    onPlayerStateChanged: onPlayerStateChanged,
                                     onEnded: onEnded,
                                     onEnterFullscreen: onOpenFullscreen,
                                     onExitFullscreen:
@@ -179,6 +182,7 @@ class YouTubeDesktopPlayerWithOverlay extends StatelessWidget {
                                     onPlayingStateChanged:
                                         onPlayingStateChanged,
                                     onReady: onReady,
+                                    onPlayerStateChanged: onPlayerStateChanged,
                                     onEnded: onEnded,
                                     onEnterFullscreen: onOpenFullscreen,
                                     onExitFullscreen:
@@ -228,6 +232,8 @@ class YouTubeDesktopPlayerWithOverlay extends StatelessWidget {
                           child: PipPlaybackChrome(
                             isPlaying: isPlaying,
                             progress: pipProgress,
+                            mirrorTimeline:
+                                config.playback.mirrorProgressBarInRtl,
                             textDirection: config.text.resolveTextDirection(
                               context,
                             ),

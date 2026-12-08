@@ -404,7 +404,7 @@ void main() {
       (tester) async {
         final controller = _FakeVideoPlayerController();
 
-        // Default without playback config: Arabic timeline starts on the right.
+        // Default without playback config: the timeline stays left to right.
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
@@ -427,7 +427,7 @@ void main() {
               )
               .first,
         );
-        expect(dirWidget.textDirection, TextDirection.rtl);
+        expect(dirWidget.textDirection, TextDirection.ltr);
 
         // Explicit opt-out: mirrorProgressBarInRtl = false -> LTR even in Arabic
         await tester.pumpWidget(

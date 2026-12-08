@@ -67,83 +67,6 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
             height: 20px;
             display: block;
         }
-
-        video::-webkit-media-controls,
-        video::-webkit-media-controls-picture-in-picture-button,
-        .ytp-autonav-toggle-button,
-        .ytp-autonav-toggle-button-container,
-        .ytp-autonav-endscreen-button-container,
-        [class*="autonav" i],
-        button[aria-label*="autoplay" i],
-        button[aria-label*="تشغيل تلقائي" i],
-        button[title*="autoplay" i],
-        button[title*="تشغيل تلقائي" i],
-        .ytp-volume-slider,
-        .ytp-volume-slider-handle {
-            display: none !important;
-            opacity: 0 !important;
-            visibility: hidden !important;
-            pointer-events: none !important;
-            width: 0 !important;
-            height: 0 !important;
-        }
-
-        .ytp-settings-menu,
-        .ytp-popup {
-            max-height: calc(100% - 54px) !important;
-            bottom: 48px !important;
-            overflow-y: auto !important;
-            overflow-x: hidden !important;
-            -webkit-overflow-scrolling: touch !important;
-            touch-action: pan-y !important;
-            overscroll-behavior: contain !important;
-            scrollbar-width: thin !important;
-        }
-
-        .ytp-settings-menu .ytp-panel,
-        .ytp-panel {
-            max-height: 100% !important;
-            overflow-y: auto !important;
-            overflow-x: hidden !important;
-            -webkit-overflow-scrolling: touch !important;
-            touch-action: pan-y !important;
-            overscroll-behavior: contain !important;
-            scrollbar-width: thin !important;
-        }
-
-        .ytp-settings-menu .ytp-panel-menu,
-        .ytp-panel-menu {
-            max-height: 100% !important;
-            overflow-y: auto !important;
-            overflow-x: hidden !important;
-            -webkit-overflow-scrolling: touch !important;
-            touch-action: pan-y !important;
-            overscroll-behavior: contain !important;
-            scrollbar-width: thin !important;
-        }
-
-        .ytp-settings-menu::-webkit-scrollbar,
-        .ytp-panel-menu::-webkit-scrollbar,
-        .ytp-panel::-webkit-scrollbar,
-        .ytp-popup::-webkit-scrollbar {
-            width: 6px !important;
-            display: block !important;
-        }
-
-        .ytp-settings-menu::-webkit-scrollbar-thumb,
-        .ytp-panel-menu::-webkit-scrollbar-thumb,
-        .ytp-panel::-webkit-scrollbar-thumb,
-        .ytp-popup::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.5) !important;
-            border-radius: 4px !important;
-        }
-
-        .ytp-settings-menu::-webkit-scrollbar-track,
-        .ytp-panel-menu::-webkit-scrollbar-track,
-        .ytp-panel::-webkit-scrollbar-track,
-        .ytp-popup::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.25) !important;
-        }
     </style>
 </head>
 
@@ -190,29 +113,11 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
         var pendingPlay = false;
         var isPlayerReady = false;
 
-        function updateRtlStyles(isRtl) {
-            try {
-                var styleId = 'yt-rtl-progress-style';
-                var existing = document.getElementById(styleId);
-                if (isRtl) {
-                    if (!existing) {
-                        var st = document.createElement('style');
-                        st.id = styleId;
-                        st.textContent = '.ytp-progress-bar-container, .ytp-progress-bar { transform: scaleX(-1) !important; }';
-                        (document.head || document.documentElement).appendChild(st);
-                    }
-                } else if (existing) {
-                    existing.remove();
-                }
-            } catch(e) {}
-        }
-
         function setLanguage(lang, dir) {
             var nextLang = (lang && typeof lang === 'string' && lang.trim().length > 0) ? lang.trim() : 'en';
             var nextDir = (dir === 'rtl' || nextLang === 'ar' || nextLang === 'he' || nextLang === 'fa' || nextLang === 'ur') ? 'rtl' : 'ltr';
             document.documentElement.dir = nextDir;
             document.documentElement.lang = nextLang;
-            updateRtlStyles(nextDir === 'rtl');
             if (langFlag !== nextLang || dirFlag !== nextDir) {
                 langFlag = nextLang;
                 dirFlag = nextDir;
@@ -269,7 +174,6 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
                 dirFlag = (dir === 'rtl' || langFlag === 'ar' || langFlag === 'he' || langFlag === 'fa' || langFlag === 'ur') ? 'rtl' : 'ltr';
                 document.documentElement.dir = dirFlag;
                 document.documentElement.lang = langFlag;
-                updateRtlStyles(dirFlag === 'rtl');
             }
             if (typeof YT !== 'undefined' && YT.Player) {
                 createPlayer();

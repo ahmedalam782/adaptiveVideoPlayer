@@ -8,6 +8,7 @@ import 'mixins/youtube_player_pip_mixin.dart';
 import 'mixins/youtube_player_web_iframe_mixin.dart';
 import 'models/youtube_player_config.dart';
 import 'utils/player_utils.dart';
+import 'utils/youtube_event_reporter.dart';
 import 'utils/youtube_web_export.dart';
 import 'views/youtube_desktop_player_view.dart';
 import 'views/youtube_web_player_view.dart';
@@ -35,6 +36,11 @@ class YouTubeVideoPlayer extends StatefulWidget {
   final YouTubeLiveBadgeBuilder? liveBadgeBuilder;
   final double? aspectRatio;
 
+  /// Receives `video_initialized`, `video_played`, `video_paused`,
+  /// `video_ended`, `mini_player_opened` and `mini_player_closed`.
+  final void Function(String event, Map<String, dynamic> data)?
+  onAnalyticsEvent;
+
   const YouTubeVideoPlayer({
     super.key,
     required this.videoSource,
@@ -47,6 +53,7 @@ class YouTubeVideoPlayer extends StatefulWidget {
     this.replayBuilder,
     this.liveBadgeBuilder,
     this.aspectRatio,
+    this.onAnalyticsEvent,
   });
 
   @override
@@ -60,6 +67,11 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
   String _errorMessage = '';
   String? _videoId;
   bool _isControllerDisposed = false;
+  late final YouTubeEventReporter _events = YouTubeEventReporter(
+    (event, data) => widget.onAnalyticsEvent?.call(event, data),
+  );
+  VoidCallback? _stopWatchingWeb;
+  bool _wasInDesktopPip = false;
 
   final GlobalKey<YouTubeWebViewPlayerState> _desktopWebViewKey =
       GlobalKey<YouTubeWebViewPlayerState>();
@@ -88,6 +100,9 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
 
   @override
   void onAfterClosePip(bool pauseOnClose) {
+    widget.onAnalyticsEvent?.call('mini_player_closed', {
+      'paused': pauseOnClose,
+    });
     if (kIsWeb && _videoId != null) {
       final effectiveConfig = mounted ? resolveEffectiveConfig(context) : _cfg;
       final isRtl =
@@ -125,6 +140,7 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
     _desktopFullscreenManager = YouTubeDesktopFullscreenManager(
       getContext: () => context,
       onStateChange: () {
+        _reportDesktopPip();
         if (mounted) setState(() {});
       },
       desktopWebViewKey: _desktopWebViewKey,
@@ -135,6 +151,40 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
     }
     NativePipService.isInPip.addListener(_onNativePipChanged);
     _initializePlayer();
+    if (kIsWeb && widget.onAnalyticsEvent != null) {
+      _stopWatchingWeb = watchYoutubeWebState(() => webIframeId, _onWebState);
+    }
+  }
+
+  double _webPosition = 0;
+  double _webDuration = 0;
+
+  void _onWebState({int? playerState, double? currentTime, double? duration}) {
+    if (currentTime != null) _webPosition = currentTime;
+    if (duration != null) _webDuration = duration;
+    _events.ready(
+      duration: widget.isLive || _webDuration <= 0
+          ? null
+          : _webDuration.round(),
+    );
+    if (playerState != null) {
+      _events.state(playerState, position: _webPosition.round());
+    }
+  }
+
+  void _onNativeState(int state) => _events.state(
+    state,
+    position: _desktopFullscreenManager.currentPositionSeconds,
+  );
+
+  void _reportDesktopPip() {
+    final inPip = _desktopFullscreenManager.isInPip;
+    if (inPip == _wasInDesktopPip) return;
+    _wasInDesktopPip = inPip;
+    widget.onAnalyticsEvent?.call(
+      inPip ? 'mini_player_opened' : 'mini_player_closed',
+      {},
+    );
   }
 
   void _onNativePipChanged() {
@@ -159,6 +209,7 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
   void didUpdateWidget(covariant YouTubeVideoPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.videoSource != widget.videoSource) {
+      _events.reset();
       loadVideo(widget.videoSource);
     }
   }
@@ -228,6 +279,7 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
 
   @override
   void dispose() {
+    _stopWatchingWeb?.call();
     NativePipService.isInPip.removeListener(_onNativePipChanged);
     disposeMobilePip();
     _desktopFullscreenManager.dispose();
@@ -322,7 +374,11 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
         isLive: widget.isLive,
         viewerCount: widget.viewerCount,
         liveBadgeBuilder: widget.liveBadgeBuilder,
-        onReady: () => log('Native YouTube player ready'),
+        onReady: () {
+          log('Native YouTube player ready');
+          _events.ready();
+        },
+        onPlayerStateChanged: _onNativeState,
         onEnded: () => widget.onEnded?.call(),
       ),
     );
@@ -415,6 +471,7 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
         viewerCount: widget.viewerCount,
         liveBadgeBuilder: widget.liveBadgeBuilder,
         onReady: () => log('Native YouTube player fullscreen ready'),
+        onPlayerStateChanged: _onNativeState,
         onEnded: () => widget.onEnded?.call(),
       ),
       textDirection: effectiveConfig.text.resolveTextDirection(context),
@@ -427,7 +484,11 @@ class YouTubeVideoPlayerState extends State<YouTubeVideoPlayer>
       _desktopWebViewKey.currentState?.enterPictureInPicture();
       return;
     }
-    openMobilePip();
+    openMobilePip().then((_) {
+      if (mounted && isInMobilePip) {
+        widget.onAnalyticsEvent?.call('mini_player_opened', {});
+      }
+    });
   }
 
   void loadVideo(String videoSource) {

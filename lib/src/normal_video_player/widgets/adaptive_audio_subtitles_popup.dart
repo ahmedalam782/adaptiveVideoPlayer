@@ -4,6 +4,8 @@ import '../../youtube_player/models/player_text_config.dart';
 import '../models/audio_track.dart';
 import '../models/subtitle_track.dart';
 import 'responsive/responsive_audio_subtitle_columns.dart';
+import '../../core/widgets/player_glyphs.dart';
+import '../../core/widgets/player_tokens.dart';
 
 /// Audio and subtitle picker for Windows, web, and tablet.
 ///
@@ -126,11 +128,11 @@ class _ResponsiveAudioSubtitlesPanelState
             vertical: widget.immersive ? 12 : 16,
           ),
           decoration: widget.immersive
-              ? const BoxDecoration(color: Color(0xF0141414))
+              ? const BoxDecoration(color: PlayerTokens.menu)
               : BoxDecoration(
                   color:
                       widget.styling?.settingsBackgroundColor ??
-                      const Color(0xF21F1F1F),
+                      PlayerTokens.menu,
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
@@ -151,7 +153,7 @@ class _ResponsiveAudioSubtitlesPanelState
                       alignment: AlignmentDirectional.centerEnd,
                       child: IconButton(
                         onPressed: widget.onClose,
-                        icon: const Icon(
+                        icon: const PlayerGlyphIcon(
                           Icons.close_rounded,
                           color: Colors.white,
                         ),

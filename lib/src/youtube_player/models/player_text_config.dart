@@ -17,6 +17,9 @@ class PlayerTextConfig {
   /// Text for invalid YouTube URL error
   final String invalidYoutubeUrlText;
 
+  /// Label of the button on the error screen
+  final String retryText;
+
   /// Text for video load failed error
   final String videoLoadFailedText;
 
@@ -145,6 +148,7 @@ class PlayerTextConfig {
     this.languageCode,
     this.textDirection,
     this.invalidYoutubeUrlText = PlayerStrings.invalidYoutubeUrl,
+    this.retryText = PlayerStrings.retry,
     this.videoLoadFailedText = PlayerStrings.loadFailed,
     this.videoUnavailableText = PlayerStrings.videoUnavailable,
     this.videoNotCompatibleText = PlayerStrings.videoNotCompatible,
@@ -194,6 +198,7 @@ class PlayerTextConfig {
     String? languageCode = 'en',
     TextDirection? textDirection = TextDirection.ltr,
     String invalidYoutubeUrlText = 'Invalid YouTube URL',
+    String retryText = 'Retry',
     String videoLoadFailedText = 'Failed to load video',
     String videoUnavailableText = 'Video unavailable',
     String videoNotCompatibleText = 'Video format not compatible',
@@ -234,6 +239,7 @@ class PlayerTextConfig {
          languageCode: languageCode,
          textDirection: textDirection,
          invalidYoutubeUrlText: invalidYoutubeUrlText,
+         retryText: retryText,
          videoLoadFailedText: videoLoadFailedText,
          videoUnavailableText: videoUnavailableText,
          videoNotCompatibleText: videoNotCompatibleText,
@@ -282,6 +288,7 @@ class PlayerTextConfig {
     String? languageCode = 'ar',
     TextDirection? textDirection = TextDirection.rtl,
     String invalidYoutubeUrlText = 'رابط يوتيوب غير صالح',
+    String retryText = 'إعادة المحاولة',
     String videoLoadFailedText = 'فشل تحميل الفيديو',
     String videoUnavailableText = 'الفيديو غير متاح',
     String videoNotCompatibleText = 'صيغة الفيديو غير مدعومة',
@@ -327,6 +334,7 @@ class PlayerTextConfig {
          languageCode: languageCode,
          textDirection: textDirection,
          invalidYoutubeUrlText: invalidYoutubeUrlText,
+         retryText: retryText,
          videoLoadFailedText: videoLoadFailedText,
          videoUnavailableText: videoUnavailableText,
          videoNotCompatibleText: videoNotCompatibleText,
@@ -379,6 +387,7 @@ class PlayerTextConfig {
     String? languageCode = 'es',
     TextDirection? textDirection = TextDirection.ltr,
     String invalidYoutubeUrlText = 'URL de YouTube no válida',
+    String retryText = 'Reintentar',
     String videoLoadFailedText = 'Error al cargar el vídeo',
     String videoUnavailableText = 'Vídeo no disponible',
     String videoNotCompatibleText = 'Formato de vídeo no compatible',
@@ -424,6 +433,7 @@ class PlayerTextConfig {
          languageCode: languageCode,
          textDirection: textDirection,
          invalidYoutubeUrlText: invalidYoutubeUrlText,
+         retryText: retryText,
          videoLoadFailedText: videoLoadFailedText,
          videoUnavailableText: videoUnavailableText,
          videoNotCompatibleText: videoNotCompatibleText,
@@ -476,6 +486,7 @@ class PlayerTextConfig {
     String? languageCode = 'fr',
     TextDirection? textDirection = TextDirection.ltr,
     String invalidYoutubeUrlText = 'URL YouTube non valide',
+    String retryText = 'Réessayer',
     String videoLoadFailedText = 'Échec du chargement de la vidéo',
     String videoUnavailableText = 'Vidéo non disponible',
     String videoNotCompatibleText = 'Format vidéo non compatible',
@@ -521,6 +532,7 @@ class PlayerTextConfig {
          languageCode: languageCode,
          textDirection: textDirection,
          invalidYoutubeUrlText: invalidYoutubeUrlText,
+         retryText: retryText,
          videoLoadFailedText: videoLoadFailedText,
          videoUnavailableText: videoUnavailableText,
          videoNotCompatibleText: videoNotCompatibleText,
@@ -573,6 +585,7 @@ class PlayerTextConfig {
     String? languageCode = 'de',
     TextDirection? textDirection = TextDirection.ltr,
     String invalidYoutubeUrlText = 'Ungültige YouTube-URL',
+    String retryText = 'Erneut versuchen',
     String videoLoadFailedText = 'Fehler beim Laden des Videos',
     String videoUnavailableText = 'Video nicht verfügbar',
     String videoNotCompatibleText = 'Videoformat nicht kompatibel',
@@ -618,6 +631,7 @@ class PlayerTextConfig {
          languageCode: languageCode,
          textDirection: textDirection,
          invalidYoutubeUrlText: invalidYoutubeUrlText,
+         retryText: retryText,
          videoLoadFailedText: videoLoadFailedText,
          videoUnavailableText: videoUnavailableText,
          videoNotCompatibleText: videoNotCompatibleText,
@@ -670,6 +684,7 @@ class PlayerTextConfig {
     String? languageCode = 'tr',
     TextDirection? textDirection = TextDirection.ltr,
     String invalidYoutubeUrlText = 'Geçersiz YouTube URL\'si',
+    String retryText = 'Tekrar dene',
     String videoLoadFailedText = 'Video yüklenemedi',
     String videoUnavailableText = 'Video kullanılamıyor',
     String videoNotCompatibleText = 'Video formatı uyumlu değil',
@@ -715,6 +730,7 @@ class PlayerTextConfig {
          languageCode: languageCode,
          textDirection: textDirection,
          invalidYoutubeUrlText: invalidYoutubeUrlText,
+         retryText: retryText,
          videoLoadFailedText: videoLoadFailedText,
          videoUnavailableText: videoUnavailableText,
          videoNotCompatibleText: videoNotCompatibleText,
@@ -798,6 +814,7 @@ class PlayerTextConfig {
       textDirection: resolvedDirection,
       invalidYoutubeUrlText:
           map['invalid_youtube_url'] ?? def.invalidYoutubeUrlText,
+      retryText: map['retry'] ?? def.retryText,
       videoLoadFailedText: map['video_load_failed'] ?? def.videoLoadFailedText,
       videoUnavailableText:
           map['video_unavailable'] ?? def.videoUnavailableText,
@@ -853,6 +870,7 @@ class PlayerTextConfig {
   Map<String, String> toMap() {
     return {
       'invalid_youtube_url': invalidYoutubeUrlText,
+      'retry': retryText,
       'video_load_failed': videoLoadFailedText,
       'video_unavailable': videoUnavailableText,
       'video_not_compatible': videoNotCompatibleText,
@@ -976,6 +994,7 @@ class PlayerTextConfig {
         'invalid_youtube_url',
         def.invalidYoutubeUrlText,
       ),
+      retryText: resolveKey('retry', def.retryText),
       videoLoadFailedText: resolveKey(
         'video_load_failed',
         def.videoLoadFailedText,
@@ -1073,6 +1092,7 @@ class PlayerTextConfig {
         'invalid_youtube_url',
         def.invalidYoutubeUrlText,
       ),
+      retryText: translate('retry', def.retryText),
       videoLoadFailedText: translate(
         'video_load_failed',
         def.videoLoadFailedText,
@@ -1233,6 +1253,7 @@ class PlayerTextConfig {
     return (languageCode == null || languageCode == 'en') &&
         textDirection == null &&
         invalidYoutubeUrlText == def.invalidYoutubeUrlText &&
+        retryText == def.retryText &&
         videoLoadFailedText == def.videoLoadFailedText &&
         playerSettingsText == def.playerSettingsText &&
         qualityText == def.qualityText &&
@@ -1251,6 +1272,7 @@ class PlayerTextConfig {
     String? languageCode,
     TextDirection? textDirection,
     String? invalidYoutubeUrlText,
+    String? retryText,
     String? videoLoadFailedText,
     String? videoUnavailableText,
     String? videoNotCompatibleText,
@@ -1298,6 +1320,7 @@ class PlayerTextConfig {
       textDirection: textDirection ?? this.textDirection,
       invalidYoutubeUrlText:
           invalidYoutubeUrlText ?? this.invalidYoutubeUrlText,
+      retryText: retryText ?? this.retryText,
       videoLoadFailedText: videoLoadFailedText ?? this.videoLoadFailedText,
       videoUnavailableText: videoUnavailableText ?? this.videoUnavailableText,
       videoNotCompatibleText:

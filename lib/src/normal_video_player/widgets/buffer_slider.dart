@@ -1,3 +1,4 @@
+import 'dart:ui' show ClipOp;
 import 'package:material_ui/material_ui.dart';
 import '../models/video_chapter.dart';
 import '../utils/video_player_web_safe.dart';
@@ -63,7 +64,7 @@ class GradientSliderTrackShape extends SliderTrackShape
     with BaseSliderTrackShape {
   const GradientSliderTrackShape({
     this.gradient = const LinearGradient(
-      colors: [Color(0xFFFF0033), Color(0xFFFF0033)],
+      colors: [Color(0xFF4D8DFF), Color(0xFF4D8DFF)],
     ),
     this.buffered = const [],
     this.bufferedColor,
@@ -112,6 +113,28 @@ class GradientSliderTrackShape extends SliderTrackShape
     );
 
     final radius = Radius.circular(trackRect.height / 2);
+
+    // Chapters split the track: cut a gap at each start before drawing.
+    context.canvas.save();
+    if (duration.inMilliseconds > 0) {
+      for (final chapter in chapters ?? const <VideoChapter>[]) {
+        final ms = chapter.startTime.inMilliseconds;
+        if (ms <= 0 || ms >= duration.inMilliseconds) continue;
+        final fraction = ms / duration.inMilliseconds;
+        final x = textDirection == TextDirection.rtl
+            ? trackRect.right - fraction * trackRect.width
+            : trackRect.left + fraction * trackRect.width;
+        context.canvas.clipRect(
+          Rect.fromLTRB(
+            x - 1.5,
+            trackRect.top - 1,
+            x + 1.5,
+            trackRect.bottom + 1,
+          ),
+          clipOp: ClipOp.difference,
+        );
+      }
+    }
 
     // 1. Draw full inactive background track
     final Paint inactivePaint = Paint()
@@ -223,32 +246,6 @@ class GradientSliderTrackShape extends SliderTrackShape
       );
     }
 
-    // 4. Draw YouTube-style chapter gap markers along the track
-    if (chapters != null &&
-        chapters!.isNotEmpty &&
-        duration.inMilliseconds > 0 &&
-        trackRect.width > 0) {
-      final Paint chapterTickPaint = Paint()
-        ..color = Colors.black.withValues(alpha: 0.75)
-        ..style = PaintingStyle.fill;
-
-      for (final chapter in chapters!) {
-        final ms = chapter.startTime.inMilliseconds;
-        if (ms <= 0 || ms >= duration.inMilliseconds) continue;
-        final fraction = (ms / duration.inMilliseconds).clamp(0.0, 1.0);
-        final tickX = textDirection == TextDirection.rtl
-            ? trackRect.right - fraction * trackRect.width
-            : trackRect.left + fraction * trackRect.width;
-        context.canvas.drawRect(
-          Rect.fromLTRB(
-            tickX - 1.25,
-            trackRect.top - 0.5,
-            tickX + 1.25,
-            trackRect.bottom + 0.5,
-          ),
-          chapterTickPaint,
-        );
-      }
-    }
+    context.canvas.restore();
   }
 }

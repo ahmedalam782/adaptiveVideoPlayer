@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// A widget shown in place of the normal player when the video is floating in MiniPlayer mode.
 class NormalMiniPlayerPlaceholder extends StatelessWidget {
@@ -47,7 +48,7 @@ class NormalMiniPlayerPlaceholder extends StatelessWidget {
                         width: 1.2,
                       ),
                     ),
-                    child: const Icon(
+                    child: const PlayerGlyphIcon(
                       Icons.picture_in_picture_alt_rounded,
                       color: Colors.white70,
                       size: 32,
@@ -64,7 +65,10 @@ class NormalMiniPlayerPlaceholder extends StatelessWidget {
                       backgroundColor: Colors.white.withValues(alpha: 0.14),
                       foregroundColor: Colors.white,
                     ),
-                    icon: const Icon(Icons.open_in_full_rounded, size: 16),
+                    icon: const PlayerGlyphIcon(
+                      Icons.open_in_full_rounded,
+                      size: 16,
+                    ),
                     label: Text(
                       restoreText,
                       style: const TextStyle(fontWeight: FontWeight.w600),

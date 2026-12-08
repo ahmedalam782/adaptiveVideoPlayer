@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// Callback signature for dynamic icon builders giving context, color, and size.
 typedef PlayerIconBuilder =
@@ -116,7 +117,11 @@ class PlayerIcon {
       return Icon(iconData, color: effectiveColor, size: effectiveSize);
     }
     if (fallbackIcon != null) {
-      return Icon(fallbackIcon, color: effectiveColor, size: effectiveSize);
+      return PlayerGlyphIcon(
+        fallbackIcon,
+        color: effectiveColor,
+        size: effectiveSize,
+      );
     }
     return const SizedBox.shrink();
   }
@@ -137,7 +142,7 @@ class PlayerIcon {
         fallbackIcon: fallbackIcon,
       );
     }
-    return Icon(
+    return PlayerGlyphIcon(
       fallbackIcon,
       color: defaultColor ?? Colors.white,
       size: defaultSize ?? 20.0,

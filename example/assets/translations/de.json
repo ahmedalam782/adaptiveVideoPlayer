@@ -31,6 +31,7 @@
   "back": "Zurück",
   "volume": "Lautstärke",
   "invalid_youtube_url": "Ungültige YouTube-URL",
+  "retry": "Erneut versuchen",
   "video_load_failed": "Fehler beim Laden des Videos",
   "video_unavailable": "Video nicht verfügbar",
   "video_not_compatible": "Videoformat nicht kompatibel",

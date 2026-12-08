@@ -4,6 +4,8 @@ import '../../youtube_player/models/player_text_config.dart';
 import '../models/video_episode.dart';
 import 'responsive/responsive_episode_list_card.dart';
 import 'responsive/responsive_episodes_rail.dart';
+import '../../core/widgets/player_glyphs.dart';
+import '../../core/widgets/player_tokens.dart';
 
 /// Episode list for Windows, web, and tablet.
 ///
@@ -104,9 +106,7 @@ class _ResponsiveEpisodesPanelState extends State<ResponsiveEpisodesPanel>
           width: widget.maxWidth ?? 440,
           constraints: BoxConstraints(maxHeight: widget.maxHeight ?? 520),
           decoration: BoxDecoration(
-            color:
-                widget.styling?.settingsBackgroundColor ??
-                const Color(0xF2181818),
+            color: widget.styling?.settingsBackgroundColor ?? PlayerTokens.menu,
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
@@ -143,7 +143,7 @@ class _ResponsiveEpisodesPanelState extends State<ResponsiveEpisodesPanel>
                     ),
                     if (widget.onClose != null)
                       IconButton(
-                        icon: const Icon(
+                        icon: const PlayerGlyphIcon(
                           Icons.close_rounded,
                           color: Colors.white70,
                           size: 20,
@@ -178,7 +178,7 @@ class _ResponsiveEpisodesPanelState extends State<ResponsiveEpisodesPanel>
                       isRtl: isRtl,
                       playedColor:
                           widget.styling?.progressBarPlayedColor ??
-                          const Color(0xFFE50914),
+                          PlayerTokens.accent,
                       nowPlayingText:
                           widget.messages?.nowPlayingText ??
                           (isRtl ? 'يعرض الآن' : 'Now Playing'),

@@ -135,6 +135,7 @@ class LanguagePickerSheet extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     'Translations are powered by easy_localization JSON files in assets/translations/.',
+                    textDirection: TextDirection.ltr,
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.white.withValues(alpha: 0.6),

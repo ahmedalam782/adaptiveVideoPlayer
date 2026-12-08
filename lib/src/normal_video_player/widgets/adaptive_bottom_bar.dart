@@ -15,6 +15,8 @@ import 'adaptive_settings_button.dart';
 import 'adaptive_stop_button.dart';
 import 'adaptive_subtitles_button.dart';
 import 'adaptive_volume_control.dart';
+import '../../core/widgets/player_glyphs.dart';
+import '../../core/widgets/player_tokens.dart';
 
 /// Bottom bar for normal player with play/pause, volume, time, settings, and fullscreen.
 ///
@@ -121,7 +123,7 @@ class AdaptiveBottomBar extends StatelessWidget {
   }
 
   Color get _pillColor =>
-      styling?.controlsBackgroundColor ?? Colors.black.withValues(alpha: 0.40);
+      styling?.controlsBackgroundColor ?? PlayerTokens.glass;
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +225,7 @@ class AdaptiveBottomBar extends StatelessWidget {
                         (subtitles != null && subtitles!.isNotEmpty));
 
                 final canShowSpeed =
+                    !isLive &&
                     !inTopBar &&
                     effectiveVisibility.showSpeedButton &&
                     onSpeedPressed != null;
@@ -273,7 +276,10 @@ class AdaptiveBottomBar extends StatelessWidget {
                               AdaptiveCirclePillButton(
                                 backgroundColor: _pillColor,
                                 playerIcon: styling?.icons.skipBackwardIcon,
-                                icon: Icons.replay_10_rounded,
+                                icon: PlayerGlyphIcon.skipIcon(
+                                  skipDuration,
+                                  forward: false,
+                                ),
                                 tooltip:
                                     messages?.skipBackwardText ??
                                     PlayerStrings.seekBackward,
@@ -283,7 +289,10 @@ class AdaptiveBottomBar extends StatelessWidget {
                               AdaptiveCirclePillButton(
                                 backgroundColor: _pillColor,
                                 playerIcon: styling?.icons.skipForwardIcon,
-                                icon: Icons.forward_10_rounded,
+                                icon: PlayerGlyphIcon.skipIcon(
+                                  skipDuration,
+                                  forward: true,
+                                ),
                                 tooltip:
                                     messages?.skipForwardText ??
                                     PlayerStrings.seekForward,
@@ -433,7 +442,7 @@ class AdaptiveBottomBar extends StatelessWidget {
                                                       horizontal: 5,
                                                       vertical: 4,
                                                     ),
-                                                child: Icon(
+                                                child: PlayerGlyphIcon(
                                                   Icons.video_library_outlined,
                                                   color:
                                                       styling?.iconColor ??
@@ -464,7 +473,7 @@ class AdaptiveBottomBar extends StatelessWidget {
                                                       horizontal: 5,
                                                       vertical: 4,
                                                     ),
-                                                child: Icon(
+                                                child: PlayerGlyphIcon(
                                                   Icons.subtitles_outlined,
                                                   color:
                                                       styling?.iconColor ??
@@ -494,7 +503,7 @@ class AdaptiveBottomBar extends StatelessWidget {
                                                       horizontal: 5,
                                                       vertical: 4,
                                                     ),
-                                                child: Icon(
+                                                child: PlayerGlyphIcon(
                                                   Icons.speed_rounded,
                                                   color:
                                                       styling?.iconColor ??

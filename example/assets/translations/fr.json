@@ -31,6 +31,7 @@
   "back": "Retour",
   "volume": "Volume",
   "invalid_youtube_url": "URL YouTube non valide",
+  "retry": "Réessayer",
   "video_load_failed": "Échec du chargement de la vidéo",
   "video_unavailable": "Vidéo non disponible",
   "video_not_compatible": "Format vidéo non compatible",

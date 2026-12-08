@@ -38,7 +38,7 @@ class AdaptiveFullscreenButton extends StatelessWidget {
           }
         },
         child: Padding(
-          padding: const EdgeInsets.all(6.0),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: PlayerIcon.resolve(
             context,
             icon: isFullScreen

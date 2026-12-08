@@ -18,26 +18,21 @@ class NormalFullscreenOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveDirection =
         textDirection ?? Directionality.maybeOf(context) ?? TextDirection.ltr;
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        onExitFullscreen?.call();
-      },
-      child: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): () {
-            onExitFullscreen?.call();
-          },
+    // Back is handled by the player's own PopScope. A second one here would
+    // leave fullscreen while Back was only meant to close a menu.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          onExitFullscreen?.call();
         },
-        child: Focus(
-          autofocus: true,
-          child: Scaffold(
-            backgroundColor: Colors.black,
-            body: Directionality(
-              textDirection: effectiveDirection,
-              child: SizedBox.expand(child: child),
-            ),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          body: Directionality(
+            textDirection: effectiveDirection,
+            child: SizedBox.expand(child: child),
           ),
         ),
       ),

@@ -56,6 +56,8 @@ class AdaptiveDurationDisplay extends StatelessWidget {
       fit: BoxFit.scaleDown,
       alignment: Alignment.center,
       child: Row(
+        // Numbers read "position / length" in right-to-left languages too.
+        textDirection: TextDirection.ltr,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(

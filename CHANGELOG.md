@@ -1,3 +1,42 @@
+## 2.1.0
+
+- **New look:** One glass control bar on desktop and tablet, a matching phone layout, and restyled menus, error, lock, double-tap and mini player states.
+- **New icons:** A rounded icon family replaces the Material defaults. Your own `PlayerIcon` overrides are used as before.
+- **Changed defaults:** `bottomBarLayout` is now `BottomBarLayout.inline`; the accent is `#4D8DFF` with a white thumb; loading and error colors are white.
+- **Changed defaults:** `mirrorProgressBarInRtl` is now `false`, so media controls stay left to right in Arabic. Set it to `true` to mirror them.
+- **Phone:** The labelled action row is replaced by icons in the top row and chips in the bottom bar.
+- **Example:** Rewritten as a list of cases. Each page sends only the data for its case and lists the events the player calls back.
+- **Fixed:** The next button shows only when there is a next episode in `episodes` or you pass `onNextEpisode`.
+- **Fixed:** The title is drawn once. The bottom bar shows it only when the top row does not, such as in fullscreen.
+- **Fixed:** Live videos no longer show the speed control.
+- **Fixed:** A `qualities` list no longer turns a live video off. The player is live when `VideoConfig.isLive` or the selected `VideoQuality.isLive` is `true`.
+- **Changed:** In `video_initialized`, `duration` can now be `null`, for live and unknown lengths, where it used to be a number. Read it as `int?`.
+- **Fixed:** A browser that refuses picture-in-picture no longer logs an uncaught error.
+- **Added:** YouTube videos send `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events to `onAnalyticsEvent`.
+- **Fixed:** On Android, going fullscreen in a playing YouTube video no longer drops the app into Picture-in-Picture. Leaving the app still opens it.
+- **Fixed (Windows):** Fullscreen and the mini player only resize your app's own window. Before, if it was not found, another app's window in front could be resized.
+- **Fixed:** Players that fail to load, or finish loading after you left the page, are now released. Before, the second kind could play with nothing on screen.
+- **Fixed:** After leaving the page, the mini player no longer shows an expand button that hid the picture and kept the sound. It pauses when another video starts.
+- **Fixed (Windows, macOS):** The mini player no longer asks for a second picture-in-picture window on top of itself.
+- **Fixed:** The control bar no longer squeezes the progress bar on tablet widths.
+- **Fixed:** `video_initialized` and `video_ended` are sent once per video, not again on fullscreen and mini player changes.
+- **Fixed:** The settings menu and its button appear only when there are qualities or subtitles to choose.
+- **Fixed:** Escape closes an open menu, and in Arabic the arrow keys follow the timeline.
+- **Fixed:** A paused video shows the right subtitle line after going fullscreen or picking another language.
+- **Fixed:** Subtitles no longer cover the centre buttons on a short phone player, or the picture in a Picture-in-Picture sized one.
+- **Fixed:** On a small phone player the brightness slider no longer overlaps the buttons.
+- **Fixed:** Passing a new `videoUrl` to a player that is already on screen now plays the new video, YouTube links included. Before, the old one stayed unless you gave the widget a new `key`.
+- **Fixed:** Picking another episode starts it from the beginning, not from the old video's position. It keeps playing, stays in fullscreen and keeps the viewer's volume and speed.
+- **Fixed:** If a video fails while in fullscreen, the player leaves fullscreen to show the error.
+- **Fixed:** The Back button closes an open menu first, then fullscreen, then the page.
+- **Fixed:** A dropped connection reloads the video once where it stopped, and Retry continues from there.
+- **Fixed (Windows, Linux):** A link that cannot be opened shows the error after 30 seconds instead of loading forever.
+- **Fixed (Android):** A missing file reads as "failed to load", not "format not compatible".
+- **Fixed (Arabic):** Skip buttons and times in the mini player and separate-buttons layout stay left to right, and subtitles and episode texts read in their own language's direction.
+- **Added:** `PlayerTextConfig.retryText`, translated in the six built-in languages.
+- **Added:** `video_seek` from the keyboard and double tap, plus `speed_changed`, `quality_changed` and `subtitle_changed`. The keyboard skip now follows `skipDuration`.
+- **YouTube:** On Android, iOS and desktop the package no longer hides YouTube's autoplay switch. Its other rules for restyling the YouTube player were not taking effect and are removed, so the player looks as YouTube ships it.
+
 ## 2.0.4
 
 - **Fix (Static analysis):** Migrated every `package:flutter/material.dart` import to `package:material_ui/material_ui.dart` across the package, tests and example app, resolving the 98 deprecation lints reported by pub.dev.

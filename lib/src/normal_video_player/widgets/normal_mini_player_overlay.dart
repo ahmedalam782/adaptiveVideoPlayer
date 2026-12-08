@@ -7,18 +7,22 @@ import 'normal_mini_player_content.dart';
 /// Floating draggable Picture-in-Picture (Mini-Player) overlay for NormalVideoPlayer.
 class NormalMiniPlayerOverlay extends StatefulWidget {
   final VideoPlayerController controller;
-  final VoidCallback onExpand;
+
+  /// Null once there is no page left to go back to.
+  final VoidCallback? onExpand;
   final VoidCallback onClose;
   final PlayerTextConfig? messages;
   final PlayerStyleConfig? styling;
+  final bool mirrorTimeline;
 
   const NormalMiniPlayerOverlay({
     super.key,
     required this.controller,
-    required this.onExpand,
+    this.onExpand,
     required this.onClose,
     this.messages,
     this.styling,
+    this.mirrorTimeline = false,
   });
 
   @override
@@ -68,6 +72,7 @@ class _NormalMiniPlayerOverlayState extends State<NormalMiniPlayerOverlay> {
             child: NormalMiniPlayerContent(
               controller: widget.controller,
               isOsPipWindow: true,
+              mirrorTimeline: widget.mirrorTimeline,
               messages: widget.messages,
               controlsVisible: _controlsVisible,
               onClose: widget.onClose,
@@ -92,6 +97,7 @@ class _NormalMiniPlayerOverlayState extends State<NormalMiniPlayerOverlay> {
             child: NormalMiniPlayerContent(
               controller: widget.controller,
               isOsPipWindow: false,
+              mirrorTimeline: widget.mirrorTimeline,
               messages: widget.messages,
               controlsVisible: _controlsVisible,
               onClose: widget.onClose,

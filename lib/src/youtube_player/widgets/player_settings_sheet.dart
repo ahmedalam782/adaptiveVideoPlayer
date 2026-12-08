@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'setting_item.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// Settings bottom sheet for YouTube player
 class PlayerSettingsSheet extends StatefulWidget {
@@ -143,7 +144,11 @@ class _PlayerSettingsSheetState extends State<PlayerSettingsSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Row(
                   children: [
-                    Icon(Icons.settings, color: widget.iconColor, size: 24),
+                    PlayerGlyphIcon(
+                      Icons.settings,
+                      color: widget.iconColor,
+                      size: 24,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -161,7 +166,7 @@ class _PlayerSettingsSheetState extends State<PlayerSettingsSheet> {
                       onTap: () => Navigator.of(context).pop(),
                       child: Container(
                         padding: const EdgeInsets.all(4),
-                        child: Icon(
+                        child: PlayerGlyphIcon(
                           Icons.close,
                           color: widget.iconColor.withValues(alpha: 0.7),
                           size: 24,

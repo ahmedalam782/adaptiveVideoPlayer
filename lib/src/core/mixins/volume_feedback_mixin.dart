@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import '../widgets/player_glyphs.dart';
+import '../widgets/player_tokens.dart';
 
 /// Builder callback for customizable volume feedback indicator UI
 typedef VolumeFeedbackBuilder =
@@ -111,7 +113,7 @@ class DefaultVolumeFeedbackWidget extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(_icon, color: iconColor ?? Colors.white, size: 24),
+            PlayerGlyphIcon(_icon, color: iconColor ?? Colors.white, size: 24),
             const SizedBox(width: 12),
             SizedBox(
               width: 100,
@@ -121,7 +123,7 @@ class DefaultVolumeFeedbackWidget extends StatelessWidget {
                   value: volume,
                   backgroundColor: Colors.white24,
                   valueColor: AlwaysStoppedAnimation<Color>(
-                    progressColor ?? Colors.red,
+                    progressColor ?? PlayerTokens.accent,
                   ),
                   minHeight: 6,
                 ),

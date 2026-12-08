@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:adaptive_video_player/adaptive_video_player.dart';
 
-import 'screens/full_features_example_screen.dart';
+import 'screens/home_screen.dart';
 import 'widgets/language_picker_sheet.dart';
 
 void main() async {
@@ -95,7 +95,12 @@ class _MyAppState extends State<MyApp> {
           PointerDeviceKind.stylus,
         },
       ),
-      localizationsDelegates: context.localizationDelegates,
+      // easy_localization only brings Flutter's own Material strings;
+      // material_ui widgets need its delegates too, or locales like Arabic fail.
+      localizationsDelegates: [
+        ...context.localizationDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       themeMode: _themeMode,
@@ -129,7 +134,7 @@ class _MyAppState extends State<MyApp> {
           child: WindowsStableScale(child: child ?? const SizedBox.shrink()),
         );
       },
-      home: FullFeaturesExampleScreen(
+      home: HomeScreen(
         isDark: _themeMode == ThemeMode.dark,
         onToggleTheme: _toggleTheme,
         currentLanguageCode: context.locale.languageCode,

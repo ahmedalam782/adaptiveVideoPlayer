@@ -95,8 +95,14 @@ void main() {
       expect(YouTubeJsScripts.iframeAllowPermissions, contains('fullscreen'));
       expect(
         YouTubeJsScripts.injectedPlayerScript,
-        contains('function updatePlayerStyles()'),
+        contains('function keepVideoPipState()'),
       );
+      // The embed keeps YouTube's own design.
+      expect(
+        YouTubeJsScripts.injectedPlayerScript,
+        isNot(contains("createElement('style')")),
+      );
+      expect(YouTubeJsScripts.injectedPlayerScript, isNot(contains('autonav')));
       expect(YouTubeJsScripts.injectedPlayerScript, contains('sendToFlutter'));
       expect(
         YouTubeJsScripts.injectedPlayerScript,

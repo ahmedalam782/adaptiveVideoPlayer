@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// Individual setting item widget for YouTube player settings
 class SettingItem extends StatelessWidget {
@@ -37,7 +38,11 @@ class SettingItem extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: iconColor.withValues(alpha: 0.7), size: 22),
+          PlayerGlyphIcon(
+            icon,
+            color: iconColor.withValues(alpha: 0.7),
+            size: 22,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(

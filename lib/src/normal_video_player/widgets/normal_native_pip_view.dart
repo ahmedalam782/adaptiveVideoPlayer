@@ -16,6 +16,7 @@ class NormalNativePipView extends StatelessWidget {
   final VoidCallback onPlayPause;
   final VoidCallback onSeekBackward;
   final VoidCallback onSeekForward;
+  final bool mirrorTimeline;
 
   const NormalNativePipView({
     super.key,
@@ -27,6 +28,7 @@ class NormalNativePipView extends StatelessWidget {
     required this.onPlayPause,
     required this.onSeekBackward,
     required this.onSeekForward,
+    this.mirrorTimeline = false,
   });
 
   @override
@@ -53,6 +55,7 @@ class NormalNativePipView extends StatelessWidget {
             PipPlaybackChrome(
               isPlaying: value.isPlaying,
               progress: progress,
+              mirrorTimeline: mirrorTimeline,
               textDirection: messages.resolveTextDirection(context),
               closeTooltip: messages.closeMiniPlayerText,
               expandTooltip: messages.expandPlayerText,

@@ -1,20 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/constants/player_events.dart';
 import '../../core/constants/player_strings.dart';
+import '../../core/widgets/player_glyphs.dart';
+import '../../core/widgets/player_tokens.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
 import '../utils/video_player_web_safe.dart';
 import 'adaptive_fullscreen_button.dart';
 import 'adaptive_loop_toggle.dart';
+import 'adaptive_progress_bar.dart';
 import 'adaptive_settings_button.dart';
 import 'adaptive_subtitles_button.dart';
 import 'adaptive_volume_control.dart';
-import 'buffer_slider.dart';
 
-/// Single-row unified floating capsule bottom control bar.
+/// The single-row glass control bar.
 ///
-/// Features play/pause, timestamp, inline progress slider, volume,
-/// streaming controls (episodes, next, audio/subs, speed), and fullscreen.
+/// Play/pause, skip, time, progress, volume, speed and quality chips and the
+/// remaining actions. A button shows only when its data or callback is given.
 class AdaptiveInlineBottomBar extends StatelessWidget {
   final VideoPlayerController controller;
   final bool isFullScreen;
@@ -40,6 +42,7 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
   final double? dragPosition;
   final ValueChanged<double>? onDragChanged;
   final ValueChanged<double>? onDragEnd;
+  final PlayerPlaybackConfig? playback;
 
   /// Optional video/episode title
   final String? title;
@@ -87,6 +90,7 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
     this.dragPosition,
     this.onDragChanged,
     this.onDragEnd,
+    this.playback,
     this.title,
     this.episodes,
     this.onNextEpisode,
@@ -119,36 +123,117 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
     });
   }
 
+  void _togglePlayback(VideoPlayerValue value) {
+    if (value.isPlaying) {
+      controller.pause();
+      onAnalyticsEvent?.call(PlayerEvents.videoPaused, {
+        PlayerEvents.paramPosition: controller.value.position.inSeconds,
+      });
+    } else {
+      if (value.position >= value.duration && value.duration > Duration.zero) {
+        controller.seekTo(Duration.zero);
+      }
+      controller.play();
+      onAnalyticsEvent?.call(PlayerEvents.videoPlayed, {
+        PlayerEvents.paramPosition: controller.value.position.inSeconds,
+      });
+    }
+  }
+
+  Widget _iconButton(
+    BuildContext context, {
+    required String tooltip,
+    required VoidCallback? onTap,
+    required IconData fallbackIcon,
+    PlayerIcon? icon,
+    double iconSize = 20,
+    double boxSize = 40,
+  }) {
+    return PlayerBarButton(
+      tooltip: tooltip,
+      onTap: onTap,
+      size: boxSize,
+      child: PlayerIcon.resolve(
+        context,
+        icon: icon,
+        fallbackIcon: fallbackIcon,
+        defaultColor: styling?.iconColor ?? Colors.white,
+        defaultSize: iconSize,
+      ),
+    );
+  }
+
+  /// A white circle with a dark glyph. A developer's own play or pause icon is
+  /// shown as it is, without the circle.
+  Widget _playButton(
+    BuildContext context,
+    VideoPlayerValue value, {
+    required double diameter,
+  }) {
+    final isPlaying = value.isPlaying;
+    final custom = isPlaying
+        ? styling?.icons.pauseIcon
+        : styling?.icons.playIcon;
+    final icon = PlayerIcon.resolve(
+      context,
+      icon: custom,
+      fallbackIcon: isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+      defaultColor: custom == null
+          ? PlayerTokens.ink
+          : styling?.iconColor ?? Colors.white,
+      defaultSize: custom == null ? diameter * 0.47 : 22,
+    );
+    return PlayerBarButton(
+      tooltip: isPlaying
+          ? (messages?.pauseText ?? PlayerStrings.pause)
+          : (messages?.playText ?? PlayerStrings.play),
+      onTap: () => _togglePlayback(value),
+      child: custom != null
+          ? icon
+          : Container(
+              width: diameter,
+              height: diameter,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: icon,
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final effectiveVisibility = visibility ?? const PlayerVisibilityConfig();
-    final playedColor =
-        styling?.progressBarPlayedColor ?? const Color(0xFF00A3FF);
-    final handleColor = styling?.progressBarHandleColor ?? playedColor;
-    final containerColor =
-        styling?.controlsBackgroundColor ?? const Color(0xFF1B313F);
     final iconColor = styling?.iconColor ?? Colors.white;
     final textColor = styling?.textColor ?? Colors.white;
 
-    final textDirection =
-        messages?.resolveTextDirection(context) ??
-        Directionality.maybeOf(context) ??
-        TextDirection.ltr;
+    // Media controls keep left-to-right order in every language unless the
+    // developer asks for a mirrored bar.
+    final isRtl =
+        (playback?.mirrorProgressBarInRtl ?? false) &&
+        (messages?.resolveTextDirection(context) ??
+                Directionality.maybeOf(context)) ==
+            TextDirection.rtl;
+    final textDirection = isRtl ? TextDirection.rtl : TextDirection.ltr;
 
     return Directionality(
       textDirection: textDirection,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final isCompact = constraints.maxWidth < 500;
-          final isUltraCompact = constraints.maxWidth < 380;
+          final width = constraints.maxWidth;
+          final isCompact = width < 500;
+          final isUltraCompact = width < 380;
           final canShowSkip =
               showSkipButtons &&
               effectiveVisibility.showSkipButtons &&
               !isLive &&
-              constraints.maxWidth > 720;
+              width > 720;
 
           final inTopBar = effectiveVisibility.showActionsInTopBar;
           final showVolume = effectiveVisibility.showVolumeButton;
+          final showVolumeSlider = showVolume && width >= 900;
           final showTime = effectiveVisibility.showTimeDisplay && !isLive;
           final showFullscreen = effectiveVisibility.showFullscreenButton;
           final showMiniPlayer =
@@ -156,590 +241,380 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
               effectiveVisibility.showMiniPlayerButton &&
               onMiniPlayerPressed != null &&
               !isFullScreen &&
-              constraints.maxWidth > 460;
+              width > 460;
           final showSettings =
               !inTopBar &&
               effectiveVisibility.showSettingsButton &&
-              constraints.maxWidth > 280;
+              width > 280;
           final showProgressBar =
               effectiveVisibility.showProgressBar && !isLive;
 
-          final dynamicHeight =
-              styling?.bottomBarHeight ?? (isCompact ? 42.0 : 46.0);
-          final dynamicMargin =
+          final hasSubtitles = subtitles != null && subtitles!.isNotEmpty;
+          final showAudioSubtitles =
+              !inTopBar &&
+              effectiveVisibility.showAudioSubtitlesButton &&
+              onAudioSubtitlesPressed != null &&
+              ((audioTracks != null && audioTracks!.isNotEmpty) ||
+                  hasSubtitles);
+          // The audio and subtitles button uses the same glyph, so only one of
+          // the two shows.
+          final showQuickSubtitles =
+              !inTopBar &&
+              !showAudioSubtitles &&
+              effectiveVisibility.showCaptionsSetting &&
+              hasSubtitles &&
+              width > 640;
+          final showSpeed =
+              !isLive &&
+              !inTopBar &&
+              effectiveVisibility.showSpeedButton &&
+              onSpeedPressed != null;
+          final quality =
+              currentQuality ??
+              ((qualities?.isNotEmpty ?? false) ? qualities!.first : null);
+          final showQuality = showSettings && quality != null && width > 640;
+
+          final height = styling?.bottomBarHeight ?? (isCompact ? 48.0 : 60.0);
+          final margin =
               styling?.bottomBarMargin ??
-              EdgeInsets.fromLTRB(
-                isCompact ? 10.0 : 16.0,
-                0.0,
-                isCompact ? 10.0 : 16.0,
-                isCompact ? 8.0 : 14.0,
-              );
-          final dynamicPadding =
+              (isCompact
+                  ? const EdgeInsets.fromLTRB(8, 0, 8, 8)
+                  : const EdgeInsets.fromLTRB(20, 0, 20, 20));
+          final padding =
               styling?.bottomBarPadding ??
-              EdgeInsets.symmetric(
-                horizontal: isCompact ? 10.0 : 14.0,
-                vertical: 2.0,
+              EdgeInsets.symmetric(horizontal: isCompact ? 4.0 : 11.0);
+          final radius =
+              styling?.bottomBarBorderRadius?.resolve(textDirection) ??
+              BorderRadius.circular(isCompact ? 14 : 18);
+          final timeStyle =
+              styling?.timeTextStyle ??
+              TextStyle(
+                fontSize: isCompact ? 11 : 13,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
               );
-          final dynamicRadius =
-              styling?.bottomBarBorderRadius ?? BorderRadius.circular(16);
 
           return Padding(
-            padding: dynamicMargin,
+            padding: margin,
             child: ValueListenableBuilder(
               valueListenable: controller,
               builder: (context, VideoPlayerValue value, child) {
-                final isPlaying = value.isPlaying;
-                final position = value.position;
-                final duration = value.duration;
+                final chapter = width > 640 && showProgressBar
+                    ? VideoChapter.findChapterAt(chapters, value.position)
+                    : null;
 
-                final currentMs =
-                    (dragPosition ?? position.inMilliseconds.toDouble()).clamp(
-                      0.0,
-                      duration.inMilliseconds.toDouble(),
-                    );
-                final maxMs = duration.inMilliseconds > 0
-                    ? duration.inMilliseconds.toDouble()
-                    : 0.0;
-
-                return Container(
-                  height: dynamicHeight,
-                  padding: dynamicPadding,
-                  decoration: BoxDecoration(
-                    color: containerColor,
-                    borderRadius: dynamicRadius,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Row(
+                final bar = SizedBox(
+                  height: height,
+                  child: Stack(
+                    // The seek preview rises above the bar.
+                    clipBehavior: Clip.none,
                     children: [
-                      // 1. Play / Pause Button
-                      Tooltip(
-                        message: isPlaying
-                            ? (messages?.pauseText ?? PlayerStrings.pause)
-                            : (messages?.playText ?? PlayerStrings.play),
-                        waitDuration: const Duration(milliseconds: 500),
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            if (isPlaying) {
-                              controller.pause();
-                              onAnalyticsEvent?.call(PlayerEvents.videoPaused, {
-                                PlayerEvents.paramPosition:
-                                    controller.value.position.inSeconds,
-                              });
-                            } else {
-                              if (value.position >= value.duration &&
-                                  value.duration > Duration.zero) {
-                                controller.seekTo(Duration.zero);
-                              }
-                              controller.play();
-                              onAnalyticsEvent?.call(PlayerEvents.videoPlayed, {
-                                PlayerEvents.paramPosition:
-                                    controller.value.position.inSeconds,
-                              });
-                            }
-                          },
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: isCompact ? 2.0 : 4.0,
-                            ),
-                            child: PlayerIcon.resolve(
-                              context,
-                              icon: isPlaying
-                                  ? styling?.icons.pauseIcon
-                                  : styling?.icons.playIcon,
-                              fallbackIcon: isPlaying
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_outlined,
-                              defaultColor: iconColor,
-                              defaultSize: isCompact ? 20 : 24,
-                            ),
-                          ),
+                      // The glass sits behind the row, not around it, so the
+                      // seek preview can rise above the bar without clipping.
+                      Positioned.fill(
+                        child: PlayerGlass(
+                          blurred: styling?.useGlassmorphicControls ?? true,
+                          color: styling?.controlsBackgroundColor,
+                          borderRadius: radius,
                         ),
                       ),
-
-                      // Optional Stop Button
-                      if (effectiveVisibility.showStopButton) ...[
-                        const SizedBox(width: 4),
-                        Tooltip(
-                          message:
-                              messages?.stopVideoText ?? PlayerStrings.stop,
-                          waitDuration: const Duration(milliseconds: 500),
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              controller.pause();
-                              controller.seekTo(Duration.zero);
-                              onAnalyticsEvent?.call(
-                                PlayerEvents.videoStopped,
-                                {PlayerEvents.paramPosition: 0},
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4.0,
-                              ),
-                              child: PlayerIcon.resolve(
-                                context,
-                                icon: styling?.icons.stopIcon,
-                                fallbackIcon: Icons.stop_rounded,
-                                defaultColor: iconColor,
-                                defaultSize: 22,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-
-                      // Optional Next Episode Button (>|)
-                      if (effectiveVisibility.showNextEpisodeButton &&
-                          onNextEpisode != null &&
-                          constraints.maxWidth > 480) ...[
-                        Tooltip(
-                          message: messages?.nextEpisodeText ?? 'Next Episode',
-                          waitDuration: const Duration(milliseconds: 500),
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: onNextEpisode,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4.0,
-                              ),
-                              child: PlayerIcon.resolve(
-                                context,
-                                icon: styling?.icons.nextEpisodeIcon,
-                                fallbackIcon: Icons.skip_next_rounded,
-                                defaultColor: iconColor,
-                                defaultSize: 22,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-
-                      // Optional Skip Backward & Skip Forward
-                      if (canShowSkip) ...[
-                        const SizedBox(width: 2),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Tooltip(
-                              message:
-                                  messages?.skipBackwardText ?? 'Rewind 10s',
-                              waitDuration: const Duration(milliseconds: 500),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => _seekRelative(-skipDuration),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4.0,
-                                  ),
-                                  child: PlayerIcon.resolve(
-                                    context,
-                                    icon: styling?.icons.skipBackwardIcon,
-                                    fallbackIcon: Icons.replay_10_rounded,
-                                    defaultColor: iconColor,
-                                    defaultSize: 20,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            Tooltip(
-                              message:
-                                  messages?.skipForwardText ?? 'Forward 10s',
-                              waitDuration: const Duration(milliseconds: 500),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () => _seekRelative(skipDuration),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4.0,
-                                  ),
-                                  child: PlayerIcon.resolve(
-                                    context,
-                                    icon: styling?.icons.skipForwardIcon,
-                                    fallbackIcon: Icons.forward_10_rounded,
-                                    defaultColor: iconColor,
-                                    defaultSize: 20,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-
-                      SizedBox(width: isCompact ? 3.0 : 6.0),
-
-                      // 2. Duration text: "00:00 / 04:32"
-                      if (showTime) ...[
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
+                      Positioned.fill(
+                        child: Padding(
+                          padding: padding,
                           child: Row(
-                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                _formatDuration(position),
-                                style:
-                                    (styling?.timeTextStyle ??
-                                            TextStyle(
-                                              fontSize: isCompact ? 11.5 : 12.5,
-                                              fontWeight: FontWeight.w600,
-                                            ))
-                                        .copyWith(color: textColor),
+                              _playButton(
+                                context,
+                                value,
+                                diameter: isCompact ? 32 : 38,
                               ),
-                              if (!isUltraCompact) ...[
-                                Text(
-                                  ' / ',
-                                  style:
-                                      (styling?.timeTextStyle ??
-                                              TextStyle(
-                                                fontSize: isCompact
-                                                    ? 11.5
-                                                    : 12.5,
-                                                fontWeight: FontWeight.w500,
-                                              ))
-                                          .copyWith(
-                                            color: textColor.withValues(
-                                              alpha: 0.7,
-                                            ),
-                                          ),
+                              if (effectiveVisibility.showStopButton)
+                                _iconButton(
+                                  context,
+                                  tooltip:
+                                      messages?.stopVideoText ??
+                                      PlayerStrings.stop,
+                                  icon: styling?.icons.stopIcon,
+                                  fallbackIcon: Icons.stop_rounded,
+                                  boxSize: isCompact ? 32 : 40,
+                                  onTap: () {
+                                    controller.pause();
+                                    controller.seekTo(Duration.zero);
+                                    onAnalyticsEvent?.call(
+                                      PlayerEvents.videoStopped,
+                                      {PlayerEvents.paramPosition: 0},
+                                    );
+                                  },
                                 ),
-                                Text(
-                                  _formatDuration(duration),
-                                  style:
-                                      (styling?.timeTextStyle ??
-                                              TextStyle(
-                                                fontSize: isCompact
-                                                    ? 11.5
-                                                    : 12.5,
-                                                fontWeight: FontWeight.w600,
-                                              ))
-                                          .copyWith(
-                                            color: textColor.withValues(
-                                              alpha: 0.9,
-                                            ),
-                                          ),
+                              if (effectiveVisibility.showNextEpisodeButton &&
+                                  onNextEpisode != null &&
+                                  width > 480)
+                                _iconButton(
+                                  context,
+                                  tooltip:
+                                      messages?.nextEpisodeText ??
+                                      'Next Episode',
+                                  icon: styling?.icons.nextEpisodeIcon,
+                                  fallbackIcon: Icons.skip_next_rounded,
+                                  onTap: onNextEpisode,
+                                ),
+                              if (canShowSkip) ...[
+                                _iconButton(
+                                  context,
+                                  tooltip:
+                                      messages?.skipBackwardText ??
+                                      PlayerStrings.seekBackward,
+                                  icon: styling?.icons.skipBackwardIcon,
+                                  fallbackIcon: PlayerGlyphIcon.skipIcon(
+                                    skipDuration,
+                                    forward: false,
+                                  ),
+                                  iconSize: 23,
+                                  onTap: () => _seekRelative(-skipDuration),
+                                ),
+                                _iconButton(
+                                  context,
+                                  tooltip:
+                                      messages?.skipForwardText ??
+                                      PlayerStrings.seekForward,
+                                  icon: styling?.icons.skipForwardIcon,
+                                  fallbackIcon: PlayerGlyphIcon.skipIcon(
+                                    skipDuration,
+                                    forward: true,
+                                  ),
+                                  iconSize: 23,
+                                  onTap: () => _seekRelative(skipDuration),
                                 ),
                               ],
-                            ],
-                          ),
-                        ),
-                        SizedBox(width: isCompact ? 4.0 : 8.0),
-                      ],
-
-                      // 3. Inline Progress Slider (Expanded)
-                      if (showProgressBar)
-                        Expanded(
-                          child: SliderTheme(
-                            data: SliderTheme.of(context).copyWith(
-                              trackHeight:
-                                  styling?.progressBarTrackHeight ?? 3.5,
-                              thumbShape:
-                                  styling?.progressBarThumbShape ??
-                                  ((styling?.showProgressBarThumb ?? true)
-                                      ? RoundSliderThumbShape(
-                                          enabledThumbRadius:
-                                              styling?.progressBarThumbRadius ??
-                                              6.0,
-                                          pressedElevation: 3.0,
-                                        )
-                                      : const RoundSliderThumbShape(
-                                          enabledThumbRadius: 0.0,
-                                        )),
-                              overlayShape: RoundSliderOverlayShape(
-                                overlayRadius:
-                                    styling?.progressBarOverlayRadius ?? 12.0,
-                              ),
-                              activeTrackColor: playedColor,
-                              inactiveTrackColor:
-                                  styling?.progressBarBackgroundColor ??
-                                  Colors.white.withValues(alpha: 0.22),
-                              thumbColor: handleColor,
-                              trackShape: GradientSliderTrackShape(
-                                gradient: LinearGradient(
-                                  colors: [playedColor, handleColor],
-                                ),
-                                buffered: value.buffered,
-                                bufferedColor:
-                                    styling?.progressBarBufferedColor,
-                                duration: value.duration,
-                                chapters: chapters,
-                              ),
-                            ),
-                            child: Slider(
-                              value: currentMs,
-                              min: 0.0,
-                              max: maxMs,
-                              onChanged: (val) {
-                                onDragChanged?.call(val);
-                                controller.seekTo(
-                                  Duration(milliseconds: val.round()),
-                                );
-                              },
-                              onChangeEnd: (val) {
-                                onDragEnd?.call(val);
-                                onAnalyticsEvent?.call(PlayerEvents.videoSeek, {
-                                  PlayerEvents.paramToPosition: (val / 1000)
-                                      .round(),
-                                });
-                              },
-                            ),
-                          ),
-                        )
-                      else
-                        const Spacer(),
-
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: (constraints.maxWidth * 0.5).clamp(
-                            88.0,
-                            560.0,
-                          ),
-                        ),
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          reverse: true,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // 4. Volume Control
-                              if (showVolume) ...[
-                                SizedBox(width: isCompact ? 3.0 : 6.0),
-                                AdaptiveVolumeControl(
-                                  controller: controller,
-                                  styling: styling,
-                                  messages: messages,
-                                  allowExpand: constraints.maxWidth > 420,
-                                ),
-                              ],
-
-                              // Optional Centered/Inline Title (if wide enough)
-                              if (effectiveVisibility.showCenteredTitle &&
-                                  title != null &&
-                                  title!.isNotEmpty &&
-                                  constraints.maxWidth > 700) ...[
-                                SizedBox(width: isCompact ? 2.0 : 4.0),
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    maxWidth: constraints.maxWidth > 950
-                                        ? 150
-                                        : 80,
-                                  ),
-                                  child: Tooltip(
-                                    message: title!,
-                                    child: Text(
-                                      title!,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: textColor.withValues(
-                                          alpha: 0.85,
+                              if (showTime) ...[
+                                SizedBox(width: isCompact ? 4 : 8),
+                                // Time reads left to right in every language.
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  textDirection: TextDirection.ltr,
+                                  children: [
+                                    Text(
+                                      _formatDuration(value.position),
+                                      style: timeStyle.copyWith(
+                                        color: textColor,
+                                      ),
+                                    ),
+                                    if (!isUltraCompact) ...[
+                                      Text(
+                                        ' / ',
+                                        style: timeStyle.copyWith(
+                                          color: textColor.withValues(
+                                            alpha: 0.55,
+                                          ),
                                         ),
-                                        fontSize: isCompact ? 11 : 12,
-                                        fontWeight: FontWeight.w600,
                                       ),
-                                    ),
-                                  ),
+                                      Text(
+                                        _formatDuration(value.duration),
+                                        style: timeStyle.copyWith(
+                                          color: textColor.withValues(
+                                            alpha: 0.55,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ],
-
-                              // Optional Loop Toggle
-                              if (!inTopBar &&
-                                  effectiveVisibility.showLoopSetting &&
-                                  !isLive &&
-                                  constraints.maxWidth > 760) ...[
-                                SizedBox(width: isCompact ? 2.0 : 4.0),
-                                AdaptiveLoopToggle(
-                                  controller: controller,
-                                  isLooping: value.isLooping,
-                                  styling: styling,
-                                  messages: messages,
-                                ),
-                              ],
-
-                              // Optional Quick Subtitles Toggle
-                              if (!inTopBar &&
-                                  effectiveVisibility.showCaptionsSetting &&
-                                  constraints.maxWidth > 780) ...[
-                                SizedBox(width: isCompact ? 2.0 : 4.0),
-                                AdaptiveSubtitlesButton(
-                                  subtitles: subtitles,
-                                  currentSubtitleTrack: currentSubtitleTrack,
-                                  onSubtitleSelected: onSubtitleSelected,
-                                  onSettingsPressed: onSettingsPressed,
-                                  styling: styling,
-                                  messages: messages,
-                                ),
-                              ],
-
-                              // Discrete Playback Speed Button
-                              if (!inTopBar &&
-                                  effectiveVisibility.showSpeedButton &&
-                                  onSpeedPressed != null) ...[
-                                SizedBox(width: isCompact ? 2.0 : 4.0),
-                                Tooltip(
-                                  message:
-                                      messages?.playbackSpeedText ??
-                                      'Playback Speed',
-                                  waitDuration: const Duration(
-                                    milliseconds: 500,
+                              if (showProgressBar)
+                                Expanded(
+                                  child: AdaptiveProgressBar(
+                                    controller: controller,
+                                    dragPosition: dragPosition,
+                                    onDragChanged: (val) {
+                                      onDragChanged?.call(val);
+                                      controller.seekTo(
+                                        Duration(milliseconds: val.round()),
+                                      );
+                                    },
+                                    onDragEnd: (val) => onDragEnd?.call(val),
+                                    styling: styling,
+                                    chapters: chapters,
+                                    playback: playback,
+                                    messages: messages,
+                                    onAnalyticsEvent: onAnalyticsEvent,
+                                    padding: EdgeInsets.zero,
                                   ),
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: onSpeedPressed,
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: isCompact ? 2.0 : 4.0,
-                                        vertical: 4.0,
-                                      ),
-                                      child: PlayerIcon.resolve(
-                                        context,
-                                        icon: styling?.icons.speedIcon,
-                                        fallbackIcon: Icons.speed_rounded,
-                                        defaultColor: iconColor,
-                                        defaultSize: isCompact ? 18 : 20,
-                                      ),
-                                    ),
+                                )
+                              else
+                                const Spacer(),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  // Narrow bars give less to the actions so the row fits.
+                                  maxWidth: (width * (width < 900 ? 0.42 : 0.5))
+                                      .clamp(88.0, 560.0),
+                                ),
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  reverse: true,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (showVolume)
+                                        AdaptiveVolumeControl(
+                                          controller: controller,
+                                          styling: styling,
+                                          messages: messages,
+                                          allowExpand:
+                                              !showVolumeSlider && width > 420,
+                                        ),
+                                      if (showVolumeSlider) ...[
+                                        _VolumeSlider(
+                                          controller: controller,
+                                          volume: value.volume,
+                                          styling: styling,
+                                        ),
+                                        const SizedBox(width: 8),
+                                      ],
+                                      if (effectiveVisibility
+                                              .showCenteredTitle &&
+                                          title != null &&
+                                          title!.isNotEmpty &&
+                                          width > 700)
+                                        ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                            maxWidth: width > 950 ? 150 : 80,
+                                          ),
+                                          child: Tooltip(
+                                            message: title!,
+                                            child: Text(
+                                              title!,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: textColor.withValues(
+                                                  alpha: 0.85,
+                                                ),
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      if (showSpeed)
+                                        styling?.icons.speedIcon != null
+                                            ? _iconButton(
+                                                context,
+                                                tooltip:
+                                                    messages
+                                                        ?.playbackSpeedText ??
+                                                    'Playback Speed',
+                                                icon: styling?.icons.speedIcon,
+                                                fallbackIcon:
+                                                    Icons.speed_rounded,
+                                                onTap: onSpeedPressed,
+                                              )
+                                            : PlayerBarChip(
+                                                label:
+                                                    '${_formatSpeed(value.playbackSpeed)}x',
+                                                tooltip:
+                                                    messages
+                                                        ?.playbackSpeedText ??
+                                                    'Playback Speed',
+                                                color: iconColor,
+                                                onTap: onSpeedPressed,
+                                              ),
+                                      if (showQuality)
+                                        PlayerBarChip(
+                                          label: quality.title,
+                                          tooltip:
+                                              messages?.qualityText ??
+                                              PlayerStrings.quality,
+                                          color: iconColor,
+                                          onTap: onSettingsPressed,
+                                        ),
+                                      if (!inTopBar &&
+                                          effectiveVisibility.showLoopSetting &&
+                                          !isLive &&
+                                          width > 760)
+                                        AdaptiveLoopToggle(
+                                          controller: controller,
+                                          isLooping: value.isLooping,
+                                          styling: styling,
+                                          messages: messages,
+                                        ),
+                                      if (showQuickSubtitles)
+                                        AdaptiveSubtitlesButton(
+                                          subtitles: subtitles,
+                                          currentSubtitleTrack:
+                                              currentSubtitleTrack,
+                                          onSubtitleSelected:
+                                              onSubtitleSelected,
+                                          onSettingsPressed: onSettingsPressed,
+                                          styling: styling,
+                                          messages: messages,
+                                        ),
+                                      if (showAudioSubtitles)
+                                        _iconButton(
+                                          context,
+                                          tooltip:
+                                              messages?.audioAndSubtitlesText ??
+                                              'Audio & Subtitles',
+                                          icon:
+                                              styling?.icons.audioSubtitlesIcon,
+                                          fallbackIcon:
+                                              Icons.subtitles_outlined,
+                                          onTap: onAudioSubtitlesPressed,
+                                        ),
+                                      if (!inTopBar &&
+                                          effectiveVisibility
+                                              .showEpisodesButton &&
+                                          episodes != null &&
+                                          episodes!.isNotEmpty &&
+                                          onEpisodesPressed != null)
+                                        _iconButton(
+                                          context,
+                                          tooltip:
+                                              messages?.episodesText ??
+                                              'Episodes',
+                                          icon: styling?.icons.episodesIcon,
+                                          fallbackIcon:
+                                              Icons.video_library_outlined,
+                                          onTap: onEpisodesPressed,
+                                        ),
+                                      if (showSettings)
+                                        AdaptiveSettingsButton(
+                                          isFullScreen: isFullScreen,
+                                          styling: styling,
+                                          messages: messages,
+                                          qualities: qualities,
+                                          currentQuality: currentQuality,
+                                          onQualitySelected: onQualitySelected,
+                                          subtitles: subtitles,
+                                          currentSubtitleTrack:
+                                              currentSubtitleTrack,
+                                          onSubtitleSelected:
+                                              onSubtitleSelected,
+                                          onAnalyticsEvent: onAnalyticsEvent,
+                                          onPressed: onSettingsPressed,
+                                        ),
+                                      if (showMiniPlayer)
+                                        _iconButton(
+                                          context,
+                                          tooltip:
+                                              messages?.miniPlayerText ??
+                                              PlayerStrings.miniPlayer,
+                                          icon: styling?.icons.miniPlayerIcon,
+                                          fallbackIcon: Icons
+                                              .picture_in_picture_alt_rounded,
+                                          onTap: onMiniPlayerPressed,
+                                        ),
+                                      if (showFullscreen)
+                                        AdaptiveFullscreenButton(
+                                          isFullScreen: isFullScreen,
+                                          styling: styling,
+                                          messages: messages,
+                                          onEnterFullscreen: onEnterFullscreen,
+                                          onExitFullscreen: onExitFullscreen,
+                                        ),
+                                    ],
                                   ),
                                 ),
-                              ],
-
-                              // Dual-Column Audio & Subtitles Button
-                              if (!inTopBar &&
-                                  effectiveVisibility
-                                      .showAudioSubtitlesButton &&
-                                  onAudioSubtitlesPressed != null &&
-                                  ((audioTracks != null &&
-                                          audioTracks!.isNotEmpty) ||
-                                      (subtitles != null &&
-                                          subtitles!.isNotEmpty))) ...[
-                                SizedBox(width: isCompact ? 2.0 : 4.0),
-                                Tooltip(
-                                  message:
-                                      messages?.audioAndSubtitlesText ??
-                                      'Audio & Subtitles',
-                                  waitDuration: const Duration(
-                                    milliseconds: 500,
-                                  ),
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: onAudioSubtitlesPressed,
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: isCompact ? 2.0 : 4.0,
-                                        vertical: 4.0,
-                                      ),
-                                      child: PlayerIcon.resolve(
-                                        context,
-                                        icon: styling?.icons.audioSubtitlesIcon,
-                                        fallbackIcon: Icons.subtitles_outlined,
-                                        defaultColor: iconColor,
-                                        defaultSize: isCompact ? 18 : 20,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-
-                              // Episodes Drawer Button
-                              if (!inTopBar &&
-                                  effectiveVisibility.showEpisodesButton &&
-                                  episodes != null &&
-                                  episodes!.isNotEmpty &&
-                                  onEpisodesPressed != null) ...[
-                                SizedBox(width: isCompact ? 2.0 : 4.0),
-                                Tooltip(
-                                  message: messages?.episodesText ?? 'Episodes',
-                                  waitDuration: const Duration(
-                                    milliseconds: 500,
-                                  ),
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: onEpisodesPressed,
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: isCompact ? 2.0 : 4.0,
-                                        vertical: 4.0,
-                                      ),
-                                      child: PlayerIcon.resolve(
-                                        context,
-                                        icon: styling?.icons.episodesIcon,
-                                        fallbackIcon:
-                                            Icons.video_library_outlined,
-                                        defaultColor: iconColor,
-                                        defaultSize: isCompact ? 18 : 20,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-
-                              // Optional Settings Button
-                              if (showSettings) ...[
-                                SizedBox(width: isCompact ? 2.0 : 4.0),
-                                AdaptiveSettingsButton(
-                                  isFullScreen: isFullScreen,
-                                  styling: styling,
-                                  messages: messages,
-                                  qualities: qualities,
-                                  currentQuality: currentQuality,
-                                  onQualitySelected: onQualitySelected,
-                                  subtitles: subtitles,
-                                  currentSubtitleTrack: currentSubtitleTrack,
-                                  onSubtitleSelected: onSubtitleSelected,
-                                  onAnalyticsEvent: onAnalyticsEvent,
-                                  onPressed: onSettingsPressed,
-                                ),
-                              ],
-
-                              // Optional MiniPlayer Button
-                              if (showMiniPlayer) ...[
-                                SizedBox(width: isCompact ? 2.0 : 4.0),
-                                Tooltip(
-                                  message:
-                                      messages?.miniPlayerText ?? 'Miniplayer',
-                                  waitDuration: const Duration(
-                                    milliseconds: 500,
-                                  ),
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: onMiniPlayerPressed,
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: isCompact ? 2.0 : 4.0,
-                                        vertical: 4.0,
-                                      ),
-                                      child: PlayerIcon.resolve(
-                                        context,
-                                        icon: styling?.icons.miniPlayerIcon,
-                                        fallbackIcon: Icons
-                                            .picture_in_picture_alt_rounded,
-                                        defaultColor: iconColor,
-                                        defaultSize: isCompact ? 18 : 20,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-
-                              // 5. Fullscreen Button
-                              if (showFullscreen) ...[
-                                SizedBox(width: isCompact ? 3.0 : 6.0),
-                                AdaptiveFullscreenButton(
-                                  isFullScreen: isFullScreen,
-                                  styling: styling,
-                                  messages: messages,
-                                  onEnterFullscreen: onEnterFullscreen,
-                                  onExitFullscreen: onExitFullscreen,
-                                ),
-                              ],
+                              ),
                             ],
                           ),
                         ),
@@ -747,10 +622,82 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                     ],
                   ),
                 );
+
+                if (chapter == null) return bar;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PlayerGlass(
+                      blurred: styling?.useGlassmorphicControls ?? true,
+                      borderRadius: BorderRadius.circular(10),
+                      height: 30,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text(
+                          chapter.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: textColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    bar,
+                  ],
+                );
               },
             ),
           );
         },
+      ),
+    );
+  }
+
+  static String _formatSpeed(double speed) => speed == speed.roundToDouble()
+      ? speed.toStringAsFixed(0)
+      : speed.toString();
+}
+
+/// The short volume slider shown beside the speaker on wide players.
+class _VolumeSlider extends StatelessWidget {
+  final VideoPlayerController controller;
+  final double volume;
+  final PlayerStyleConfig? styling;
+
+  const _VolumeSlider({
+    required this.controller,
+    required this.volume,
+    this.styling,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 64,
+      height: 40,
+      child: SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackHeight: 4,
+          activeTrackColor: styling?.volumeSliderActiveColor ?? Colors.white,
+          inactiveTrackColor:
+              styling?.volumeSliderInactiveColor ??
+              Colors.white.withValues(alpha: 0.22),
+          thumbColor: styling?.volumeSliderThumbColor ?? Colors.white,
+          thumbShape: RoundSliderThumbShape(
+            enabledThumbRadius: styling?.volumeSliderThumbRadius ?? 5.5,
+          ),
+          overlayShape: SliderComponentShape.noOverlay,
+        ),
+        child: Slider(
+          value: volume.clamp(0.0, 1.0),
+          onChanged: controller.setVolume,
+        ),
       ),
     );
   }

@@ -377,6 +377,19 @@ void main() {
                   child: AdaptivePlayerSettingsSheet(
                     key: ValueKey('arabic_sheet'),
                     messages: PlayerTextConfig.arabic(),
+                    qualities: [
+                      VideoQuality(
+                        title: '1080p',
+                        url: 'https://example.com/1080.mp4',
+                      ),
+                    ],
+                    subtitles: [
+                      SubtitleTrack(
+                        id: 'ar',
+                        title: 'العربية',
+                        content: 'WEBVTT',
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -649,13 +662,10 @@ void main() {
           ),
         );
 
-        expect(
-          find.byIcon(Icons.picture_in_picture_alt_rounded),
-          findsOneWidget,
-        );
+        expect(find.byIcon(Icons.open_in_full_rounded), findsOneWidget);
         expect(find.byIcon(Icons.close_rounded), findsOneWidget);
 
-        await tester.tap(find.byIcon(Icons.picture_in_picture_alt_rounded));
+        await tester.tap(find.byIcon(Icons.open_in_full_rounded));
         expect(expanded, isTrue);
 
         await tester.tap(find.byIcon(Icons.close_rounded));

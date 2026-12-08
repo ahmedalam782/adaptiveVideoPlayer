@@ -12,6 +12,7 @@ import '../../core/services/native_pip_service.dart';
 import '../../normal_video_player/utils/fullscreen_utils_export.dart';
 import '../models/youtube_player_config.dart';
 import '../services/youtube_local_server_service.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// A unified YouTube player that uses InAppWebView + local HTTP server
 /// on all non-web platforms (Android, iOS, Windows, macOS, Linux).
@@ -34,6 +35,9 @@ class YouTubeWebViewPlayer extends StatefulWidget {
   final VoidCallback? onTouchActivity;
   final void Function(int position, int duration)? onPositionUpdate;
   final ValueChanged<bool>? onPlayingStateChanged;
+
+  /// The YouTube player state: 0 ended, 1 playing, 2 paused, 3 buffering.
+  final ValueChanged<int>? onPlayerStateChanged;
   final ValueChanged<bool>? onControlsVisibilityChanged;
 
   const YouTubeWebViewPlayer({
@@ -53,6 +57,7 @@ class YouTubeWebViewPlayer extends StatefulWidget {
     this.onTouchActivity,
     this.onPositionUpdate,
     this.onPlayingStateChanged,
+    this.onPlayerStateChanged,
     this.onControlsVisibilityChanged,
   });
 
@@ -247,7 +252,7 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                const PlayerGlyphIcon(
                   Icons.web_asset_off_rounded,
                   color: Colors.orangeAccent,
                   size: 48,
@@ -261,7 +266,7 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton.icon(
-                  icon: const Icon(Icons.download_rounded, size: 16),
+                  icon: const PlayerGlyphIcon(Icons.download_rounded, size: 16),
                   label: const Text('Download WebView2 Runtime'),
                   onPressed: () {
                     launchUrl(
@@ -409,6 +414,9 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
             } else if (event == YouTubeJsHandler.onStateChange) {
               final state = data['data'];
               widget.onPlayingStateChanged?.call(state == 1);
+              if (state is num) {
+                widget.onPlayerStateChanged?.call(state.toInt());
+              }
               if (state == 0) {
                 // YT.PlayerState.ENDED
                 widget.onEnded?.call();

@@ -9,6 +9,7 @@ import '../adaptive_audio_subtitles_popup.dart';
 import '../adaptive_episodes_drawer.dart';
 import '../adaptive_player_settings_sheet.dart';
 import '../adaptive_speed_stepper_popup.dart';
+import '../../../core/widgets/player_tokens.dart';
 
 /// Edge-to-edge panels shared by the phone design and a tablet-sized window.
 ///
@@ -137,9 +138,11 @@ class ResponsiveFilledPanels extends StatelessWidget {
               child: GestureDetector(
                 onTap: () {},
                 child: Material(
-                  color:
-                      styling?.settingsBackgroundColor ??
-                      const Color(0xF21F1F1F),
+                  color: styling?.settingsBackgroundColor ?? PlayerTokens.menu,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(22),
+                  ),
+                  clipBehavior: Clip.antiAlias,
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       maxWidth: constraints.maxWidth,

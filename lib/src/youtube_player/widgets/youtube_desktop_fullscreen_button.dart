@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// Fullscreen toggle button for YouTube desktop player overlay.
 class YouTubeDesktopFullscreenButton extends StatelessWidget {
@@ -24,7 +25,7 @@ class YouTubeDesktopFullscreenButton extends StatelessWidget {
             color: Colors.black.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Icon(
+          child: PlayerGlyphIcon(
             isFullScreenMode ? Icons.fullscreen_exit : Icons.fullscreen,
             color: Colors.white,
             size: 28,

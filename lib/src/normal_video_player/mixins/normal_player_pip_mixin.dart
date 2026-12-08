@@ -256,6 +256,8 @@ mixin NormalPlayerPipMixin on State<NormalVideoPlayer>, WidgetsBindingObserver {
     final wasPlaying = ctrl.value.isPlaying;
     final initialMessages = resolveEffectiveMessages(context);
     final initialStyling = widget.styling;
+    // Read now: the entry can outlive the page.
+    final mirrorTimeline = widget.playback.mirrorProgressBarInRtl;
 
     late final OverlayEntry entry;
     entry = OverlayEntry(
@@ -270,17 +272,14 @@ mixin NormalPlayerPipMixin on State<NormalVideoPlayer>, WidgetsBindingObserver {
           controller: activeCtrl,
           messages: effectiveMessages,
           styling: styling,
-          onExpand: () {
-            if (mounted) {
-              closeMiniPlayer(pauseOnClose: false);
-            } else {
-              exitDesktopPipMode();
-              entry.remove();
-              if (activeBackgroundMiniEntry == entry) {
-                activeBackgroundMiniEntry = null;
-              }
-            }
-          },
+          mirrorTimeline: mirrorTimeline,
+          // With the page gone there is nothing to expand into, except when
+          // the whole window is the mini player.
+          onExpand: mounted
+              ? () => closeMiniPlayer(pauseOnClose: false)
+              : isDesktopPipMode()
+              ? disposeBackgroundMiniPlayer
+              : null,
           onClose: () {
             if (mounted) {
               closeMiniPlayer(pauseOnClose: true);
@@ -295,8 +294,9 @@ mixin NormalPlayerPipMixin on State<NormalVideoPlayer>, WidgetsBindingObserver {
     overlay.insert(entry);
     if (mounted) setState(() {});
 
-    // Activate OS-level Picture-in-Picture (Windows always-on-top PiP window or Web native PiP)
-    enterDesktopPipMode();
+    // The browser also gets its own PiP window. Windows and macOS were already
+    // asked above; asking again would show two copies of the same video.
+    if (kIsWeb) enterDesktopPipMode();
     entry.markNeedsBuild();
 
     if (wasPlaying) {
@@ -333,6 +333,11 @@ mixin NormalPlayerPipMixin on State<NormalVideoPlayer>, WidgetsBindingObserver {
       activeBackgroundMiniController = activePipController;
       miniPlayerOverlayEntry = null;
       transferredToBackgroundMini = true;
+      // Rebuilt without the buttons that needed this page.
+      final entry = activeBackgroundMiniEntry!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (activeBackgroundMiniEntry == entry) entry.markNeedsBuild();
+      });
     } else if (!transferredToBackgroundMini) {
       miniPlayerOverlayEntry?.remove();
       miniPlayerOverlayEntry = null;

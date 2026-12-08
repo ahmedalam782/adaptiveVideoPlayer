@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/video_episode.dart';
+import '../../../core/widgets/player_glyphs.dart';
+import '../../../core/widgets/player_tokens.dart';
+import '../../../core/utils/content_direction.dart';
 
 /// One episode row in the wide window episode list.
 class ResponsiveEpisodeListCard extends StatelessWidget {
@@ -56,7 +59,7 @@ class ResponsiveEpisodeListCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
+                  child: ContentText(
                     episode.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -88,7 +91,7 @@ class ResponsiveEpisodeListCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(
+                    child: ContentText(
                       episode.description ?? '',
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
@@ -117,7 +120,7 @@ class ResponsiveEpisodeListCard extends StatelessWidget {
                               : null,
                         ),
                         child: episode.thumbnailUrl == null
-                            ? const Icon(
+                            ? const PlayerGlyphIcon(
                                 Icons.movie_creation_outlined,
                                 color: Colors.white38,
                                 size: 28,
@@ -199,7 +202,7 @@ class _Bar extends StatelessWidget {
       width: 2,
       height: 10 * factor.clamp(0.2, 1.0),
       decoration: BoxDecoration(
-        color: const Color(0xFF00A3FF),
+        color: PlayerTokens.accent,
         borderRadius: BorderRadius.circular(1),
       ),
     );

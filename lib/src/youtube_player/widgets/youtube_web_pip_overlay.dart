@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/player_strings.dart';
 import '../utils/youtube_web_export.dart';
 import 'youtube_web_iframe_view.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// Chrome / YouTube styled Picture-in-Picture floating window for Flutter Web.
 ///
@@ -244,7 +245,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                     minWidth: 26,
                     minHeight: 26,
                   ),
-                  icon: Icon(
+                  icon: PlayerGlyphIcon(
                     _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                     color: Colors.white,
                   ),
@@ -257,7 +258,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                     minWidth: 26,
                     minHeight: 26,
                   ),
-                  icon: const Icon(
+                  icon: const PlayerGlyphIcon(
                     Icons.aspect_ratio_rounded,
                     color: Colors.white,
                   ),
@@ -271,7 +272,10 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                     minWidth: 26,
                     minHeight: 26,
                   ),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white),
+                  icon: const PlayerGlyphIcon(
+                    Icons.close_rounded,
+                    color: Colors.white,
+                  ),
                   tooltip: widget.closeTooltip,
                   onPressed: widget.onClose,
                 ),
@@ -419,6 +423,8 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                     child: Align(
                       alignment: Alignment.center,
                       child: Row(
+                        // Back stays on the left, like the main control bar.
+                        textDirection: TextDirection.ltr,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           // Replay 10s
@@ -440,7 +446,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                                 color: Colors.black.withValues(alpha: 0.55),
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
+                              child: PlayerGlyphIcon(
                                 _isPlaying
                                     ? Icons.pause_rounded
                                     : Icons.play_arrow_rounded,
@@ -599,7 +605,11 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
         borderRadius: BorderRadius.circular(4),
       ),
       child: const Center(
-        child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 13),
+        child: PlayerGlyphIcon(
+          Icons.play_arrow_rounded,
+          color: Colors.white,
+          size: 13,
+        ),
       ),
     );
   }
@@ -623,7 +633,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
             shape: BoxShape.circle,
           ),
           child: Center(
-            child: Icon(icon, color: Colors.white, size: size),
+            child: PlayerGlyphIcon(icon, color: Colors.white, size: size),
           ),
         ),
       ),
@@ -649,7 +659,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
             shape: BoxShape.circle,
           ),
           child: Center(
-            child: Icon(icon, color: Colors.white, size: size),
+            child: PlayerGlyphIcon(icon, color: Colors.white, size: size),
           ),
         ),
       ),
@@ -670,7 +680,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(4.0),
-          child: Icon(icon, color: color, size: size),
+          child: PlayerGlyphIcon(icon, color: color, size: size),
         ),
       ),
     );

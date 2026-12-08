@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../youtube_player/models/player_style_config.dart';
 import '../../youtube_player/models/player_text_config.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// Next Episode button (>|) in bottom controls row matching Netflix player.
 class AdaptiveNextEpisodeButton extends StatelessWidget {
@@ -30,7 +31,11 @@ class AdaptiveNextEpisodeButton extends StatelessWidget {
         onTap: onNextEpisode,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
-          child: Icon(Icons.skip_next_rounded, color: iconColor, size: 26),
+          child: PlayerGlyphIcon(
+            Icons.skip_next_rounded,
+            color: iconColor,
+            size: 26,
+          ),
         ),
       ),
     );

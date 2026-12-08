@@ -22,7 +22,7 @@ class AdaptiveCircularPercentageLoader extends StatefulWidget {
   /// Player visual styling configuration.
   final PlayerStyleConfig? styling;
 
-  /// Color for the circular progress arc. Defaults to [styling?.loadingIndicatorColor] or Netflix red (`Color(0xFFE50914)`).
+  /// Color for the circular progress arc. Defaults to [styling?.loadingIndicatorColor] or white.
   final Color? color;
 
   /// Outer diameter of the circular indicator. Defaults to [styling?.loadingIndicatorSize] or `56.0`.
@@ -179,9 +179,7 @@ class _AdaptiveCircularPercentageLoaderState
     final effectiveSize =
         widget.size ?? widget.styling?.loadingIndicatorSize ?? 56.0;
     final effectiveColor =
-        widget.color ??
-        widget.styling?.loadingIndicatorColor ??
-        const Color(0xFFE50914);
+        widget.color ?? widget.styling?.loadingIndicatorColor ?? Colors.white;
     final effectiveStrokeWidth =
         widget.strokeWidth ??
         widget.styling?.loadingIndicatorStrokeWidth ??

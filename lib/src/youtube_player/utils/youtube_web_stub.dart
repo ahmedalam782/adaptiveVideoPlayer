@@ -37,3 +37,9 @@ void listenToYoutubeWebMessages(
   String viewId,
   YoutubeWebInfoCallback callback,
 ) {}
+
+VoidCallback watchYoutubeWebState(
+  String? Function() viewId,
+  void Function({int? playerState, double? currentTime, double? duration})
+  onState,
+) => () {};

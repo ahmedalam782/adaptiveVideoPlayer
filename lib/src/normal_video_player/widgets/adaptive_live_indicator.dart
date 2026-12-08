@@ -3,6 +3,7 @@ import '../../core/constants/player_events.dart';
 import '../../core/constants/player_strings.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
+import '../../core/widgets/player_tokens.dart';
 
 /// Live badge indicator with optional "GO LIVE" button.
 class AdaptiveLiveIndicator extends StatelessWidget {
@@ -26,7 +27,7 @@ class AdaptiveLiveIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final liveColor = styling?.progressBarPlayedColor ?? Colors.red;
+    const liveColor = PlayerTokens.live;
 
     if (isLive) {
       return Container(
@@ -83,7 +84,7 @@ class AdaptiveLiveIndicator extends StatelessWidget {
                 height: 6,
                 margin: const EdgeInsets.only(right: 4),
                 decoration: const BoxDecoration(
-                  color: Colors.red,
+                  color: PlayerTokens.live,
                   shape: BoxShape.circle,
                 ),
               ),

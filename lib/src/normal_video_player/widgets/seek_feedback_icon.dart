@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../youtube_player/models/player_icon_config.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// A widget displaying directional seek feedback icons (forward or rewind).
 class SeekFeedbackIcon extends StatelessWidget {
@@ -36,7 +37,7 @@ class SeekFeedbackIcon extends StatelessWidget {
       );
     }
 
-    return Icon(
+    return PlayerGlyphIcon(
       isForward ? Icons.add_rounded : Icons.remove_rounded,
       color: iconColor,
       size: size,

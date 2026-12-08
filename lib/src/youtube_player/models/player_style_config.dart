@@ -149,7 +149,7 @@ class PlayerStyleConfig {
   /// Optional custom border radius for the bottom control bar capsule
   final BorderRadiusGeometry? bottomBarBorderRadius;
 
-  /// Layout presentation style of the bottom bar controls (default: [BottomBarLayout.youtubePills])
+  /// Layout presentation style of the bottom bar controls (default: [BottomBarLayout.inline])
   final BottomBarLayout bottomBarLayout;
 
   /// How the video should fit into the player container (default: [BoxFit.contain]).
@@ -157,21 +157,21 @@ class PlayerStyleConfig {
   final BoxFit videoFit;
 
   const PlayerStyleConfig({
-    this.progressBarPlayedColor = Colors.red,
-    this.progressBarHandleColor = Colors.redAccent,
+    this.progressBarPlayedColor = const Color(0xFF4D8DFF),
+    this.progressBarHandleColor = Colors.white,
     this.progressBarBufferedColor,
     this.progressBarBackgroundColor,
     this.controlsBackgroundColor,
     this.centerButtonColor = Colors.white,
-    this.centerIconColor = const Color(0xFF1E88E5),
-    this.topBarColor = const Color(0xCC000000),
-    this.loadingIndicatorColor = const Color(0xFFFF0000),
-    this.errorIconColor = const Color(0xFFFF0000),
+    this.centerIconColor = const Color(0xFF10131A),
+    this.topBarColor = const Color(0x8C05080E),
+    this.loadingIndicatorColor = Colors.white,
+    this.errorIconColor = Colors.white,
     this.iconColor = Colors.white,
     this.textColor = Colors.white,
-    this.backgroundColor = const Color(0xFF1D1D1D),
-    this.settingsBackgroundColor = const Color(0xFF1D1D1D),
-    this.settingItemBackgroundColor = const Color(0xFF0D0D0D),
+    this.backgroundColor = const Color(0xFF12151D),
+    this.settingsBackgroundColor = const Color(0xFF12151D),
+    this.settingItemBackgroundColor = const Color(0xFF0E1118),
     this.switchInactiveThumbColor,
     this.switchInactiveTrackColor,
     this.timeTextStyle,
@@ -180,10 +180,10 @@ class PlayerStyleConfig {
     this.errorTextStyle,
     this.useGlassmorphicControls = true,
     this.icons = const PlayerIconConfig(),
-    this.progressBarThumbRadius = 6.0,
-    this.progressBarHoverThumbRadius = 7.5,
-    this.progressBarTrackHeight = 3.5,
-    this.progressBarHoverTrackHeight = 5.5,
+    this.progressBarThumbRadius = 7.0,
+    this.progressBarHoverThumbRadius = 8.0,
+    this.progressBarTrackHeight = 5.0,
+    this.progressBarHoverTrackHeight = 6.5,
     this.progressBarOverlayRadius = 12.0,
     this.showProgressBarThumb = true,
     this.progressBarThumbShape,
@@ -202,7 +202,7 @@ class PlayerStyleConfig {
     this.bottomBarPadding,
     this.bottomBarMargin,
     this.bottomBarBorderRadius,
-    this.bottomBarLayout = BottomBarLayout.youtubePills,
+    this.bottomBarLayout = BottomBarLayout.inline,
     this.videoFit = BoxFit.contain,
   });
 

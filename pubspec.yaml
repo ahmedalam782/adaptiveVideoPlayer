@@ -1,6 +1,6 @@
 name: adaptive_video_player
 description: "A Flutter video player for YouTube and direct video URLs with adaptive controls. Supports Android, iOS, Windows, macOS, Linux, and Web."
-version: 2.0.4
+version: 2.1.0
 homepage: https://github.com/ahmedalam782/vidoes_player
 repository: https://github.com/ahmedalam782/vidoes_player
 issue_tracker: https://github.com/ahmedalam782/vidoes_player/issues
@@ -27,18 +27,18 @@ topics:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
   flutter_inappwebview: ^6.1.5
   url_launcher: ^6.3.3
   video_player: ^2.14.1
   video_player_platform_interface: ^6.9.0
   video_player_media_kit: ^2.0.0
-  video_player_win: ^3.3.1
+  video_player_win: ^3.3.2
   media_kit_libs_windows_video: ^1.0.11
   media_kit_libs_linux: ^1.2.1
   web: ^1.1.2
   ffi: ^2.2.0
-  cached_video_player_plus: ^4.1.0
+  cached_video_player_plus: ^5.0.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0

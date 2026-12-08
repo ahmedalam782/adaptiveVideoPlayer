@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_tokens.dart';
 import 'package:flutter/services.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
@@ -71,6 +72,9 @@ class AdaptiveControlsLayer extends StatefulWidget {
   final VoidCallback? onHideControls;
   final ValueChanged<bool>? onControlsPinnedChanged;
 
+  /// Every change closes the open menus.
+  final Listenable? closeMenus;
+
   const AdaptiveControlsLayer({
     super.key,
     required this.controller,
@@ -108,6 +112,7 @@ class AdaptiveControlsLayer extends StatefulWidget {
     this.onToggleScreenLock,
     this.onHideControls,
     this.onControlsPinnedChanged,
+    this.closeMenus,
   });
 
   @override
@@ -129,6 +134,44 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
       _showAudioSubtitlesPopup ||
       _showSpeedStepperPopup;
 
+  @override
+  void initState() {
+    super.initState();
+    widget.closeMenus?.addListener(_closePanels);
+  }
+
+  @override
+  void didUpdateWidget(AdaptiveControlsLayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.closeMenus != widget.closeMenus) {
+      oldWidget.closeMenus?.removeListener(_closePanels);
+      widget.closeMenus?.addListener(_closePanels);
+    }
+  }
+
+  void _closePanels() {
+    setState(() {
+      _showSettingsMenu = false;
+      _showEpisodesDrawer = false;
+      _showAudioSubtitlesPopup = false;
+      _showSpeedStepperPopup = false;
+    });
+  }
+
+  /// Every change is published, so an open menu keeps the controls on screen
+  /// and Escape knows there is something to close, whichever layout opened it.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _publishPinned();
+  }
+
+  @override
+  void dispose() {
+    widget.closeMenus?.removeListener(_closePanels);
+    super.dispose();
+  }
+
   void _publishPinned() {
     final pinned = _panelsOpen;
     if (pinned == _lastPinned) return;
@@ -148,6 +191,13 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
             widget.onToggleScreenLock != null) ||
         (widget.visibility?.showActionsInTopBar ?? false) ||
         (widget.visibility?.showBackButton ?? false);
+  }
+
+  /// The title for the bottom bar: nothing while the top bar already shows it.
+  String? get _barTitle {
+    final onTop =
+        !widget.isFullScreen && (widget.visibility?.showTitle ?? true);
+    return onTop ? null : widget.title;
   }
 
   bool get _showCenterPlayPause =>
@@ -174,10 +224,7 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
     });
   }
 
-  void _toggle(VoidCallback change) {
-    setState(change);
-    _publishPinned();
-  }
+  void _toggle(VoidCallback change) => setState(change);
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +243,7 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
             controller: widget.controller,
             isFullScreen: widget.isFullScreen,
             isLive: widget.isLive,
+            viewerCount: widget.viewerCount,
             screenLocked: widget.screenLocked,
             isRtl: isRtl,
             showAudioSubtitles: _showAudioSubtitlesPopup,
@@ -289,8 +337,8 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
               begin: Alignment.bottomCenter,
               end: Alignment.topCenter,
               colors: [
-                Color(0xB3000000),
-                Color(0x4D000000),
+                PlayerTokens.scrimBottom,
+                Color(0x3805080E),
                 Colors.transparent,
               ],
             ),
@@ -323,6 +371,7 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                     skipDuration:
                         widget.visibility?.skipDuration ??
                         const Duration(seconds: 10),
+                    playback: widget.playback,
                     onSettingsPressed: () =>
                         setState(() => _showSettingsMenu = !_showSettingsMenu),
                     dragPosition: _dragPosition,
@@ -333,7 +382,7 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                       );
                       setState(() => _dragPosition = null);
                     },
-                    title: widget.title,
+                    title: _barTitle,
                     episodes: widget.episodes,
                     onNextEpisode: widget.onNextEpisode,
                     onEpisodesPressed: () => setState(() {
@@ -403,7 +452,7 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                         skipDuration:
                             widget.visibility?.skipDuration ??
                             const Duration(seconds: 10),
-                        title: widget.title,
+                        title: _barTitle,
                         episodes: widget.episodes,
                         onNextEpisode: widget.onNextEpisode,
                         onEpisodesPressed: () => setState(() {
@@ -637,7 +686,7 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                           ),
                         ),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.6),
@@ -649,11 +698,11 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                         child: Material(
                           color:
                               widget.styling?.settingsBackgroundColor ??
-                              const Color(0xF21F1F1F),
+                              PlayerTokens.menu,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(14),
+                            side: const BorderSide(
+                              color: PlayerTokens.menuBorder,
                             ),
                           ),
                           clipBehavior: Clip.antiAlias,

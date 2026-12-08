@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/adaptive_glassmorphic_container.dart';
+import '../../core/widgets/player_glyphs.dart';
+import '../../core/widgets/player_tokens.dart';
 
 /// A circular glassmorphic button with icon and tooltip used in PiP overlays.
 class PipCircleButton extends StatelessWidget {
@@ -19,7 +21,7 @@ class PipCircleButton extends StatelessWidget {
     required this.onTap,
     this.size = 36,
     this.iconSize = 20,
-    this.backgroundColor = const Color(0x8C1E1E1E),
+    this.backgroundColor = PlayerTokens.glass,
     this.iconColor = Colors.white,
   });
 
@@ -36,7 +38,7 @@ class PipCircleButton extends StatelessWidget {
           height: size,
           blur: 14.0,
           color: backgroundColor,
-          borderColor: Colors.white.withValues(alpha: 0.22),
+          borderColor: PlayerTokens.glassBorder,
           borderWidth: 1.0,
           shadows: [
             BoxShadow(
@@ -46,7 +48,7 @@ class PipCircleButton extends StatelessWidget {
             ),
           ],
           alignment: Alignment.center,
-          child: Icon(icon, color: iconColor, size: iconSize),
+          child: PlayerGlyphIcon(icon, color: iconColor, size: iconSize),
         ),
       ),
     );

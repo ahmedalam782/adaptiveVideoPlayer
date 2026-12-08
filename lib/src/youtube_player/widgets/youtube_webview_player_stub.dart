@@ -19,6 +19,7 @@ class YouTubeWebViewPlayer extends StatefulWidget {
   final VoidCallback? onTouchActivity;
   final void Function(int position, int duration)? onPositionUpdate;
   final ValueChanged<bool>? onPlayingStateChanged;
+  final ValueChanged<int>? onPlayerStateChanged;
   final ValueChanged<bool>? onControlsVisibilityChanged;
 
   const YouTubeWebViewPlayer({
@@ -38,6 +39,7 @@ class YouTubeWebViewPlayer extends StatefulWidget {
     this.onTouchActivity,
     this.onPositionUpdate,
     this.onPlayingStateChanged,
+    this.onPlayerStateChanged,
     this.onControlsVisibilityChanged,
   });
 

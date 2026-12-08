@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/utils/player_rules.dart';
 import '../core/services/native_pip_service.dart';
 import '../core/services/screen_protection_service.dart';
 import '../youtube_player/models/youtube_player_config.dart';
@@ -8,7 +10,9 @@ import 'adaptive_controls.dart';
 import 'mixins/normal_player_controller_mixin.dart';
 import 'mixins/normal_player_fullscreen_mixin.dart';
 import 'mixins/normal_player_pip_mixin.dart';
+import '../core/constants/player_events.dart';
 import 'mixins/normal_player_playback_resilience_mixin.dart';
+import 'utils/open_menu_registry.dart';
 import 'mixins/normal_player_subtitles_mixin.dart';
 import 'models/normal_player_display_mode.dart';
 import 'models/video_config.dart';
@@ -152,6 +156,12 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   final OverlayPortalController _fullscreenPortal = OverlayPortalController();
   PlayerSurfaceTier? _fullscreenTier;
 
+  /// `hide()` asserts when called twice after the error view took the portal's
+  /// place.
+  void _hidePortal() {
+    if (_fullscreenPortal.isShowing) _fullscreenPortal.hide();
+  }
+
   @override
   VideoPlayerController? get resilienceController =>
       videoPlayerController ??
@@ -173,7 +183,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   @override
   bool onLeaveFullscreenForPip() {
     if (!isInFullscreen) return false;
-    _fullscreenPortal.hide();
+    _hidePortal();
     fullscreenCoordinator.abandonFullscreenForPip();
     return true;
   }
@@ -191,7 +201,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     initSubtitles();
     initFullscreenCoordinator(
       onFullscreenChanged: () {
-        if (!isInFullscreen) _fullscreenPortal.hide();
+        if (!isInFullscreen) _hidePortal();
       },
     );
     if (widget.config.preventScreenCapture) {
@@ -230,12 +240,14 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     if (episode.videoUrl != null &&
         episode.videoUrl!.isNotEmpty &&
         episode.videoUrl != effectiveSource) {
-      final newQuality = VideoQuality(
-        title: currentQuality?.title ?? 'Auto',
-        url: episode.videoUrl!,
-      );
-      changeQuality(
-        newQuality,
+      openVideo(
+        episode.videoUrl!,
+        quality: currentQuality == null
+            ? null
+            : VideoQuality(
+                title: currentQuality!.title,
+                url: episode.videoUrl!,
+              ),
         onPlaybackUpdate: _handlePlayerControllerUpdate,
         onEnsurePlayback: ensurePlaybackContinues,
       );
@@ -250,19 +262,14 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   void _handleNextEpisode() {
     widget.onNextEpisode?.call();
 
-    final episodes = widget.episodes;
-    if (episodes != null && episodes.isNotEmpty) {
-      final currentIndex = currentEpisode != null
-          ? episodes.indexOf(currentEpisode!)
-          : -1;
-      if (currentIndex >= 0 && currentIndex + 1 < episodes.length) {
-        final nextEp = episodes[currentIndex + 1];
-        _handleEpisodeSelected(nextEp);
-      } else if (currentIndex == -1 && episodes.isNotEmpty) {
-        _handleEpisodeSelected(episodes.first);
-      }
-    }
+    final next = nextEpisodeAfter(widget.episodes, currentEpisode);
+    if (next != null) _handleEpisodeSelected(next);
   }
+
+  /// Whether "next" has anywhere to go, in the list or in the app.
+  bool get _hasNext =>
+      widget.onNextEpisode != null ||
+      nextEpisodeAfter(widget.episodes, currentEpisode) != null;
 
   void _handleAudioTrackSelected(AudioTrack track) {
     setState(() {
@@ -289,9 +296,13 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   @override
   void didUpdateWidget(covariant NormalVideoPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    syncQualityOnUpdate(oldWidget);
+    final newVideo =
+        oldWidget.videoSource != widget.videoSource ||
+        !identical(oldWidget.videoBytes, widget.videoBytes);
+    if (!newVideo) syncQualityOnUpdate(oldWidget);
     syncSubtitlesOnUpdate(oldWidget);
     _syncStreamingStateOnUpdate(oldWidget);
+    if (newVideo) _openNewVideo();
     if (oldWidget.config.preventScreenCapture !=
             widget.config.preventScreenCapture ||
         oldWidget.config.onScreenshot != widget.config.onScreenshot) {
@@ -324,8 +335,46 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     }
   }
 
+  void _openNewVideo() {
+    final quality = qualityForNewVideo();
+    final url = hasInMemoryData
+        ? 'data:video/mp4;base64,${base64Encode(widget.videoBytes!)}'
+        : quality?.url ?? widget.videoSource;
+    // The player already moved there itself, as when "next" was pressed.
+    if (url == effectiveSource || widget.videoSource == effectiveSource) {
+      return;
+    }
+    openVideo(
+      url,
+      quality: quality,
+      onPlaybackUpdate: _handlePlayerControllerUpdate,
+      onEnsurePlayback: ensurePlaybackContinues,
+    );
+  }
+
+  bool _wasPlaying = false;
+
+  /// A mini player left over from another page stops when this video starts, so
+  /// two videos are never heard at once.
+  void _pauseLeftoverMiniPlayer() {
+    final playing = videoPlayerController?.value.isPlaying ?? false;
+    if (playing && !_wasPlaying) {
+      final other = NormalPlayerPipMixin.activeBackgroundMiniController;
+      if (other != null &&
+          other != videoPlayerController &&
+          other.value.isPlaying) {
+        other.pause();
+      }
+    }
+    _wasPlaying = playing;
+  }
+
   void _handlePlayerControllerUpdate() {
-    handleControllerPlaybackUpdate(handlePipControllerUpdate);
+    _pauseLeftoverMiniPlayer();
+    handleControllerPlaybackUpdate(
+      handlePipControllerUpdate,
+      listener: _handlePlayerControllerUpdate,
+    );
   }
 
   @override
@@ -385,7 +434,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   }
 
   void _handleCloseFullscreen() {
-    _fullscreenPortal.hide();
+    _hidePortal();
     closeFullscreenView(
       onBeforeClose: holdPlayback,
       onAfterClose: resumeHeldPlayback,
@@ -395,7 +444,15 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   @override
   Widget build(BuildContext context) {
     if (hasError) {
+      // The error replaces the fullscreen surface, so leave fullscreen too or
+      // the phone stays sideways with its bars hidden.
+      if (isInFullscreen) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && hasError && isInFullscreen) _handleCloseFullscreen();
+        });
+      }
       return NormalPlayerErrorWidget(
+        retryText: resolveEffectiveMessages(context).retryText,
         errorMessage: errorMessage,
         styling: widget.styling,
         customBuilder: widget.errorBuilder,
@@ -405,6 +462,8 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
             isInitialized = false;
           });
           initializeVideo(
+            startAt: positionAtError,
+            wasPlaying: positionAtError != null,
             onPlaybackUpdate: _handlePlayerControllerUpdate,
             onEnsurePlayback: ensurePlaybackContinues,
           );
@@ -438,14 +497,28 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
       onAnalyticsEvent: widget.onAnalyticsEvent,
       qualities: widget.qualities,
       currentQuality: currentQuality,
-      onQualitySelected: (q) => changeQuality(
-        q,
-        onPlaybackUpdate: _handlePlayerControllerUpdate,
-        onEnsurePlayback: ensurePlaybackContinues,
-      ),
+      onQualitySelected: (q) {
+        if (q != currentQuality) {
+          widget.onAnalyticsEvent?.call(PlayerEvents.qualityChanged, {
+            PlayerEvents.paramQuality: q.title,
+          });
+        }
+        changeQuality(
+          q,
+          onPlaybackUpdate: _handlePlayerControllerUpdate,
+          onEnsurePlayback: ensurePlaybackContinues,
+        );
+      },
       subtitles: widget.subtitles,
       currentSubtitleTrack: currentSubtitleTrack,
-      onSubtitleSelected: changeSubtitleTrack,
+      onSubtitleSelected: (track) {
+        if (track != currentSubtitleTrack) {
+          widget.onAnalyticsEvent?.call(PlayerEvents.subtitleChanged, {
+            PlayerEvents.paramSubtitle: track?.title ?? 'off',
+          });
+        }
+        changeSubtitleTrack(track);
+      },
       parsedSubtitles: parsedSubtitles,
       chapters: widget.chapters,
       viewerCount: widget.viewerCount,
@@ -456,7 +529,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
       episodes: widget.episodes,
       currentEpisode: currentEpisode,
       onEpisodeSelected: _handleEpisodeSelected,
-      onNextEpisode: _handleNextEpisode,
+      onNextEpisode: _hasNext ? _handleNextEpisode : null,
       audioTracks: widget.audioTracks,
       currentAudioTrack: currentAudioTrack,
       onAudioTrackSelected: _handleAudioTrackSelected,
@@ -512,6 +585,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
         },
         onSeekBackward: () => pipSeek(-10),
         onSeekForward: () => pipSeek(10),
+        mirrorTimeline: widget.playback.mirrorProgressBarInRtl,
       ),
       NormalPlayerDisplayMode.normal => playerView,
     };
@@ -541,14 +615,21 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
           ),
         );
       },
-      child: PopScope(
-        canPop: !isInFullscreen,
-        onPopInvokedWithResult: (didPop, result) {
-          if (didPop) return;
-          if (isInFullscreen) {
-            _handleCloseFullscreen();
-          }
-        },
+      child: ValueListenableBuilder<VoidCallback?>(
+        valueListenable: openMenuOf(videoPlayerController!),
+        builder: (context, closeMenu, child) => PopScope(
+          // Back closes an open menu first, then fullscreen, then the page.
+          canPop: !isInFullscreen && closeMenu == null,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            if (closeMenu != null) {
+              closeMenu();
+            } else if (isInFullscreen) {
+              _handleCloseFullscreen();
+            }
+          },
+          child: child!,
+        ),
         child: ClipRRect(
           borderRadius: inNativePip
               ? BorderRadius.zero

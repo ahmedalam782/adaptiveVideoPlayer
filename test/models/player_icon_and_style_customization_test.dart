@@ -204,10 +204,10 @@ void main() {
       'PlayerStyleConfig has defaults and supports progress circle and volume customization',
       () {
         const style = PlayerStyleConfig();
-        expect(style.progressBarThumbRadius, 6.0);
-        expect(style.progressBarHoverThumbRadius, 7.5);
-        expect(style.progressBarTrackHeight, 3.5);
-        expect(style.progressBarHoverTrackHeight, 5.5);
+        expect(style.progressBarThumbRadius, 7.0);
+        expect(style.progressBarHoverThumbRadius, 8.0);
+        expect(style.progressBarTrackHeight, 5.0);
+        expect(style.progressBarHoverTrackHeight, 6.5);
         expect(style.progressBarOverlayRadius, 12.0);
         expect(style.showProgressBarThumb, isTrue);
         expect(style.loadingIndicatorStrokeWidth, 4.0);

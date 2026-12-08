@@ -136,6 +136,7 @@ class _AdaptiveVideoPlayerState extends State<AdaptiveVideoPlayer> {
   @override
   void didUpdateWidget(covariant AdaptiveVideoPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.config.videoUrl != widget.config.videoUrl) _detectVideoType();
     if (oldWidget.config.preventScreenCapture !=
             widget.config.preventScreenCapture ||
         oldWidget.config.onScreenshot != widget.config.onScreenshot) {
@@ -157,15 +158,18 @@ class _AdaptiveVideoPlayerState extends State<AdaptiveVideoPlayer> {
     super.dispose();
   }
 
+  /// Where YouTube events go, or `null` when nothing listens.
+  void Function(String event, Map<String, dynamic> data)? get _youTubeEvents {
+    final custom = widget.analyticsService ?? widget.config.analyticsService;
+    if (custom != null) return (event, data) => custom.logEvent(event, data);
+    return widget.config.onAnalyticsEvent;
+  }
+
   /// Detects if the video URL is a YouTube video
   void _detectVideoType() {
     final videoId = PlayerUtils.extractVideoId(widget.config.videoUrl);
-    if (videoId != null && videoId.isNotEmpty) {
-      setState(() {
-        _isYouTubeVideo = true;
-        _youtubeVideoId = videoId;
-      });
-    }
+    _isYouTubeVideo = videoId != null && videoId.isNotEmpty;
+    _youtubeVideoId = _isYouTubeVideo ? videoId : null;
   }
 
   @override
@@ -183,6 +187,7 @@ class _AdaptiveVideoPlayerState extends State<AdaptiveVideoPlayer> {
     if (_isYouTubeVideo && _youtubeVideoId != null) {
       // Use YouTubeVideoPlayer for YouTube videos
       return YouTubeVideoPlayer(
+        key: ValueKey(_youtubeVideoId),
         videoSource: _youtubeVideoId!,
         config: widget.config.playerConfig,
         viewerCount: widget.config.viewerCount,
@@ -190,6 +195,7 @@ class _AdaptiveVideoPlayerState extends State<AdaptiveVideoPlayer> {
         loadingBuilder: widget.config.loadingBuilder,
         errorBuilder: widget.config.errorBuilder,
         aspectRatio: widget.aspectRatio ?? widget.config.aspectRatio,
+        onAnalyticsEvent: _youTubeEvents,
       );
     }
 

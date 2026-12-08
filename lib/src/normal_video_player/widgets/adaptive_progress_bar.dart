@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_tokens.dart';
 import '../../core/constants/player_events.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_chapter.dart';
@@ -20,6 +21,9 @@ class AdaptiveProgressBar extends StatefulWidget {
   final void Function(String event, Map<String, dynamic> data)?
   onAnalyticsEvent;
 
+  /// Space around the slider. Zero when the bar sits inside a control bar.
+  final EdgeInsetsGeometry padding;
+
   const AdaptiveProgressBar({
     super.key,
     required this.controller,
@@ -32,6 +36,7 @@ class AdaptiveProgressBar extends StatefulWidget {
     this.messages,
     this.visibility,
     this.onAnalyticsEvent,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14.0),
   });
 
   @override
@@ -195,9 +200,9 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
             widget.dragPosition ?? value.position.inMilliseconds.toDouble();
 
         final playedColor =
-            widget.styling?.progressBarPlayedColor ?? const Color(0xFFFF0033);
+            widget.styling?.progressBarPlayedColor ?? PlayerTokens.accent;
         final handleColor =
-            widget.styling?.progressBarHandleColor ?? const Color(0xFFFF0033);
+            widget.styling?.progressBarHandleColor ?? Colors.white;
 
         final isInteracting = _isHovered || widget.dragPosition != null;
         final double? previewFraction =
@@ -219,7 +224,7 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
             : null;
 
         final isRtlMode =
-            (widget.playback?.mirrorProgressBarInRtl ?? true) &&
+            (widget.playback?.mirrorProgressBarInRtl ?? false) &&
             (widget.messages?.resolveTextDirection(context) ==
                     TextDirection.rtl ||
                 Directionality.maybeOf(context) == TextDirection.rtl);
@@ -230,7 +235,7 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
         return Directionality(
           textDirection: effectiveTextDirection,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14.0),
+            padding: widget.padding,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 const thumbWidth = 132.0;
@@ -388,8 +393,8 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                         data: SliderTheme.of(context).copyWith(
                           trackHeight: isInteracting
                               ? (widget.styling?.progressBarHoverTrackHeight ??
-                                    5.5)
-                              : (widget.styling?.progressBarTrackHeight ?? 3.5),
+                                    6.5)
+                              : (widget.styling?.progressBarTrackHeight ?? 5.0),
                           thumbShape:
                               widget.styling?.progressBarThumbShape ??
                               ((widget.styling?.showProgressBarThumb ?? true)
@@ -398,11 +403,11 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                                           ? (widget
                                                     .styling
                                                     ?.progressBarHoverThumbRadius ??
-                                                7.5)
+                                                8.0)
                                           : (widget
                                                     .styling
                                                     ?.progressBarThumbRadius ??
-                                                6.0),
+                                                7.0),
                                       pressedElevation: 4.0,
                                     )
                                   : const RoundSliderThumbShape(
@@ -422,7 +427,7 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                           thumbColor: handleColor,
                           trackShape: GradientSliderTrackShape(
                             gradient: LinearGradient(
-                              colors: [playedColor, handleColor],
+                              colors: [playedColor, playedColor],
                             ),
                             buffered: value.buffered,
                             bufferedColor:

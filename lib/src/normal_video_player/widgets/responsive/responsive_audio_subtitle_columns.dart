@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/audio_track.dart';
 import '../../models/subtitle_track.dart';
+import '../../../core/widgets/player_glyphs.dart';
+import '../../../core/widgets/player_tokens.dart';
 
 /// Two-column audio and subtitle lists used by the window and tablet panel.
 class ResponsiveAudioSubtitleColumns extends StatelessWidget {
@@ -177,9 +179,14 @@ class _CheckRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+      borderRadius: BorderRadius.circular(9),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.white.withValues(alpha: 0.07) : null,
+          borderRadius: BorderRadius.circular(9),
+        ),
         child: Row(
           children: [
             Expanded(
@@ -189,13 +196,17 @@ class _CheckRow extends StatelessWidget {
                   color: isSelected
                       ? Colors.white
                       : Colors.white.withValues(alpha: 0.75),
-                  fontSize: 14,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
             ),
             if (isSelected)
-              const Icon(Icons.check_rounded, color: Colors.white, size: 18),
+              const PlayerGlyphIcon(
+                Icons.check_rounded,
+                color: PlayerTokens.accent,
+                size: 18,
+              ),
           ],
         ),
       ),

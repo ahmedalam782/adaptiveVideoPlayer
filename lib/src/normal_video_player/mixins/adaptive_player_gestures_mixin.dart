@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constants/player_events.dart';
 import '../adaptive_controls.dart';
 
 /// Mixin handling user gestures (Double-tap seek feedback, Hold-to-2x speed, Volume HUD)
@@ -18,8 +19,19 @@ mixin AdaptivePlayerGesturesMixin on State<BaseAdaptiveVideoPlayer> {
   Timer? volumeFeedbackTimer;
 
   // Hold-to-2x speed state
+  /// Videos being held at 2x, so that is not reported as a speed change.
+  static final Expando<bool> heldAt2x = Expando<bool>();
   bool isHold2xActive = false;
   double previousPlaybackSpeed = 1.0;
+
+  /// Reports a skip made with the keyboard or a double tap, in the same shape
+  /// as the skip buttons.
+  void reportSkip(Duration target, int direction) {
+    widget.onAnalyticsEvent?.call(PlayerEvents.videoSeek, {
+      PlayerEvents.paramToPosition: target.inSeconds,
+      'direction': direction * 10,
+    });
+  }
 
   void triggerSeekFeedback(int direction, VoidCallback onRestartHideTimer) {
     if (!mounted) return;
@@ -92,10 +104,12 @@ mixin AdaptivePlayerGesturesMixin on State<BaseAdaptiveVideoPlayer> {
     final playerWidth =
         (context.findRenderObject() as RenderBox?)?.size.width ??
         MediaQuery.sizeOf(context).width;
+    // Follows the control bar: left to right unless the developer mirrors it.
     final isRtl =
+        (widget.playback?.mirrorProgressBarInRtl ?? false) &&
         (widget.messages?.resolveTextDirection(context) ??
-            Directionality.of(context)) ==
-        TextDirection.rtl;
+                Directionality.of(context)) ==
+            TextDirection.rtl;
     final tappedRightHalf = details.localPosition.dx > playerWidth / 2;
     final isForward = isRtl ? !tappedRightHalf : tappedRightHalf;
     final currentPosition = widget.controller.value.position;
@@ -104,18 +118,16 @@ mixin AdaptivePlayerGesturesMixin on State<BaseAdaptiveVideoPlayer> {
     final skipDuration =
         widget.visibility?.skipDuration ?? const Duration(seconds: 10);
 
-    final showSeekFeedback = widget.visibility?.showSeekFeedback ?? true;
-    if (isForward) {
-      if (showSeekFeedback) triggerSeekFeedback(1, onRestartHideTimer);
-      final newPosition = currentPosition + skipDuration;
-      widget.controller.seekTo(newPosition > duration ? duration : newPosition);
-    } else {
-      if (showSeekFeedback) triggerSeekFeedback(-1, onRestartHideTimer);
-      final newPosition = currentPosition - skipDuration;
-      widget.controller.seekTo(
-        newPosition.isNegative ? Duration.zero : newPosition,
-      );
+    if (widget.visibility?.showSeekFeedback ?? true) {
+      triggerSeekFeedback(isForward ? 1 : -1, onRestartHideTimer);
     }
+    var newPosition = isForward
+        ? currentPosition + skipDuration
+        : currentPosition - skipDuration;
+    if (newPosition > duration) newPosition = duration;
+    if (newPosition.isNegative) newPosition = Duration.zero;
+    widget.controller.seekTo(newPosition);
+    reportSkip(newPosition, isForward ? 1 : -1);
 
     if (wasPlaying) {
       widget.controller.play();
@@ -127,6 +139,7 @@ mixin AdaptivePlayerGesturesMixin on State<BaseAdaptiveVideoPlayer> {
     if (!(widget.visibility?.showHoldToSpeed ?? true)) return;
     previousPlaybackSpeed = widget.controller.value.playbackSpeed;
     setState(() => isHold2xActive = true);
+    heldAt2x[widget.controller] = true;
     widget.controller.setPlaybackSpeed(2.0);
     widget.onAnalyticsEvent?.call('playback_speed_hold_start', {'speed': 2.0});
   }
@@ -139,6 +152,7 @@ mixin AdaptivePlayerGesturesMixin on State<BaseAdaptiveVideoPlayer> {
     if (!isHold2xActive) return;
     setState(() => isHold2xActive = false);
     widget.controller.setPlaybackSpeed(previousPlaybackSpeed);
+    heldAt2x[widget.controller] = false;
     widget.onAnalyticsEvent?.call('playback_speed_hold_end', {
       'speed': previousPlaybackSpeed,
     });

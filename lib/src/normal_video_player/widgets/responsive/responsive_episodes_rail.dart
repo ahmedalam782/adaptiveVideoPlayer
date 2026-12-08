@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../youtube_player/models/youtube_player_config.dart';
 import '../../models/video_episode.dart';
 import '../../utils/player_chrome_utils.dart';
+import '../../../core/widgets/player_glyphs.dart';
+import '../../../core/widgets/player_tokens.dart';
+import '../../../core/utils/content_direction.dart';
 
 /// Horizontal episode rail for a phone or tablet window.
 class ResponsiveEpisodesRail extends StatefulWidget {
@@ -54,12 +57,12 @@ class _ResponsiveEpisodesRailState extends State<ResponsiveEpisodesRail> {
         : (seasons.contains(currentSeason) ? currentSeason : seasons.first);
     final visible = groups[selectedSeason] ?? widget.episodes;
     final playedColor =
-        widget.styling?.progressBarPlayedColor ?? const Color(0xFFE50914);
+        widget.styling?.progressBarPlayedColor ?? PlayerTokens.accent;
 
     return Directionality(
       textDirection: textDirection,
       child: Material(
-        color: const Color(0xF0141414),
+        color: PlayerTokens.menu,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
@@ -110,7 +113,7 @@ class _ResponsiveEpisodesRailState extends State<ResponsiveEpisodesRail> {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const Icon(
+                              const PlayerGlyphIcon(
                                 Icons.expand_more_rounded,
                                 color: Colors.white,
                               ),
@@ -133,7 +136,7 @@ class _ResponsiveEpisodesRailState extends State<ResponsiveEpisodesRail> {
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: widget.onClose,
-                        icon: const Icon(
+                        icon: const PlayerGlyphIcon(
                           Icons.close_rounded,
                           color: Colors.white,
                         ),
@@ -188,23 +191,19 @@ class ResponsiveEpisodeRailCard extends StatelessWidget {
         ColoredBox(
           color: isCurrent ? const Color(0xFF3A3A3A) : const Color(0xFF242424),
           child: episode.thumbnailUrl == null
-              ? const Icon(
-                  Icons.movie_creation_outlined,
-                  color: Colors.white38,
-                  size: 32,
-                )
+              ? const SizedBox.shrink()
               : Image.network(
                   episode.thumbnailUrl!,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const Icon(
-                    Icons.movie_creation_outlined,
-                    color: Colors.white38,
-                    size: 32,
-                  ),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
         ),
         const Center(
-          child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
+          child: PlayerGlyphIcon(
+            Icons.play_arrow_rounded,
+            color: Colors.white,
+            size: 36,
+          ),
         ),
         Positioned(
           left: 0,
@@ -273,7 +272,7 @@ class ResponsiveEpisodeRailCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          ContentText(
                             '${episode.number}. ${episode.title}',
                             maxLines: availableHeight < 140 ? 1 : 2,
                             overflow: TextOverflow.ellipsis,
@@ -297,7 +296,7 @@ class ResponsiveEpisodeRailCard extends StatelessWidget {
                               (episode.description ?? '').isNotEmpty) ...[
                             const SizedBox(height: 3),
                             Flexible(
-                              child: Text(
+                              child: ContentText(
                                 episode.description!,
                                 maxLines: availableHeight < 165 ? 1 : 2,
                                 overflow: TextOverflow.ellipsis,
@@ -351,7 +350,7 @@ class ResponsiveEpisodeRailCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
+                  ContentText(
                     '${episode.number}. ${episode.title}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -374,7 +373,7 @@ class ResponsiveEpisodeRailCard extends StatelessWidget {
                   if ((episode.description ?? '').isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Flexible(
-                      child: Text(
+                      child: ContentText(
                         episode.description!,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,

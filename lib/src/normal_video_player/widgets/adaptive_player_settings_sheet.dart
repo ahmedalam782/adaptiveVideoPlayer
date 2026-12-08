@@ -4,6 +4,8 @@ import '../../core/constants/player_events.dart';
 import '../../core/constants/player_strings.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
+import '../../core/widgets/player_glyphs.dart';
+import '../../core/widgets/player_tokens.dart';
 
 enum SettingsPage { main, qualities, subtitles }
 
@@ -145,8 +147,13 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showQuality = visibility?.showQualitySetting ?? true;
-    final showSubtitles = visibility?.showSubtitlesSetting ?? true;
+    // A row appears only when there is something to choose.
+    final showQuality =
+        (visibility?.showQualitySetting ?? true) &&
+        (qualities?.isNotEmpty ?? false);
+    final showSubtitles =
+        (visibility?.showSubtitlesSetting ?? true) &&
+        (subtitles?.isNotEmpty ?? false);
 
     return ListView(
       key: const ValueKey('main_menu'),
@@ -173,7 +180,7 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style:
                   styling?.settingItemTextStyle ??
-                  const TextStyle(color: Colors.white),
+                  const TextStyle(color: Colors.white, fontSize: 13),
             ),
             trailing: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 130),
@@ -194,7 +201,7 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Icon(
+                  PlayerGlyphIcon(
                     Icons.chevron_right,
                     color:
                         styling?.iconColor.withValues(alpha: 0.7) ??
@@ -209,25 +216,7 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
                 PlayerEvents.resolutionSettingsClicked,
                 {},
               );
-              if (qualities != null && qualities!.isNotEmpty) {
-                onOpenQualities();
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    backgroundColor:
-                        styling?.settingsBackgroundColor ??
-                        const Color(0xFF212121),
-                    behavior: SnackBarBehavior.floating,
-                    content: Text(
-                      messages?.noQualitiesAvailableText ??
-                          PlayerStrings.noQualitiesAvailable,
-                      style:
-                          styling?.settingItemTextStyle ??
-                          const TextStyle(color: Colors.white),
-                    ),
-                  ),
-                );
-              }
+              onOpenQualities();
             },
           ),
         if (showSubtitles)
@@ -247,7 +236,7 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style:
                   styling?.settingItemTextStyle ??
-                  const TextStyle(color: Colors.white),
+                  const TextStyle(color: Colors.white, fontSize: 13),
             ),
             trailing: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 130),
@@ -269,7 +258,7 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Icon(
+                  PlayerGlyphIcon(
                     Icons.chevron_right,
                     color:
                         styling?.iconColor.withValues(alpha: 0.7) ??
@@ -281,25 +270,7 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
             ),
             onTap: () {
               onAnalyticsEvent?.call(PlayerEvents.subtitleSettingsClicked, {});
-              if (subtitles != null && subtitles!.isNotEmpty) {
-                onOpenSubtitles();
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    backgroundColor:
-                        styling?.settingsBackgroundColor ??
-                        const Color(0xFF212121),
-                    behavior: SnackBarBehavior.floating,
-                    content: Text(
-                      messages?.noSubtitlesAvailableText ??
-                          PlayerStrings.noSubtitlesAvailable,
-                      style:
-                          styling?.settingItemTextStyle ??
-                          const TextStyle(color: Colors.white),
-                    ),
-                  ),
-                );
-              }
+              onOpenSubtitles();
             },
           ),
       ],
@@ -459,7 +430,7 @@ class ResponsiveSettingsBackHeader extends StatelessWidget {
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
               onPressed: onBack,
-              icon: Icon(
+              icon: PlayerGlyphIcon(
                 Icons.arrow_back,
                 color: color,
                 size: 20,
@@ -472,17 +443,18 @@ class ResponsiveSettingsBackHeader extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
+                style: const TextStyle(
+                  color: PlayerTokens.menuHeader,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
                 ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        Divider(color: color.withValues(alpha: .5), height: .5),
+        const Divider(color: PlayerTokens.menuBorder, height: 1),
+        const SizedBox(height: 4),
       ],
     );
   }
@@ -505,33 +477,43 @@ class ResponsiveSettingsChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            SizedBox(width: 24),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 15,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+    return Material(
+      color: selected
+          ? Colors.white.withValues(alpha: 0.07)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(9),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(9),
+        child: SizedBox(
+          height: 40,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 13,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
                 ),
-              ),
+                if (selected) ...[
+                  const SizedBox(width: 8),
+                  const PlayerGlyphIcon(
+                    Icons.check_rounded,
+                    color: PlayerTokens.accent,
+                    size: 18,
+                  ),
+                ],
+              ],
             ),
-            if (selected) ...[
-              const SizedBox(width: 8),
-              Icon(Icons.check_rounded, color: color, size: 18),
-            ],
-          ],
+          ),
         ),
       ),
     );

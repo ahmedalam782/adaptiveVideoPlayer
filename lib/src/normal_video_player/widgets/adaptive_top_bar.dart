@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_tokens.dart';
 import '../../core/constants/player_strings.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
@@ -145,7 +146,9 @@ class AdaptiveTopBar extends StatelessWidget {
                 onTap: onAudioSubtitlesPressed!,
                 color: iconColor,
               ),
-            if ((visibility?.showSpeedButton ?? true) && onSpeedPressed != null)
+            if (!isLive &&
+                (visibility?.showSpeedButton ?? true) &&
+                onSpeedPressed != null)
               AdaptiveCirclePillButton(
                 playerIcon: styling?.icons.speedIcon,
                 icon: Icons.speed_rounded,
@@ -250,10 +253,10 @@ class AdaptiveTopBar extends StatelessWidget {
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                         child: Container(
-                          width: 44,
-                          height: 44,
+                          width: 40,
+                          height: 40,
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.45),
+                            color: PlayerTokens.glass,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: Colors.white.withValues(alpha: 0.20),
@@ -271,11 +274,10 @@ class AdaptiveTopBar extends StatelessWidget {
                           child: PlayerIcon.resolve(
                             context,
                             icon: styling?.icons.backIcon,
-                            fallbackIcon: isRtl
-                                ? Icons.arrow_forward_rounded
-                                : Icons.arrow_back_rounded,
+                            // Material mirrors this arrow in RTL layouts.
+                            fallbackIcon: Icons.arrow_back_rounded,
                             defaultColor: iconColor,
-                            defaultSize: 24,
+                            defaultSize: 20,
                           ),
                         ),
                       ),
@@ -306,7 +308,7 @@ class AdaptiveTopBar extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: textColor,
-                          fontSize: 14.5,
+                          fontSize: 17,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.2,
                           shadows: [
@@ -328,8 +330,8 @@ class AdaptiveTopBar extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: textColor.withValues(alpha: 0.75),
-                              fontSize: 11.5,
+                              color: textColor.withValues(alpha: 0.78),
+                              fontSize: 12,
                               fontWeight: FontWeight.w400,
                             ),
                           ),

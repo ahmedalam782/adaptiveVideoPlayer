@@ -40,8 +40,8 @@ class AdaptiveCirclePillButton extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
             child: Container(
-              width: 38,
-              height: 38,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: backgroundColor.withValues(
                   alpha: backgroundColor.a < 0.01 ? 0.40 : backgroundColor.a,

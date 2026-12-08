@@ -3,6 +3,8 @@ import '../../youtube_player/models/player_style_config.dart';
 import '../../youtube_player/models/player_text_config.dart';
 import '../utils/player_chrome_utils.dart';
 import '../utils/video_player_web_safe.dart';
+import '../../core/widgets/player_glyphs.dart';
+import '../../core/widgets/player_tokens.dart';
 
 /// Playback speed control for Windows, web, and tablet.
 ///
@@ -70,8 +72,8 @@ class ResponsiveSpeedPanel extends StatelessWidget {
           width: maxWidth ?? 420,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
           decoration: BoxDecoration(
-            color: styling?.settingsBackgroundColor ?? const Color(0xE61F1F1F),
-            borderRadius: BorderRadius.circular(12),
+            color: styling?.settingsBackgroundColor ?? PlayerTokens.menu,
+            borderRadius: BorderRadius.circular(14),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.6),
@@ -79,10 +81,7 @@ class ResponsiveSpeedPanel extends StatelessWidget {
                 offset: const Offset(0, 8),
               ),
             ],
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
-              width: 1,
-            ),
+            border: Border.all(color: PlayerTokens.menuBorder),
           ),
           child: ValueListenableBuilder(
             valueListenable: controller,
@@ -243,7 +242,8 @@ class ResponsiveSpeedSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xF22A2A2A),
+      color: PlayerTokens.menu,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -276,7 +276,7 @@ class ResponsiveSpeedSheet extends StatelessWidget {
                         width: 36,
                         height: 36,
                       ),
-                      icon: const Icon(
+                      icon: const PlayerGlyphIcon(
                         Icons.close_rounded,
                         color: Colors.white,
                       ),

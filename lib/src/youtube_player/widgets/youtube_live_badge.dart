@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// Live badge and viewer count indicator for YouTube player.
 class YouTubeLiveBadge extends StatelessWidget {
@@ -71,7 +72,11 @@ class YouTubeLiveBadge extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.person, color: effectiveIconColor, size: 14),
+                PlayerGlyphIcon(
+                  Icons.person,
+                  color: effectiveIconColor,
+                  size: 14,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   viewerCount!,

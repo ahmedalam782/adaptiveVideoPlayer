@@ -60,7 +60,7 @@ class AdaptiveLoopToggle extends StatelessWidget {
                     icon: styling?.icons.loopIcon,
                     fallbackIcon: isLooping
                         ? Icons.repeat_rounded
-                        : Icons.pause_rounded,
+                        : Icons.repeat_rounded,
                     defaultColor: Colors.black87,
                     defaultSize: 9,
                   );

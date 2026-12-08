@@ -13,9 +13,10 @@ class NormalMiniPlayerContent extends StatelessWidget {
   final PlayerTextConfig? messages;
   final bool controlsVisible;
   final VoidCallback onClose;
-  final VoidCallback onExpand;
+  final VoidCallback? onExpand;
   final void Function(int seconds) onSeekBy;
   final ValueChanged<Offset>? onDragDelta;
+  final bool mirrorTimeline;
 
   const NormalMiniPlayerContent({
     super.key,
@@ -24,9 +25,10 @@ class NormalMiniPlayerContent extends StatelessWidget {
     this.messages,
     this.controlsVisible = true,
     required this.onClose,
-    required this.onExpand,
+    this.onExpand,
     required this.onSeekBy,
     this.onDragDelta,
+    this.mirrorTimeline = false,
   });
 
   @override
@@ -92,6 +94,7 @@ class NormalMiniPlayerContent extends StatelessWidget {
                       initiallyVisible: controlsVisible,
                       isPlaying: value.isPlaying,
                       progress: progress,
+                      mirrorTimeline: mirrorTimeline,
                       textDirection: messages?.resolveTextDirection(context),
                       closeTooltip:
                           messages?.closeMiniPlayerText ??

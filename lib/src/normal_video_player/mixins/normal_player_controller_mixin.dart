@@ -1,14 +1,18 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/utils/player_rules.dart';
 import '../models/video_config.dart';
 import '../normal_video_player.dart';
 import '../utils/cached_player_export.dart';
 import '../utils/file_utils_export.dart';
 import '../utils/playback_error_utils.dart';
+import '../utils/initialized_registry.dart';
 import '../utils/video_player_web_safe.dart';
 import '../../core/services/adaptive_video_preloader.dart';
 
@@ -19,18 +23,25 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
   bool isInitialized = false;
   bool hasError = false;
   String errorMessage = '';
-  late final bool hasInMemoryData;
-  late final bool useFileController;
+  bool get hasInMemoryData => widget.videoBytes != null;
+  bool get useFileController => widget.isFile && !hasInMemoryData;
   late String effectiveSource;
   VideoQuality? currentQuality;
 
-  bool get effectiveIsLive => currentQuality?.isLive ?? widget.isLive;
+  /// Where the video was when it broke, so Retry continues from there.
+  Duration? positionAtError;
+  Duration _lastPosition = Duration.zero;
+  bool _lastPlaying = false;
+  Duration? _recoveredAt;
+
+  /// Counts loads, so one that was overtaken by a newer one is thrown away.
+  int _load = 0;
+
+  bool get effectiveIsLive => isLiveSource(widget.isLive, currentQuality);
 
   void initControllerState() {
     currentQuality = widget.initialQuality ?? widget.qualities?.firstOrNull;
-    hasInMemoryData = widget.videoBytes != null;
     updateEffectiveSource();
-    useFileController = widget.isFile && !hasInMemoryData;
     _didAttemptDecodeRecovery = false;
   }
 
@@ -94,6 +105,61 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
     }
   }
 
+  /// The Windows and Linux backend never reports a link it cannot open, it just
+  /// keeps loading. Give up after a while so the viewer gets Retry.
+  Future<T> _orGiveUp<T>(Future<T> loading) {
+    final silent =
+        !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.windows ||
+            defaultTargetPlatform == TargetPlatform.linux);
+    return silent ? loading.timeout(const Duration(seconds: 30)) : loading;
+  }
+
+  /// The quality to open a new video with: the one with the same name as the
+  /// viewer's, so a picked resolution carries on.
+  VideoQuality? qualityForNewVideo() {
+    final list = widget.qualities;
+    if (list == null || list.isEmpty) return null;
+    return list.where((q) => q.title == currentQuality?.title).firstOrNull ??
+        widget.initialQuality ??
+        list.first;
+  }
+
+  /// Swaps in a different video: from the beginning, and playing if the last
+  /// one was. The old picture stays until the new one is ready, so fullscreen
+  /// is kept.
+  Future<void> openVideo(
+    String url, {
+    required VideoQuality? quality,
+    required VoidCallback onPlaybackUpdate,
+    required void Function(bool) onEnsurePlayback,
+  }) {
+    final old = videoPlayerController;
+    // The error widget and a video that never loaded have nothing to carry on.
+    final wasPlaying = (old?.value.isPlaying ?? false) || _lastPlaying;
+    try {
+      old?.removeListener(onPlaybackUpdate);
+      old?.pause();
+    } catch (_) {}
+    setState(() {
+      currentQuality = quality;
+      effectiveSource = url;
+      if (hasError) isInitialized = false;
+      hasError = false;
+    });
+    positionAtError = null;
+    _lastPosition = Duration.zero;
+    _lastPlaying = wasPlaying;
+    _recoveredAt = null;
+    _isRecoveringDecode = false;
+    _didAttemptDecodeRecovery = false;
+    return initializeVideo(
+      wasPlaying: wasPlaying,
+      onPlaybackUpdate: onPlaybackUpdate,
+      onEnsurePlayback: onEnsurePlayback,
+    );
+  }
+
   Future<void> changeQuality(
     VideoQuality newQuality, {
     required VoidCallback onPlaybackUpdate,
@@ -116,7 +182,10 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
     final currentSpeed = videoPlayerController?.value.playbackSpeed ?? 1.0;
     final oldController = videoPlayerController;
     _didAttemptDecodeRecovery = false;
+    final load = ++_load;
 
+    // Held until the player takes it over, so a failure can release it.
+    VideoPlayerController? pending;
     try {
       final isHls =
           widget.extension == VideoFileExtension.hls ||
@@ -132,24 +201,26 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
 
       VideoPlayerController? cachedController;
       if (widget.config.enableCache &&
-          !newQuality.isLive &&
+          !isLiveSource(widget.isLive, newQuality) &&
           !isHls &&
           !isDash) {
-        cachedController = await createCachedVideoController(
-          Uri.parse(newQuality.url),
-          videoPlayerOptions: VideoPlayerOptions(
-            allowBackgroundPlayback: true,
-            mixWithOthers: true,
+        cachedController = await _orGiveUp(
+          createCachedVideoController(
+            Uri.parse(newQuality.url),
+            videoPlayerOptions: VideoPlayerOptions(
+              allowBackgroundPlayback: true,
+              mixWithOthers: true,
+            ),
           ),
         );
       }
 
       final VideoPlayerController newController;
       if (useFileController) {
-        newController = getFileVideoController(newQuality.url);
-        await newController.initialize();
+        newController = pending = getFileVideoController(newQuality.url);
+        await _orGiveUp(newController.initialize());
       } else if (cachedController != null) {
-        newController = cachedController;
+        newController = pending = cachedController;
       } else {
         newController = VideoPlayerController.networkUrl(
           Uri.parse(newQuality.url),
@@ -159,10 +230,18 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
             mixWithOthers: true,
           ),
         );
-        await newController.initialize();
+        pending = newController;
+        await _orGiveUp(newController.initialize());
       }
+      if (!mounted || load != _load) {
+        await newController.dispose();
+        return;
+      }
+      // The same video at another resolution, not a new one to report.
+      initializedReported[newController] = true;
       newController.addListener(onPlaybackUpdate);
-      if (!newQuality.isLive && currentPosition > Duration.zero) {
+      if (!isLiveSource(widget.isLive, newQuality) &&
+          currentPosition > Duration.zero) {
         final maxDur = newController.value.duration;
         final target = (maxDur > Duration.zero && currentPosition > maxDur)
             ? maxDur
@@ -180,13 +259,17 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
         await newController.play();
       }
 
-      if (mounted) {
-        setState(() {
-          videoPlayerController = newController;
-          currentQuality = newQuality;
-          effectiveSource = newQuality.url;
-        });
+      // The page was left while the new quality was being prepared.
+      if (!mounted || load != _load) {
+        await newController.dispose();
+        return;
       }
+      setState(() {
+        videoPlayerController = newController;
+        currentQuality = newQuality;
+        effectiveSource = newQuality.url;
+      });
+      pending = null;
 
       try {
         oldController?.removeListener(onPlaybackUpdate);
@@ -200,6 +283,8 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
       }
     } catch (e) {
       log('Error during seamless quality change: $e');
+      unawaited(pending?.dispose());
+      if (!mounted || load != _load) return;
       currentQuality = newQuality;
       updateEffectiveSource();
       await oldController?.dispose();
@@ -218,6 +303,8 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
     required VoidCallback onPlaybackUpdate,
     required void Function(bool) onEnsurePlayback,
   }) async {
+    VideoPlayerController? pending;
+    final load = ++_load;
     try {
       if (!isValidVideoUrl(effectiveSource)) {
         if (mounted) {
@@ -260,15 +347,19 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
           : null;
 
       final VideoPlayerController nextController;
+      // The controller handed in by the app belongs to the first video only.
       final preloaded =
-          widget.config.preloadedController ??
+          (videoPlayerController == null
+              ? widget.config.preloadedController
+              : null) ??
           AdaptiveVideoPreloader.take(effectiveSource);
 
       if (preloaded != null && preloaded.value.isInitialized) {
         nextController = preloaded;
       } else if (useFileController) {
         final fileCtrl = getFileVideoController(effectiveSource);
-        await fileCtrl.initialize();
+        pending = fileCtrl;
+        await _orGiveUp(fileCtrl.initialize());
         nextController = fileCtrl;
       } else {
         VideoPlayerController? cachedCtrl;
@@ -276,11 +367,13 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
             !effectiveIsLive &&
             !isHls &&
             !isDash) {
-          cachedCtrl = await createCachedVideoController(
-            Uri.parse(effectiveSource),
-            videoPlayerOptions: VideoPlayerOptions(
-              allowBackgroundPlayback: true,
-              mixWithOthers: true,
+          cachedCtrl = await _orGiveUp(
+            createCachedVideoController(
+              Uri.parse(effectiveSource),
+              videoPlayerOptions: VideoPlayerOptions(
+                allowBackgroundPlayback: true,
+                mixWithOthers: true,
+              ),
             ),
           );
         }
@@ -295,13 +388,27 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
               mixWithOthers: true,
             ),
           );
-          await netCtrl.initialize();
+          pending = netCtrl;
+          await _orGiveUp(netCtrl.initialize());
           nextController = netCtrl;
         }
       }
 
+      // The page was left while the video was loading. Without this it would
+      // start playing with nothing on screen.
+      if (!mounted || load != _load) {
+        await nextController.dispose();
+        return;
+      }
+      pending = null;
+
       final oldController = videoPlayerController;
       if (oldController != null) {
+        // A reload of the same video is not a new one to report.
+        if (initializedReported[oldController] == true &&
+            oldController.dataSource == nextController.dataSource) {
+          initializedReported[nextController] = true;
+        }
         try {
           oldController.removeListener(onPlaybackUpdate);
         } catch (_) {}
@@ -330,10 +437,20 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
         await videoPlayerController!.setPlaybackSpeed(speed);
       }
 
+      // The volume and speed the viewer chose carry over.
+      final last = oldController?.value;
+      if (last != null && last.isInitialized && !last.hasError) {
+        await videoPlayerController!.setVolume(last.volume);
+        if (last.playbackSpeed != 1.0) {
+          await videoPlayerController!.setPlaybackSpeed(last.playbackSpeed);
+        }
+      }
+
       if (mounted) {
         setState(() {
           isInitialized = true;
           hasError = false;
+          positionAtError = null;
           _isRecoveringDecode = false;
         });
       }
@@ -361,6 +478,8 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
         onEnsurePlayback(true);
       }
     } catch (e) {
+      unawaited(pending?.dispose());
+      if (load != _load) return;
       if (isBenignPlaybackError(e.toString())) {
         log('Ignoring benign playback interruption during initialization: $e');
         return;
@@ -371,7 +490,10 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
           hasError = true;
           if (e is PlatformException) {
             final errorMsg = e.message ?? e.toString();
-            if (errorMsg.contains('MediaCodec') ||
+            // A missing file is a loading problem, not a format one.
+            if (isNetworkPlaybackError(errorMsg)) {
+              errorMessage = widget.messages.videoLoadFailedText;
+            } else if (errorMsg.contains('MediaCodec') ||
                 errorMsg.contains('ExoPlaybackException') ||
                 errorMsg.contains('MEDIA_ERR_SRC_NOT_SUPPORTED') ||
                 errorMsg.contains('DEMUXER_ERROR') ||
@@ -399,9 +521,23 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
   bool _isRecoveringDecode = false;
   bool _didAttemptDecodeRecovery = false;
 
-  void handleControllerPlaybackUpdate(VoidCallback onPipUpdate) {
+  void handleControllerPlaybackUpdate(
+    VoidCallback onPipUpdate, {
+    required VoidCallback listener,
+  }) {
     if (!mounted || videoPlayerController == null) return;
-    if (videoPlayerController!.value.hasError && !hasError) {
+    final value = videoPlayerController!.value;
+    if (!value.hasError && value.isInitialized) {
+      _lastPosition = value.position;
+      _lastPlaying = value.isPlaying;
+      // It has played on since the last reload, so another one is allowed.
+      if (_recoveredAt != null &&
+          value.position - _recoveredAt! > const Duration(seconds: 5)) {
+        _recoveredAt = null;
+        _didAttemptDecodeRecovery = false;
+      }
+    }
+    if (value.hasError && !hasError) {
       final errorMsg = videoPlayerController!.value.errorDescription ?? '';
       if (isBenignPlaybackError(errorMsg)) {
         log('Ignoring benign playback interruption: $errorMsg');
@@ -409,38 +545,44 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
       }
       log('Controller reported playback error: $errorMsg');
 
-      // Attempt one automatic recovery reload if it's a pipeline/hardware decode drop
-      if ((errorMsg.contains('PIPELINE_ERROR') ||
+      // Reload once where it stopped after a dropped connection or a decoder
+      // hiccup. The error value no longer holds the position, so use the last one.
+      final isNetworkError = isNetworkPlaybackError(errorMsg);
+      if ((isNetworkError ||
+              errorMsg.contains('PIPELINE_ERROR') ||
               errorMsg.contains('decode error') ||
               errorMsg.contains('MEDIA_ERR_DECODE')) &&
           !_isRecoveringDecode &&
           !_didAttemptDecodeRecovery) {
         _isRecoveringDecode = true;
         _didAttemptDecodeRecovery = true;
-        log(
-          'Attempting automatic recovery from video pipeline decode error...',
-        );
-        final currentPos =
-            videoPlayerController?.value.position ?? Duration.zero;
+        log('Reloading the video after a playback error...');
+        final resumeAt = _lastPosition;
+        final resumePlaying = _lastPlaying;
+        _recoveredAt = resumeAt;
+        positionAtError = resumeAt;
         initializeVideo(
-              startAt: currentPos,
-              wasPlaying: true,
-              onPlaybackUpdate: () =>
-                  handleControllerPlaybackUpdate(onPipUpdate),
-              onEnsurePlayback: (_) {},
-            )
-            .then((_) {
-              _isRecoveringDecode = false;
-            })
-            .catchError((_) {
-              _isRecoveringDecode = false;
-            });
+          startAt: resumeAt,
+          wasPlaying: resumePlaying,
+          onPlaybackUpdate: listener,
+          onEnsurePlayback: (_) {},
+        ).whenComplete(() {
+          _isRecoveringDecode = false;
+          if (!resumePlaying && widget.playback.autoPlay && mounted) {
+            videoPlayerController?.pause();
+          }
+        });
         return;
       }
 
+      // The error from the failed controller keeps coming while it reloads.
+      if (_isRecoveringDecode) return;
+      positionAtError = _lastPosition;
       setState(() {
         hasError = true;
-        if (errorMsg.contains('MediaCodec') ||
+        if (isNetworkError) {
+          errorMessage = widget.messages.videoLoadFailedText;
+        } else if (errorMsg.contains('MediaCodec') ||
             errorMsg.contains('ExoPlaybackException') ||
             errorMsg.contains('MEDIA_ERR_SRC_NOT_SUPPORTED') ||
             errorMsg.contains('DEMUXER_ERROR') ||

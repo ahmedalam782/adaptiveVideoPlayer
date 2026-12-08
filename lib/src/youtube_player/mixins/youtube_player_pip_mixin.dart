@@ -7,6 +7,7 @@ import '../utils/youtube_web_export.dart';
 import '../widgets/youtube_web_iframe_view.dart';
 import '../widgets/youtube_web_pip_overlay.dart';
 import '../youtube_video_player.dart';
+import '../../core/widgets/player_glyphs.dart';
 
 /// Mixin handling Picture-in-Picture mode (OS-native and floating in-app window) for [YouTubeVideoPlayer].
 mixin YouTubePlayerPipMixin on State<YouTubeVideoPlayer> {
@@ -185,7 +186,7 @@ mixin YouTubePlayerPipMixin on State<YouTubeVideoPlayer> {
                                                   color: Color(0xAA000000),
                                                   shape: BoxShape.circle,
                                                 ),
-                                                child: const Icon(
+                                                child: const PlayerGlyphIcon(
                                                   Icons.open_in_full_rounded,
                                                   color: Colors.white,
                                                   size: 16,
@@ -208,7 +209,7 @@ mixin YouTubePlayerPipMixin on State<YouTubeVideoPlayer> {
                                                   color: Color(0xAA000000),
                                                   shape: BoxShape.circle,
                                                 ),
-                                                child: const Icon(
+                                                child: const PlayerGlyphIcon(
                                                   Icons.close_rounded,
                                                   color: Colors.white,
                                                   size: 16,

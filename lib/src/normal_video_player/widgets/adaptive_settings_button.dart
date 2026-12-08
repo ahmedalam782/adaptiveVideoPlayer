@@ -5,6 +5,7 @@ import '../../core/constants/player_strings.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
 import 'adaptive_player_settings_sheet.dart';
+import '../../core/widgets/player_tokens.dart';
 
 /// Settings button widget for the adaptive player bottom bar.
 class AdaptiveSettingsButton extends StatelessWidget {
@@ -90,8 +91,7 @@ class AdaptiveSettingsButton extends StatelessWidget {
                   ),
                   child: Material(
                     color:
-                        styling?.settingsBackgroundColor ??
-                        const Color(0xF21F1F1F),
+                        styling?.settingsBackgroundColor ?? PlayerTokens.menu,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                       side: BorderSide(
@@ -125,8 +125,7 @@ class AdaptiveSettingsButton extends StatelessWidget {
       showModalBottomSheet(
         context: context,
         useRootNavigator: true,
-        backgroundColor:
-            styling?.settingsBackgroundColor ?? const Color(0xFF212121),
+        backgroundColor: styling?.settingsBackgroundColor ?? PlayerTokens.menu,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
@@ -163,13 +162,13 @@ class AdaptiveSettingsButton extends StatelessWidget {
           }
         },
         child: Padding(
-          padding: const EdgeInsets.all(6.0),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: PlayerIcon.resolve(
             context,
             icon: styling?.icons.settingsIcon,
             fallbackIcon: Icons.settings,
             defaultColor: styling?.iconColor ?? Colors.white,
-            defaultSize: 18,
+            defaultSize: 20,
           ),
         ),
       ),

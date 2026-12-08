@@ -132,7 +132,8 @@ class YouTubeJsScripts {
   static const String iframeAllowPermissions =
       'camera; microphone; playing; fullscreen; autoplay; encrypted-media; gyroscope; accelerometer; clipboard-write; picture-in-picture';
 
-  /// Full injected client script that strips unwanted YouTube chrome.
+  /// The script injected into the embed. It leaves YouTube's design alone, so
+  /// changes YouTube makes to its player arrive as they are.
   ///
   /// On iOS the embedded video stays eligible for Picture-in-Picture. Other
   /// platforms keep the system PiP control hidden. The script also observes
@@ -156,7 +157,8 @@ class YouTubeJsScripts {
       }
       if (document.pictureInPictureElement !== video &&
           typeof video.requestPictureInPicture === 'function') {
-        video.requestPictureInPicture();
+        var request = video.requestPictureInPicture();
+        if (request && request.catch) request.catch(function() {});
         return true;
       }
     } catch (e) {}
@@ -189,7 +191,7 @@ class YouTubeJsScripts {
     }
   });
 
-  function updatePlayerStyles() {
+  function keepVideoPipState() {
     try {
       var vids = document.querySelectorAll('video');
       for (var i = 0; i < vids.length; i++) {
@@ -206,83 +208,18 @@ class YouTubeJsScripts {
           v.setAttribute('controlsList', (cl + ' nopip').trim());
         }
       }
-
-      var isRtl = false;
-      try {
-        var doc = document.documentElement;
-        var lang = (doc && (doc.getAttribute('lang') || doc.lang)) || '';
-        var dir = (doc && (doc.getAttribute('dir') || doc.dir)) || '';
-        var loc = window.location ? (window.location.search || window.location.href || '') : '';
-        if (dir === 'rtl' || lang.toLowerCase().indexOf('ar') === 0 || loc.indexOf('hl=ar') !== -1) {
-          isRtl = true;
-        } else {
-          try {
-            if (window.parent && window.parent !== window && window.parent.document) {
-              var pDoc = window.parent.document.documentElement;
-              if (pDoc && (pDoc.dir === 'rtl' || (pDoc.lang && pDoc.lang.toLowerCase().indexOf('ar') === 0))) {
-                isRtl = true;
-              }
-            }
-          } catch (_) {}
-        }
-      } catch (_) {}
-
-      var styleId = 'yt-custom-injected-style';
-      var css = '.ytp-autonav-toggle-button, .ytp-autonav-toggle-button-container, .ytp-autonav-endscreen-button-container, [class*="autonav" i], button[aria-label*="autoplay" i], button[aria-label*="تشغيل تلقائي" i], button[title*="autoplay" i], button[title*="تشغيل تلقائي" i], .ytp-volume-slider, .ytp-volume-slider-handle { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; width: 0 !important; height: 0 !important; } ' +
-        '.ytp-settings-menu, .ytp-popup { max-height: calc(100% - 54px) !important; bottom: 48px !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; overscroll-behavior: contain !important; scrollbar-width: thin !important; } ' +
-        '.ytp-settings-menu .ytp-panel, .ytp-panel { max-height: 100% !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; overscroll-behavior: contain !important; scrollbar-width: thin !important; } ' +
-        '.ytp-settings-menu .ytp-panel-menu, .ytp-panel-menu { max-height: 100% !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; overscroll-behavior: contain !important; scrollbar-width: thin !important; } ' +
-        '.ytp-settings-menu::-webkit-scrollbar, .ytp-panel-menu::-webkit-scrollbar, .ytp-panel::-webkit-scrollbar, .ytp-popup::-webkit-scrollbar { width: 6px !important; display: block !important; } ' +
-        '.ytp-settings-menu::-webkit-scrollbar-thumb, .ytp-panel-menu::-webkit-scrollbar-thumb, .ytp-panel::-webkit-scrollbar-thumb, .ytp-popup::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.5) !important; border-radius: 4px !important; } ' +
-        '.ytp-settings-menu::-webkit-scrollbar-track, .ytp-panel-menu::-webkit-scrollbar-track, .ytp-panel::-webkit-scrollbar-track, .ytp-popup::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25) !important; }';
-
-      var nodes = document.querySelectorAll('button, a, div[role="button"], [role="button"], .ytp-button');
-      for (var b = 0; b < nodes.length; b++) {
-        var n = nodes[b];
-        var rawHtml = '';
-        try { rawHtml = (n.outerHTML || '').toLowerCase(); } catch(_) {}
-        var label = ((n.getAttribute('aria-label') || '') + ' ' + (n.getAttribute('title') || '') + ' ' + (n.getAttribute('data-tooltip-target-id') || '') + ' ' + (n.getAttribute('data-title-no-tooltip') || '') + ' ' + (typeof n.className === 'string' ? n.className : '')).toLowerCase();
-        var shouldHide = (
-          label.indexOf('autonav') !== -1 ||
-          label.indexOf('autoplay') !== -1 ||
-          label.indexOf('تشغيل تلقائي') !== -1 ||
-          rawHtml.indexOf('autonav') !== -1
-        );
-
-        if (shouldHide) {
-          n.style.setProperty('display', 'none', 'important');
-          n.style.setProperty('opacity', '0', 'important');
-          n.style.setProperty('visibility', 'hidden', 'important');
-          n.style.setProperty('pointer-events', 'none', 'important');
-          n.style.setProperty('width', '0', 'important');
-          n.style.setProperty('height', '0', 'important');
-        }
-      }
-
-      if (isRtl) {
-        css += ' .ytp-progress-bar-container, .ytp-progress-bar { transform: scaleX(-1) !important; }';
-      }
-
-      if (!existing) {
-        var st = document.createElement('style');
-        st.id = styleId;
-        st.textContent = css;
-        (document.head || document.documentElement).appendChild(st);
-      } else if (existing.textContent !== css) {
-        existing.textContent = css;
-      }
     } catch(e) {}
   }
   if (!isEmbedPlayerDocument()) return;
-  updatePlayerStyles();
+  keepVideoPipState();
   if (window.MutationObserver) {
-    new MutationObserver(updatePlayerStyles).observe(document.documentElement || document.body, {
+    new MutationObserver(keepVideoPipState).observe(document.documentElement || document.body, {
       childList: true,
       subtree: true
     });
   }
-  window.addEventListener('load', updatePlayerStyles);
-  setInterval(updatePlayerStyles, 600);
+  window.addEventListener('load', keepVideoPipState);
+  setInterval(keepVideoPipState, 600);
 
   try {
     var lastActivityTime = 0;
@@ -463,9 +400,6 @@ class YouTubeJsScripts {
           rtl: rtl || fullscreenOnLeft
         };
         postAnchor(anchor);
-        if (btn && btn.ownerDocument === document) {
-          btn.style.setProperty('display', 'none', 'important');
-        }
       } catch (e) {}
     }
     function isFullscreenControl(el) {

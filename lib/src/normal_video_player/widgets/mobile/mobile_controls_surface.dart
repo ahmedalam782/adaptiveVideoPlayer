@@ -12,6 +12,7 @@ class MobileControlsSurface extends StatelessWidget {
   final VideoPlayerController controller;
   final bool isFullScreen;
   final bool isLive;
+  final String? viewerCount;
   final bool screenLocked;
   final bool isRtl;
   final bool showAudioSubtitles;
@@ -65,6 +66,7 @@ class MobileControlsSurface extends StatelessWidget {
     required this.screenLocked,
     required this.isRtl,
     this.isLive = false,
+    this.viewerCount,
     this.showAudioSubtitles = false,
     this.showEpisodes = false,
     this.showSpeed = false,
@@ -152,6 +154,7 @@ class MobileControlsSurface extends StatelessWidget {
       controller: controller,
       isFullScreen: isFullScreen,
       isLive: isLive,
+      viewerCount: viewerCount,
       styling: styling,
       messages: messages,
       visibility: visibility,
@@ -163,6 +166,8 @@ class MobileControlsSurface extends StatelessWidget {
       episodes: episodes,
       audioTracks: audioTracks,
       subtitles: subtitles,
+      qualities: qualities,
+      currentQuality: currentQuality,
       dragPosition: dragPosition,
       brightnessListenable: brightnessListenable,
       onDragChanged: onDragChanged,

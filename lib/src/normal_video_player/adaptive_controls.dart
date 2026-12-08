@@ -1,13 +1,19 @@
+import 'dart:async';
+import 'package:flutter/services.dart';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/constants/player_events.dart';
+import '../core/utils/player_rules.dart';
 import '../youtube_player/models/youtube_player_config.dart';
 import 'mixins/adaptive_player_gestures_mixin.dart';
 import 'mixins/adaptive_player_subtitles_sync_mixin.dart';
 import 'mixins/adaptive_player_visibility_mixin.dart';
 import 'models/video_config.dart';
+import 'utils/open_menu_registry.dart';
+import 'utils/initialized_registry.dart';
 import 'utils/adaptive_player_keyboard_handler.dart';
 import 'utils/subtitle_parser.dart';
 import 'utils/video_player_web_safe.dart';
@@ -19,6 +25,7 @@ import 'widgets/adaptive_seek_feedback_overlay.dart';
 import 'widgets/adaptive_subtitle_layer.dart';
 import 'widgets/adaptive_video_surface.dart';
 import 'widgets/adaptive_volume_hud_overlay.dart';
+import '../core/widgets/player_glyphs.dart';
 
 export 'widgets/adaptive_controls_layer.dart';
 
@@ -103,7 +110,11 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
         AdaptivePlayerSubtitlesSyncMixin {
   final FocusNode _focusNode = FocusNode();
   final ValueNotifier<double> _brightness = ValueNotifier<double>(1);
-  bool _videoEndedEventSent = false;
+
+  // Kept per video, not per widget: fullscreen and the mini player build the
+  // controls again for a video that was already reported.
+  static final Expando<bool> _endedSent = Expando<bool>();
+  static final Expando<double> _speed = Expando<double>();
   bool _screenLocked = false;
   bool _creditsPromptDismissed = false;
 
@@ -114,24 +125,64 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
         isFullScreen: widget.isFullScreen,
         onTogglePlay: _togglePlay,
         onSeek: (dir) => triggerSeekFeedback(dir, startHideTimer),
+        onSeeked: reportSkip,
+        skipDuration:
+            widget.visibility?.skipDuration ?? const Duration(seconds: 10),
         onVolumeChanged: showVolumeFeedback,
         onEnterFullscreen: widget.onEnterFullscreen,
         onExitFullscreen: widget.onExitFullscreen,
-        textDirection:
-            widget.messages?.resolveTextDirection(context) ??
-            Directionality.of(context),
+        // The arrows follow the timeline, which runs left to right unless the
+        // developer mirrors it.
+        textDirection: (widget.playback?.mirrorProgressBarInRtl ?? false)
+            ? widget.messages?.resolveTextDirection(context) ??
+                  Directionality.of(context)
+            : TextDirection.ltr,
       );
+
+  /// Counts up to ask the controls to close their open menus.
+  final ValueNotifier<int> _closeMenus = ValueNotifier<int>(0);
+
+  void _askMenusToClose() => _closeMenus.value++;
+
+  /// No settings button when there is nothing to put in its menu.
+  PlayerVisibilityConfig? get _visibility {
+    final visibility = widget.visibility ?? const PlayerVisibilityConfig();
+    final hasMenu =
+        (visibility.showQualitySetting &&
+            (widget.qualities?.isNotEmpty ?? false)) ||
+        (visibility.showSubtitlesSetting &&
+            (widget.subtitles?.isNotEmpty ?? false));
+    return hasMenu
+        ? widget.visibility
+        : visibility.copyWith(showSettingsButton: false);
+  }
 
   @override
   void initState() {
     super.initState();
     startHideTimer();
 
+    _speed[widget.controller] ??= widget.controller.value.playbackSpeed;
     widget.controller.addListener(_videoListener);
+    _reportInitialized();
+    _showCurrentSubtitle();
+  }
+
+  /// A paused video does not tick, so the line under the current position is
+  /// read here when these controls appear or the subtitle file changes.
+  void _showCurrentSubtitle() {
+    if (!widget.isLive) updateSubtitle(widget.controller.value.position);
+  }
+
+  void _reportInitialized() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
+      if (mounted && initializedReported[widget.controller] != true) {
+        initializedReported[widget.controller] = true;
         widget.onAnalyticsEvent?.call('video_initialized', {
-          'duration': widget.controller.value.duration.inSeconds,
+          'duration': eventDurationSeconds(
+            widget.controller.value.duration,
+            isLive: widget.isLive,
+          ),
         });
       }
     });
@@ -236,7 +287,24 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
     }
   }
 
+  /// Watched on the video itself, so every speed menu is covered.
+  void _reportSpeedChange() {
+    final speed = widget.controller.value.playbackSpeed;
+    final seen = _speed[widget.controller];
+    if (seen == speed ||
+        AdaptivePlayerGesturesMixin.heldAt2x[widget.controller] == true) {
+      return;
+    }
+    _speed[widget.controller] = speed;
+    if (seen != null) {
+      widget.onAnalyticsEvent?.call(PlayerEvents.speedChanged, {
+        PlayerEvents.paramSpeed: speed,
+      });
+    }
+  }
+
   void _videoListener() {
+    _reportSpeedChange();
     if (widget.isLive) return;
     final position = widget.controller.value.position;
     final duration = widget.controller.value.duration;
@@ -248,12 +316,12 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
     }
 
     if (position >= duration && duration.inMilliseconds > 0) {
-      if (!_videoEndedEventSent) {
-        _videoEndedEventSent = true;
+      if (_endedSent[widget.controller] != true) {
+        _endedSent[widget.controller] = true;
         widget.onAnalyticsEvent?.call('video_ended', {});
       }
     } else {
-      _videoEndedEventSent = false;
+      _endedSent[widget.controller] = false;
     }
 
     updateSubtitle(position);
@@ -269,18 +337,32 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
       try {
         widget.controller.addListener(_videoListener);
       } catch (_) {}
-      _videoEndedEventSent = false;
+      _speed[widget.controller] ??= widget.controller.value.playbackSpeed;
+      _reportInitialized();
+    }
+    if (oldWidget.controller != widget.controller ||
+        oldWidget.parsedSubtitles != widget.parsedSubtitles) {
+      _showCurrentSubtitle();
     }
   }
 
   @override
   void dispose() {
+    // These controls can go away with a menu still open.
+    final menu = openMenuOf(widget.controller);
+    final ours = _askMenusToClose;
+    if (menu.value == ours) {
+      scheduleMicrotask(() {
+        if (menu.value == ours) menu.value = null;
+      });
+    }
     try {
       widget.controller.removeListener(_videoListener);
     } catch (_) {}
     disposeVisibilityTimer();
     disposeGesturesTimers();
     _focusNode.dispose();
+    _closeMenus.dispose();
     _brightness.dispose();
     super.dispose();
   }
@@ -299,6 +381,11 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
       Size(constraints.maxWidth, constraints.maxHeight),
     );
     final mobileChrome = tier == PlayerSurfaceTier.phone;
+    final compactSubtitles =
+        mobileChrome &&
+        controlsVisible &&
+        widget.showControls &&
+        constraints.maxHeight < 300;
     final videoFit = widget.styling?.videoFit ?? BoxFit.contain;
     final isCover = videoFit == BoxFit.cover || videoFit == BoxFit.fill;
 
@@ -343,6 +430,11 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
 
           // Visual feedback overlay for Double-Tap seeking (+10s, +20s, +30s...)
           AdaptiveSeekFeedbackOverlay(
+            mirrored:
+                (widget.playback?.mirrorProgressBarInRtl ?? false) &&
+                (widget.messages?.resolveTextDirection(context) ??
+                        Directionality.of(context)) ==
+                    TextDirection.rtl,
             seekDirection: seekDirection,
             seekSeconds: seekSeconds,
             styling: widget.styling,
@@ -381,7 +473,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
+                      const PlayerGlyphIcon(
                         Icons.fast_forward_rounded,
                         color: Colors.white,
                         size: 16,
@@ -400,7 +492,12 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
             isFullScreen: widget.isFullScreen,
             subtitleBuilder: widget.subtitleBuilder,
             styling: widget.styling,
-            controlsBottomInset: mobileChrome ? 132 : null,
+            // With chapters, subtitles also clear the chapter chip.
+            compact: compactSubtitles,
+            tiny: constraints.maxWidth < 300,
+            controlsBottomInset: mobileChrome
+                ? (compactSubtitles ? 54 : 68)
+                : ((widget.chapters?.isNotEmpty ?? false) ? 128 : null),
           ),
 
           if (widget.showControls)
@@ -438,7 +535,8 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                               isFullScreen: widget.isFullScreen,
                               styling: widget.styling,
                               messages: widget.messages,
-                              visibility: widget.visibility,
+                              visibility: _visibility,
+                              closeMenus: _closeMenus,
                               playback: widget.playback,
                               onAnalyticsEvent: widget.onAnalyticsEvent,
                               qualities: widget.qualities,
@@ -484,6 +582,9 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                               },
                               onControlsPinnedChanged: (pinned) {
                                 holdControlsOpen = pinned;
+                                openMenuOf(widget.controller).value = pinned
+                                    ? _askMenusToClose
+                                    : null;
                                 if (pinned) {
                                   hideTimer?.cancel();
                                   if (!controlsVisible) {
@@ -554,6 +655,13 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
       autofocus: true,
       onKeyEvent: (node, event) {
         if (_screenLocked) return KeyEventResult.handled;
+        // Escape closes an open menu before it leaves fullscreen.
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.escape &&
+            holdControlsOpen) {
+          _closeMenus.value++;
+          return KeyEventResult.handled;
+        }
         return _keyboardHandler.handleKeyEvent(node, event);
       },
       child: MouseRegion(

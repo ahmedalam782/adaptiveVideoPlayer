@@ -7,15 +7,15 @@ void main() {
     test('creates PlayerStyleConfig with default values', () {
       const config = PlayerStyleConfig();
 
-      expect(config.progressBarPlayedColor, Colors.red);
-      expect(config.progressBarHandleColor, Colors.redAccent);
-      expect(config.loadingIndicatorColor, const Color(0xFFFF0000));
-      expect(config.errorIconColor, const Color(0xFFFF0000));
+      expect(config.progressBarPlayedColor, const Color(0xFF4D8DFF));
+      expect(config.progressBarHandleColor, Colors.white);
+      expect(config.loadingIndicatorColor, Colors.white);
+      expect(config.errorIconColor, Colors.white);
       expect(config.iconColor, Colors.white);
       expect(config.textColor, Colors.white);
-      expect(config.backgroundColor, const Color(0xFF1D1D1D));
-      expect(config.settingsBackgroundColor, const Color(0xFF1D1D1D));
-      expect(config.settingItemBackgroundColor, const Color(0xFF0D0D0D));
+      expect(config.backgroundColor, const Color(0xFF12151D));
+      expect(config.settingsBackgroundColor, const Color(0xFF12151D));
+      expect(config.settingItemBackgroundColor, const Color(0xFF0E1118));
       expect(config.switchInactiveThumbColor, isNull);
       expect(config.switchInactiveTrackColor, isNull);
       expect(config.timeTextStyle, isNull);

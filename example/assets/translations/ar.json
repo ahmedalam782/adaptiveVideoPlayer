@@ -31,6 +31,7 @@
   "back": "رجوع",
   "volume": "مستوى الصوت",
   "invalid_youtube_url": "رابط يوتيوب غير صالح",
+  "retry": "إعادة المحاولة",
   "video_load_failed": "فشل تحميل الفيديو",
   "video_unavailable": "الفيديو غير متاح",
   "video_not_compatible": "تنسيق الفيديو غير متوافق",

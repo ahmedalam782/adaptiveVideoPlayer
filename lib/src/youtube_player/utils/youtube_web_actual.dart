@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
 import 'package:web/web.dart' as web;
@@ -178,4 +179,64 @@ void listenToYoutubeWebMessages(
       }.toJS,
     );
   } catch (_) {}
+}
+
+/// Reports the player state of the iframe named by [viewId], which may change.
+///
+/// Returns a function that stops watching.
+VoidCallback watchYoutubeWebState(
+  String? Function() viewId,
+  void Function({int? playerState, double? currentTime, double? duration})
+  onState,
+) {
+  String? connected;
+  String? asked;
+  var attempts = 0;
+
+  final listener = (web.MessageEvent event) {
+    try {
+      if (!event.origin.contains('youtube.com')) return;
+      final data = event.data.dartify();
+      if (data is! String || !data.startsWith('{')) return;
+      final map = jsonDecode(data) as Map<String, dynamic>;
+      final id = viewId();
+      // YouTube sends back the id given in the "listening" message.
+      if (id == null || map['id'] != id) return;
+      connected = id;
+      final info = map['info'];
+      if (map['event'] == 'onStateChange' && info is num) {
+        onState(playerState: info.toInt());
+      } else if (info is Map) {
+        onState(
+          playerState: (info['playerState'] as num?)?.toInt(),
+          currentTime: (info['currentTime'] as num?)?.toDouble(),
+          duration: (info['duration'] as num?)?.toDouble(),
+        );
+      }
+    } catch (_) {}
+  }.toJS;
+  web.window.addEventListener('message', listener);
+
+  // The iframe only sends its state to a page that says it is listening.
+  final handshake = Timer.periodic(const Duration(milliseconds: 500), (_) {
+    final id = viewId();
+    if (id == null || id == connected) return;
+    if (id != asked) {
+      asked = id;
+      attempts = 0;
+    }
+    if (attempts >= 60) return;
+    final frame = _findIframeElement(id)?.contentWindow;
+    if (frame == null) return;
+    attempts++;
+    frame.postMessage(
+      jsonEncode({'event': 'listening', 'id': id, 'channel': 'widget'}).toJS,
+      '*'.toJS,
+    );
+  });
+
+  return () {
+    handshake.cancel();
+    web.window.removeEventListener('message', listener);
+  };
 }

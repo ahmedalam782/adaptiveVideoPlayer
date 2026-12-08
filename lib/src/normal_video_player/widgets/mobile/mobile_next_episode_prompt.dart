@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import '../../../core/widgets/player_glyphs.dart';
+import '../../../core/widgets/player_tokens.dart';
 
 /// Phone end-of-episode actions: next episode and watch credits.
 class MobileNextEpisodePrompt extends StatelessWidget {
@@ -25,14 +27,14 @@ class MobileNextEpisodePrompt extends StatelessWidget {
           FilledButton.icon(
             style: FilledButton.styleFrom(
               backgroundColor: Colors.white,
-              foregroundColor: Colors.black,
+              foregroundColor: PlayerTokens.ink,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             onPressed: onNext,
-            icon: const Icon(Icons.play_arrow_rounded),
+            icon: const PlayerGlyphIcon(Icons.play_arrow_rounded),
             label: Text(
               nextLabel,
               style: const TextStyle(fontWeight: FontWeight.w700),
@@ -41,11 +43,11 @@ class MobileNextEpisodePrompt extends StatelessWidget {
           const SizedBox(width: 8),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF2A2A2A),
+              backgroundColor: PlayerTokens.glass,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             onPressed: onWatchCredits,

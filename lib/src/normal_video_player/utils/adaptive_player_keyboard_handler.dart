@@ -10,6 +10,10 @@ class AdaptivePlayerKeyboardHandler {
   final bool isFullScreen;
   final VoidCallback onTogglePlay;
   final void Function(int direction) onSeek;
+
+  /// Told where the video was sent, so the seek can be reported.
+  final void Function(Duration target, int direction)? onSeeked;
+  final Duration skipDuration;
   final void Function(double volume) onVolumeChanged;
   final VoidCallback? onEnterFullscreen;
   final VoidCallback? onExitFullscreen;
@@ -25,6 +29,8 @@ class AdaptivePlayerKeyboardHandler {
     this.onEnterFullscreen,
     this.onExitFullscreen,
     this.textDirection = TextDirection.ltr,
+    this.onSeeked,
+    this.skipDuration = const Duration(seconds: 10),
   });
 
   KeyEventResult handleKeyEvent(FocusNode node, KeyEvent event) {
@@ -78,16 +84,13 @@ class AdaptivePlayerKeyboardHandler {
   /// Left seeks toward the left end of the timeline, right toward the right end.
   /// In Arabic the start is on the right, so those keys swap.
   void _seek({required bool towardStart}) {
-    final currentPos = controller.value.position;
-    if (towardStart) {
-      final newPos = currentPos - const Duration(seconds: 10);
-      controller.seekTo(newPos.isNegative ? Duration.zero : newPos);
-      onSeek(-1);
-      return;
-    }
     final duration = controller.value.duration;
-    final newPos = currentPos + const Duration(seconds: 10);
-    controller.seekTo(newPos > duration ? duration : newPos);
-    onSeek(1);
+    final offset = towardStart ? -skipDuration : skipDuration;
+    var newPos = controller.value.position + offset;
+    if (newPos > duration) newPos = duration;
+    if (newPos.isNegative) newPos = Duration.zero;
+    controller.seekTo(newPos);
+    onSeek(towardStart ? -1 : 1);
+    onSeeked?.call(newPos, towardStart ? -1 : 1);
   }
 }

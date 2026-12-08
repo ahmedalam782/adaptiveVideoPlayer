@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 
 import '../../youtube_player/models/youtube_player_config.dart';
@@ -11,12 +10,16 @@ class AdaptiveSeekFeedbackOverlay extends StatelessWidget {
   final PlayerStyleConfig? styling;
   final Color? fallbackColor;
 
+  /// True when the controls are mirrored, so forward sits on the left.
+  final bool mirrored;
+
   const AdaptiveSeekFeedbackOverlay({
     super.key,
     required this.seekDirection,
     this.seekSeconds = 10,
     this.styling,
     this.fallbackColor,
+    this.mirrored = false,
   });
 
   @override
@@ -27,139 +30,53 @@ class AdaptiveSeekFeedbackOverlay extends StatelessWidget {
     final textColor = styling?.textColor ?? Colors.white;
     final iconColor = styling?.iconColor ?? Colors.white;
 
+    final onRight = isForward != mirrored;
+    const curve = Radius.elliptical(90, 220);
+
     return Positioned.fill(
       child: IgnorePointer(
-        child: Row(
-          children: [
-            // Left (Backward Seek)
-            Expanded(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                color: !isForward
-                    ? Colors.black.withValues(alpha: 0.25)
-                    : Colors.transparent,
-                child: !isForward
-                    ? Center(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(24),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.45),
-                                borderRadius: BorderRadius.circular(24),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                  width: 1.0,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.30),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Directionality(
-                                textDirection: TextDirection.ltr,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    SeekFeedbackIcon(
-                                      isForward: false,
-                                      iconColor: iconColor,
-                                      configuredIcon:
-                                          styling?.icons.skipBackwardIcon,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '$seekSeconds',
-                                      style: TextStyle(
-                                        color: textColor,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
+        child: Align(
+          alignment: onRight ? Alignment.centerRight : Alignment.centerLeft,
+          child: FractionallySizedBox(
+            widthFactor: 0.38,
+            heightFactor: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.horizontal(
+                  left: onRight ? curve : Radius.zero,
+                  right: onRight ? Radius.zero : curve,
+                ),
+              ),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SeekFeedbackIcon(
+                        isForward: isForward,
+                        iconColor: iconColor,
+                        configuredIcon: isForward
+                            ? styling?.icons.skipForwardIcon
+                            : styling?.icons.skipBackwardIcon,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '$seekSeconds',
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                         ),
-                      )
-                    : null,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-            // Right (Forward Seek)
-            Expanded(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                color: isForward
-                    ? Colors.black.withValues(alpha: 0.25)
-                    : Colors.transparent,
-                child: isForward
-                    ? Center(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(24),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.45),
-                                borderRadius: BorderRadius.circular(24),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                  width: 1.0,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.30),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Directionality(
-                                textDirection: TextDirection.ltr,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    SeekFeedbackIcon(
-                                      isForward: true,
-                                      iconColor: iconColor,
-                                      configuredIcon:
-                                          styling?.icons.skipForwardIcon,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '$seekSeconds',
-                                      style: TextStyle(
-                                        color: textColor,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

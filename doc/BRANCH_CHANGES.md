@@ -17,7 +17,7 @@ Prepared November 7, 2026. Compare `master` (v1.3.3) with `feature/html5-fullscr
 | Capture controls | Native capture controls with web deterrents and fallback handling | Set `preventScreenCapture: true`; behavior depends on the OS and capture method |
 | YouTube | Mobile/desktop WebView with local HTTP origin, browser iframe, PiP overlays and live UI | Pass a YouTube URL through `VideoConfig`; complete native setup |
 | Integration | Unified config, adapters, lifecycle mixins and native Android/iOS plugin code | Import the public library; use `VideoConfig.copyWith` for updates |
-| Example | Studio/showcase screens, stream catalog and translation assets | Run the example and select a demo source |
+| Example | One page per case, sample media and translation assets | Run the example and open a case |
 
 These are changes across the entire branch since v1.3.3, including the 2.0.0 and 2.0.1 changelog entries. They are not all newly introduced in the 2.0.1 patch.
 

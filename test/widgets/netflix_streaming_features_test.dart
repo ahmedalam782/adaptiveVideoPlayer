@@ -359,7 +359,7 @@ void main() {
         expect(find.byIcon(Icons.skip_next_rounded), findsOneWidget);
         expect(find.byIcon(Icons.video_library_outlined), findsOneWidget);
         expect(find.byIcon(Icons.subtitles_outlined), findsOneWidget);
-        expect(find.byIcon(Icons.speed_rounded), findsOneWidget);
+        expect(find.text('1x'), findsOneWidget);
         expect(find.text('Inline Title Episode 6'), findsOneWidget);
 
         // Tap buttons
@@ -372,7 +372,7 @@ void main() {
         await tester.tap(find.byIcon(Icons.subtitles_outlined));
         expect(audioSubsTapped, isTrue);
 
-        await tester.tap(find.byIcon(Icons.speed_rounded));
+        await tester.tap(find.text('1x'));
         expect(speedTapped, isTrue);
       },
     );

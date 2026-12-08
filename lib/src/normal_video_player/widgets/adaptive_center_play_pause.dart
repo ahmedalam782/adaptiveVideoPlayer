@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_tokens.dart';
 import '../../core/constants/player_events.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../utils/video_player_web_safe.dart';
@@ -27,10 +28,10 @@ class AdaptiveCenterPlayPause extends StatelessWidget {
       valueListenable: controller,
       builder: (context, VideoPlayerValue value, child) {
         final isPlaying = value.isPlaying;
-        final buttonSize = isFullScreen ? 72.0 : 60.0;
-        final iconSize = isFullScreen ? 36.0 : 30.0;
+        final buttonSize = isFullScreen ? 76.0 : 64.0;
+        final iconSize = isFullScreen ? 32.0 : 28.0;
         final buttonColor = styling?.centerButtonColor ?? Colors.white;
-        final glyphColor = styling?.centerIconColor ?? const Color(0xFF1E88E5);
+        final glyphColor = styling?.centerIconColor ?? PlayerTokens.ink;
 
         return Material(
           color: Colors.transparent,

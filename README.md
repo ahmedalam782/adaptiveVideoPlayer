@@ -10,30 +10,15 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 
 ---
 
-## 🎉 What's New in the v2.0.4 release candidate
+## 🎉 What's New in 2.1.0
 
-This branch prepares a follow-up release that migrates to `package:material_ui` (fixing the `flutter/material.dart` deprecation lints) and requires Flutter 3.47+. It also carries the 2.0.3 WebAssembly import fixes and Android Kotlin Gradle configuration. The package score is calculated by pub.dev after publication; the current published v2.0.2 score is **150/160**. See the [release verification notes](doc/VERIFICATION.md) for checks and remaining limits.
+- **New look:** one glass control bar on desktop and tablet, a matching phone layout, and a new rounded icon set. Your own icons, colors, texts and controls still replace any of it.
+- **Switch videos in place:** pass a new `videoUrl` and the same player plays it, staying in fullscreen.
+- **Analytics for YouTube too:** `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events.
+- **Many fixes** on Android, Windows and web: picture-in-picture, fullscreen, the Back button, Arabic layout, subtitles, network errors and players left running after you leave the page.
+- **Check before you upgrade:** the control bar is now `BottomBarLayout.inline`, media controls stay left to right in Arabic, and `video_initialized` can send a `null` duration.
 
-### 🤖 Android Built-in Kotlin
-- Uses `kotlin.compilerOptions` with JVM 17 and removes legacy Kotlin plugin configuration flagged by pub.dev.
-
-### 🖼️ Universal Auto Picture-in-Picture (v2.0.1)
-- **Seamless PiP across ALL platforms** when minimizing or backgrounding during active playback
-- **Android 12+**: Native auto-enter with `setAutoEnterEnabled(true)`
-- **iOS 14.2+**: Inline auto-PiP with `AVPictureInPictureController`
-- **Windows & macOS**: Always-on-top floating window (380×214) at bottom-right
-- **Web (Chrome 120+/Edge)**: HTML5 `autopictureinpicture` with `MutationObserver` sync
-- **Linux**: In-app floating mini-player overlay
-
-### 🌐 HTML5 Browser Fullscreen (v2.0.1)
-- True native browser fullscreen API on web with seamless enter/exit transitions
-
-### 📊 Verification
-- **260 unit tests** — all pass
-- **0** static analysis warnings
-- Platform behavior varies; see the [six platform designs](#designs-for-all-six-platforms) and platform-specific setup notes below.
-
-[See full CHANGELOG →](CHANGELOG.md)
+[Full CHANGELOG →](CHANGELOG.md) · [What was tested and how →](doc/TEST_REPORT.md)
 
 ---
 
@@ -53,32 +38,68 @@ AdaptiveVideoPlayer(
 
 ---
 
-## Explore the preview
+## 📸 Screenshots
 
-Use the [example application](example/lib/main.dart) to inspect the implemented controls. The images below are concept designs; use real device recordings to confirm behavior before release. See the [release verification notes](doc/VERIFICATION.md) for checks and limitations.
+Real screenshots of the [example app](example/lib/main.dart). Each example page sends only the data for its case, so what you see is what you get when you send the same data.
 
-[![Adaptive Video Player v2.0.3 cross-platform branch preview concept](assets/release/v2-3-branch-preview.png)](assets/release/v2-3-branch-preview.png)
+### What you send, what you get
 
-### Designs for all six platforms
+| You send in `VideoConfig` | The player shows |
+|---|---|
+| `videoUrl` only | Play, seek, speed, mute, fullscreen and picture-in-picture |
+| `title` | The title over the video |
+| `qualities` | A quality picker |
+| `subtitles` | A subtitle (CC) button and the lines over the video |
+| `chapters` | A segmented progress bar and the chapter name |
+| `episodes` | An episode list, and a next button when there is a next one |
+| `audioTracks` | An audio language picker (switching the sound is your code) |
+| `isLive` and `viewerCount` | A LIVE badge and the viewer count |
 
-These AI-generated concept designs illustrate the branch experience. Click any image to view the full-size design. They are not screenshots or evidence of platform testing.
+### Web
 
-| Android | iOS |
+| Player with subtitles | Course with chapters |
 |:---:|:---:|
-| [![Android player concept with touch controls, chapters and PiP](assets/release/v2-android-preview.png)](assets/release/v2-android-preview.png) | [![iOS phone and tablet concept with audio, subtitles and PiP](assets/release/v2-ios-preview.png)](assets/release/v2-ios-preview.png) |
-| Touch controls · Chapters · Picture-in-Picture | Audio and subtitles · Inline playback · Picture-in-Picture |
+| ![Web player with subtitles and the control bar](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-player.jpg) | ![Web course page with a segmented progress bar](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-course.jpg) |
 
-| Windows | macOS |
+| Episodes | Settings |
 |:---:|:---:|
-| [![Windows player concept with desktop fullscreen and floating PiP](assets/release/v2-windows-preview.png)](assets/release/v2-windows-preview.png) | [![macOS player concept with chapters, speed and host window integration](assets/release/v2-macos-preview.png)](assets/release/v2-macos-preview.png) |
-| Desktop fullscreen · Floating PiP · Keyboard controls | Desktop playback · Chapters and speed · Host setup required |
+| ![Web episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-episodes.jpg) | ![Web quality and subtitle menu](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-settings.jpg) |
 
-| Linux | Web |
+| Arabic |
+|:---:|
+| ![Web player in Arabic with media controls left to right](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-arabic.jpg) |
+
+### Windows
+
+| Player and timeline | Course with chapters |
 |:---:|:---:|
-| [![Linux player concept with an in-app mini-player and episode navigation](assets/release/v2-linux-preview.png)](assets/release/v2-linux-preview.png) | [![Web browser player concept with fullscreen, chapter scrubbing and subtitles](assets/release/v2-web-preview.png)](assets/release/v2-web-preview.png) |
-| Desktop playback · In-app mini-player · Episodes | Browser fullscreen · Chapter scrubbing · Quality and subtitles |
+| ![Windows player with subtitles and the control bar](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-player.jpg) | ![Windows course page with chapters](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-course.jpg) |
 
-Linux's mini-player stays inside the app. macOS desktop window services require host integration. Web fullscreen and PiP depend on browser support and activation rules. [Generation prompts and asset details](doc/PLATFORM_DESIGNS.md).
+| Settings | Lessons |
+|:---:|:---:|
+| ![Windows quality and subtitle menu](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-settings.jpg) | ![Windows lesson list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-episodes.jpg) |
+
+| Fullscreen |
+|:---:|
+| ![Windows fullscreen player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-fullscreen.jpg) |
+
+### Android
+
+| Player | Chapters | Next episode |
+|:---:|:---:|:---:|
+| ![Android player with subtitles](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-player.jpg) | ![Android course with chapters](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-course.jpg) | ![Android next episode prompt](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-next.jpg) |
+
+| Arabic | Picture-in-Picture |
+|:---:|:---:|
+| ![Android series page in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-arabic.jpg) | ![Android picture-in-picture over the home screen](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-pip.jpg) |
+
+| Fullscreen | Settings |
+|:---:|:---:|
+| ![Android fullscreen player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-fullscreen.jpg) | ![Android settings sheet in fullscreen](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-settings.jpg) |
+
+iOS and macOS screenshots are not captured yet, and 2.1.0 has not been run on iOS, macOS or Linux. See the [iOS and macOS checklist](doc/IOS_MACOS_HANDOFF.md).
+
+Video frames: *Sintel*, © Blender Foundation, [durian.blender.org](https://durian.blender.org), CC BY 3.0.
 
 ---
 
@@ -87,7 +108,7 @@ Linux's mini-player stays inside the app. macOS desktop window services require 
 ### 🎬 Adaptive Video Player Engine
 - **Smart Source Detection** — Automatically differentiates YouTube (video IDs, short URLs, embeds) from direct streams (MP4, HLS, DASH).
 - **Single Widget API** — Just drop `AdaptiveVideoPlayer(config: VideoConfig(...))` anywhere.
-- **Cross-Platform Parity** — Unified design and controls across Android, iOS, Windows, macOS, Linux, and Web.
+- **One Look** — A phone layout and a desktop/tablet layout that share the same icons and colors.
 
 ### 🛡️ Anti-Screen Capture Shield (`preventScreenCapture: true`)
 - **OS-Level Privacy** — Asks the OS to render the window black during screenshots or screen recordings where the platform supports it (Android, iOS, Windows). Web uses best-effort DOM deterrents; macOS and Linux fall back safely without protection. No client-side shield can stop a camera pointed at the screen.
@@ -97,14 +118,14 @@ Linux's mini-player stays inside the app. macOS desktop window services require 
 
 ### 📺 YouTube Player with Unified Native Architecture
 - **Error 150/153 Bypass** — Serves embedded player via localized `http://localhost` origin for unrestricted embedding.
-- **Unified Controls Pill** — Single clean control pill `[ ⧉ PiP | ⛶ Fullscreen ]` with auto-fading timer and no duplicate fullscreen icons.
+- **YouTube's Own Controls** — YouTube videos keep YouTube's controls, including its fullscreen button, so they stay up to date. Picture-in-picture starts when you leave the app.
 - **Picture-in-Picture (PiP)** — Android native PiP with notification actions, Windows always-on-top window (`HWND_TOPMOST`), and in-app draggable miniplayer.
 - **Live Stream Ready** — Automatic `LIVE` indicator, viewer count, and live sync.
 - **Custom Gestures** — Double-tap seek (±10s, ±20s, ±30s) and touch-to-reveal overlay.
 
 ### 🎞️ Normal Video Player (HLS, DASH, MP4, Offline Bytes)
-- **YouTube Capsule/Pill Controls** — Modern circular `-10s`, `Play/Pause`, `+10s` pills, hover-expanding Volume slider, and Time + Chapter pill.
-- **Timeline Hover & Scrub Timestamp Pill** — Shows active chapter title and preview timestamp above the cursor/thumb with track expansion.
+- **One Control Bar** — Play, `-10s`, `+10s`, time, timeline, volume, speed, quality, subtitles, PiP and fullscreen on desktop and tablet; large center buttons on phones.
+- **Timeline Preview** — A thumbnail (network videos), the time and the chapter title above the cursor or thumb.
 - **Video Chapters (`VideoChapter`)** — Segmented progress bar with chapter gap markers and active chapter indicators.
 - **Hold-to-2x Speed Gesture (`2x ⏩`)** — Long-press anywhere on the video to boost playback to `2.0x` and release to restore.
 - **Speed Stepper Popup (`AdaptiveSpeedStepperPopup`)** — Granular speed steps (`0.25x`, `0.5x`, `0.75x`, `1.0x`, `1.25x`, `1.5x`, `1.75x`, `2.0x`).
@@ -121,8 +142,8 @@ Linux's mini-player stays inside the app. macOS desktop window services require 
 
 | Platform | YouTube Engine | Direct Video Engine | Notes |
 |---|---|---|---|
-| **Android / iOS** | `flutter_inappwebview` via localhost | `video_player` | Native InAppWebView with local origin server, bypasses Error 150/153, full controls & PiP |
-| **Windows** | `flutter_inappwebview` via localhost | `video_player_win` | Native Win32 borderless fullscreen & always-on-top PiP window |
+| **Android / iOS** | `flutter_inappwebview` via localhost | `video_player` | Native InAppWebView with local origin server, bypasses Error 150/153, PiP |
+| **Windows** | `flutter_inappwebview` via localhost | `video_player_media_kit` after `ensureInitialized()`, otherwise `video_player_win` | Native Win32 borderless fullscreen & always-on-top PiP window |
 | **macOS** | `flutter_inappwebview` via localhost | `video_player` | Native AVFoundation playback |
 | **Linux** | `flutter_inappwebview` via localhost | `video_player_media_kit` | Initialized via `AdaptiveVideoPlayerPlatform.ensureInitialized()` |
 | **Web** | HTML iframe | `video_player` | HTML5 Fullscreen, native browser PiP, WASM-ready |
@@ -138,7 +159,6 @@ Linux's mini-player stays inside the app. macOS desktop window services require 
 | 🎯 Universal Player (YouTube + Direct Streams) | ✅ | ❌ | ❌ | ❌ |
 | 🛡️ Anti-Screen Capture Shield (OS-level where supported) | ✅ | ❌ | ❌ | ❌ |
 | 🪟 Full Desktop Support (Windows, macOS, Linux) | ✅ | ❌ | ⚠️ | ⚠️ |
-| 🎛️ YouTube-Style Capsule Pill Controls | ✅ | ❌ | ❌ | ❌ |
 | ⏱️ Timeline Chapter Scrubbing & Tooltip | ✅ | ❌ | ❌ | ❌ |
 | ⏩ Hold-to-2x Speed Boost (`2x ⏩`) | ✅ | ❌ | ❌ | ❌ |
 | 📺 Native & In-App Picture-in-Picture (PiP) | ✅ | ❌ | ❌ | ❌ |
@@ -157,7 +177,52 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  adaptive_video_player: ^1.3.3 # Published baseline; use the Git dependency above for this preview.
+  adaptive_video_player: ^2.1.0
+```
+
+Until 2.1.0 appears on [pub.dev](https://pub.dev/packages/adaptive_video_player), depend on the repository:
+
+```yaml
+dependencies:
+  adaptive_video_player:
+    git:
+      url: https://github.com/ahmedalam782/vidoes_player.git
+      ref: master
+```
+
+On Windows and Linux, call `AdaptiveVideoPlayerPlatform.ensureInitialized()` in `main()` before `runApp()`.
+
+### 🌍 Apps in Arabic or another non-English language
+
+The player is built on [`material_ui`](https://pub.dev/packages/material_ui), which has its own Material strings. Flutter's `flutter_localizations` delegates do not cover them, so an app in Arabic (or any other non-English locale) fails with `No MaterialLocalizations found` until you add the `material_ui` delegates.
+
+Add `material_ui` to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  material_ui: ^1.11.1
+```
+
+Then register its delegates on your app:
+
+```dart
+import 'package:material_ui/material_ui.dart';
+
+MaterialApp(
+  locale: const Locale('ar'),
+  supportedLocales: const [Locale('en'), Locale('ar')],
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  home: const MyHomePage(),
+);
+```
+
+If you already have your own delegates (for example from `easy_localization`), keep them and add these after:
+
+```dart
+localizationsDelegates: [
+  ...context.localizationDelegates,
+  ...GlobalMaterialLocalizations.delegates,
+],
 ```
 
 ## 🔒 Platform Permissions & Setup
@@ -455,7 +520,49 @@ AdaptiveVideoPlayer(
 );
 ```
 
-### 6. Anti-Screen Capture Shield & Offline Disk Cache
+### 6. Series: Episodes and Audio Tracks
+
+Your app holds the current episode and passes the new `videoUrl`; the player switches in place.
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: episode.videoUrl!,
+    title: episode.title,
+    episodes: episodes, // List<VideoEpisode>
+    currentEpisode: episode,
+    onEpisodeSelected: (picked) => setState(() => episode = picked),
+    audioTracks: const [
+      AudioTrack(id: 'ar', label: 'العربية'),
+      AudioTrack(id: 'en', label: 'English'),
+    ],
+    onAudioTrackSelected: (track) {
+      // The player reports the choice. Switching the sound is your code.
+    },
+  ),
+);
+```
+
+### 7. Listen to the Player
+
+The package has no backend. Values go in, callbacks come out.
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    onAnalyticsEvent: (event, data) {
+      // video_initialized, video_played, video_paused, video_ended,
+      // video_seek, speed_changed, quality_changed, subtitle_changed,
+      // settings_opened, mini_player_opened, mini_player_closed
+    },
+  ),
+);
+```
+
+YouTube videos send only `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events.
+
+### 8. Anti-Screen Capture Shield & Offline Disk Cache
 ```dart
 AdaptiveVideoPlayer(
   config: VideoConfig(
@@ -491,6 +598,20 @@ AdaptiveVideoPlayer(
 | `enableCache` | `bool` | `false` | Enables disk caching for network videos via `CachedVideoPlayerPlus` |
 | `preventScreenCapture` | `bool` | `false` | When true, renders video/window black in screenshots & screen recordings (DRM/privacy shield) |
 | `onAnalyticsEvent` | `void Function(String, Map<String, dynamic>)?` | `null` | External analytics hook |
+| `title` | `String?` | `null` | Title shown over the video |
+| `aspectRatio` | `double?` | `null` | Forces an aspect ratio |
+| `episodes` | `List<VideoEpisode>?` | `null` | Episode or lesson list |
+| `currentEpisode` | `VideoEpisode?` | `null` | The one playing now |
+| `onEpisodeSelected` | `void Function(VideoEpisode)?` | `null` | The viewer picked an episode |
+| `onNextEpisode` | `VoidCallback?` | `null` | The next button was pressed |
+| `audioTracks` | `List<AudioTrack>?` | `null` | Audio languages to offer |
+| `currentAudioTrack` | `AudioTrack?` | `null` | The selected audio track |
+| `onAudioTrackSelected` | `void Function(AudioTrack)?` | `null` | The viewer picked an audio track |
+| `loadingBuilder` | `Widget Function(BuildContext)?` | `null` | Your own loading view |
+| `errorBuilder` | `Widget Function(BuildContext, String)?` | `null` | Your own error view |
+| `volumeFeedbackBuilder` | `VolumeFeedbackBuilder?` | `null` | Your own volume indicator |
+| `autoPipOnBackground` | `bool` | `true` | Enter PiP when the app goes to the background while playing |
+| `onScreenshot` | `VoidCallback?` | `null` | A capture attempt was detected while protection is on |
 | `playerConfig` | `YouTubePlayerConfig` | `const YouTubePlayerConfig()` | Player style, text, visibility, and playback config |
 
 ### YouTubePlayerConfig
@@ -505,18 +626,20 @@ AdaptiveVideoPlayer(
 | `enableCaption` | `bool` | `false` | Enable captions |
 | `forceDesktopMode` | `bool` | `false` | Use WebView player on Android/iOS |
 | `allowExternalLinks` | `bool` | `true` | Open external links in system browser |
+| `mirrorProgressBarInRtl` | `bool` | `false` | Mirror the timeline and media controls in right-to-left languages |
 
 #### PlayerStyleConfig
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `progressBarPlayedColor` | `Color` | `#FF0033` | Progress bar active color |
-| `progressBarHandleColor` | `Color` | `#FF0033` | Progress bar thumb color |
+| `progressBarPlayedColor` | `Color` | `#4D8DFF` | Progress bar active color |
+| `progressBarHandleColor` | `Color` | `Colors.white` | Progress bar thumb color |
 | `iconColor` | `Color` | `Colors.white` | Control icons color |
 | `textColor` | `Color` | `Colors.white` | Text color |
-| `backgroundColor` | `Color` | `#1D1D1D` | Player background |
-| `loadingIndicatorColor` | `Color` | `#FF0033` | Loading spinner color |
-| `errorIconColor` | `Color` | `Colors.red` | Error icon color |
-| `settingsBackgroundColor` | `Color` | `#1D1D1D` | Settings sheet background |
+| `backgroundColor` | `Color` | `#12151D` | Player background |
+| `loadingIndicatorColor` | `Color` | `Colors.white` | Loading spinner color |
+| `errorIconColor` | `Color` | `Colors.white` | Error icon color |
+| `settingsBackgroundColor` | `Color` | `#12151D` | Settings sheet background |
+| `bottomBarLayout` | `BottomBarLayout` | `inline` | Desktop and tablet bar layout. Phones use their own layout |
 
 #### PlayerTextConfig
 Defaults strictly to English (`PlayerTextConfig()`), allowing host applications to supply any language and text direction via `PlayerTextConfig.fromMap()` or custom translations (see `example/lib/languages/` for modular language file examples):
@@ -601,9 +724,6 @@ lib/
 **Q: I get "Error 153" or "Error 150" with YouTube embeds.**  
 A: Handled automatically — the package serves YouTube via an internal `http://localhost` origin that Google trusts, bypassing origin rejections across Android, iOS, Windows, macOS, and Linux.
 
-**Q: Why was there a duplicate fullscreen button in YouTube?**  
-A: Resolved in v2.0+ — the internal HTML5 button is hidden and replaced by a unified, luxury floating control pill `[ ⧉ PiP | ⛶ Fullscreen ]` where PiP is cleanly positioned right before Fullscreen.
-
 **Q: How does Anti-Screen Capture work?**  
 A: Simply set `preventScreenCapture: true`. Android activates `FLAG_SECURE`, Windows invokes native Win32 `SetWindowDisplayAffinity(WDA_MONITOR)` via FFI, and Web engages an active focus/blur obfuscation shield. Any screenshot or screen recording will capture a solid black frame.
 
@@ -618,10 +738,10 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 ## 🔮 Roadmap
 
 - [x] Smart auto-detection of YouTube vs. direct streams
-- [x] Double-tap-to-seek gesture (±10s) and `-10s` / `+10s` capsule buttons
+- [x] Double-tap-to-seek gesture (±10s) and `-10s` / `+10s` buttons
 - [x] Hold-to-2x speed gesture (`2x ⏩`) on long-press
 - [x] Granular Playback Speed Stepper (`AdaptiveSpeedStepperPopup`) (0.25x - 2.0x)
-- [x] Timeline hover & scrub timestamp preview pill
+- [x] Timeline hover and scrub preview
 - [x] Video Chapters (`VideoChapter`) with segmented progress bar markers
 - [x] Netflix-style Episodes Drawer with thumbnail progress bars
 - [x] Dual-column Audio Tracks & Subtitles modal
@@ -630,7 +750,7 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 - [x] In-Memory Bytes Playback (`videoBytes`)
 - [x] True OS-Level Picture-in-Picture & Fullscreen (Android `RemoteAction`s, Windows `HWND_TOPMOST`, Web HTML5)
 - [x] YouTube Error 150/153 bypass via localhost origin
-- [x] Unified YouTube floating control pill `[ ⧉ PiP | ⛶ Fullscreen ]`
+- [x] YouTube's own controls and picture-in-picture
 - [x] Built-in Arabic (RTL) & English (LTR) localization (`PlayerTextConfig.arabic()`)
 - [ ] Custom HTTP headers for authenticated/tokenized video streams
 - [ ] Automatic multi-bitrate track switcher directly from HLS manifests
@@ -662,11 +782,13 @@ Licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
 ## 🙏 Dependencies
 
-- [youtube_player_flutter](https://pub.dev/packages/youtube_player_flutter) — YouTube player for mobile
-- [flutter_inappwebview](https://pub.dev/packages/flutter_inappwebview) — WebView for desktop YouTube
+- [material_ui](https://pub.dev/packages/material_ui) — Material widgets
 - [video_player](https://pub.dev/packages/video_player) — Flutter's official video player
 - [video_player_platform_interface](https://pub.dev/packages/video_player_platform_interface) — Platform interface
-- [video_player_media_kit](https://pub.dev/packages/video_player_media_kit) — Linux playback via media_kit
-- [video_player_win](https://pub.dev/packages/video_player_win) — Windows playback via Media Foundation
+- [video_player_media_kit](https://pub.dev/packages/video_player_media_kit) — Windows and Linux playback via media_kit
+- [video_player_win](https://pub.dev/packages/video_player_win) — Windows fallback via Media Foundation
+- [cached_video_player_plus](https://pub.dev/packages/cached_video_player_plus) — Disk caching
+- [flutter_inappwebview](https://pub.dev/packages/flutter_inappwebview) — WebView for YouTube
 - [url_launcher](https://pub.dev/packages/url_launcher) — Launching external URLs safely
 - [web](https://pub.dev/packages/web) — Modern Web APIs for WASM compatibility
+- [ffi](https://pub.dev/packages/ffi) — Windows window calls

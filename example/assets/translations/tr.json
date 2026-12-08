@@ -31,6 +31,7 @@
   "back": "Geri",
   "volume": "Ses Seviyesi",
   "invalid_youtube_url": "Geçersiz YouTube URL'si",
+  "retry": "Tekrar dene",
   "video_load_failed": "Video yüklenemedi",
   "video_unavailable": "Video kullanılamıyor",
   "video_not_compatible": "Video formatı uyumlu değil",

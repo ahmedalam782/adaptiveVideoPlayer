@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/widgets/player_tokens.dart';
 
 import '../../core/constants/player_strings.dart';
+import '../../youtube_player/models/player_icon_config.dart';
 import '../../youtube_player/models/player_style_config.dart';
 import '../../youtube_player/models/player_text_config.dart';
 import '../models/subtitle_track.dart';
@@ -44,30 +46,15 @@ class AdaptiveSubtitlesButton extends StatelessWidget {
               }
             : onSettingsPressed,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 4.0),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            decoration: BoxDecoration(
-              color: isSubtitlesActive
-                  ? (styling?.progressBarPlayedColor ?? Colors.red)
-                  : Colors.white.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(4),
-              border: isSubtitlesActive
-                  ? null
-                  : Border.all(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      width: 1,
-                    ),
-            ),
-            child: Text(
-              'CC',
-              style: TextStyle(
-                color: isSubtitlesActive ? Colors.white : Colors.white70,
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
-              ),
-            ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: PlayerIcon.resolve(
+            context,
+            icon: styling?.icons.subtitlesIcon,
+            fallbackIcon: Icons.closed_caption_outlined,
+            defaultColor: isSubtitlesActive
+                ? (styling?.progressBarPlayedColor ?? PlayerTokens.accent)
+                : styling?.iconColor ?? Colors.white,
+            defaultSize: 20,
           ),
         ),
       ),
