@@ -156,7 +156,7 @@ Every card on the example's home screen, on an iPhone, an iPad and macOS.
 | Protection and cache | Screenshot and screen recording on a real device (the simulator does not show it) |
 | Arabic and English | Direction, controls stay left to right, mirrored option |
 | Your own look | Custom icons, colors and controls |
-| YouTube video and live | Play, fullscreen and back, leave the app, Control Center while playing |
+| YouTube video and live | Play, fullscreen and back, leave the app, Control Center while playing; cut the network during a live (the new reconnect does not cover YouTube) |
 | Your own link | MP4 to YouTube and back on the same player |
 | Watching features | Resume question, skip intro, a cue question, free preview, watermark, seek thumbnails, your own buttons, replay at the end |
 | Outside controller | Play, pause, seek and speed from the page's buttons |
