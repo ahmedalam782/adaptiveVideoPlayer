@@ -1,18 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/player_events.dart';
-import '../watch/player_custom_buttons.dart';
-import '../../core/constants/player_strings.dart';
+import '../../core/widgets/player_tokens.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
-import '../../core/widgets/player_glyphs.dart';
-import '../../core/widgets/player_tokens.dart';
+import '../utils/player_chrome_utils.dart';
 import '../utils/video_player_web_safe.dart';
-import 'adaptive_loop_toggle.dart';
+import '../watch/player_custom_buttons.dart';
+import 'adaptive_speed_stepper_popup.dart';
+import 'player_menu.dart';
 
-enum SettingsPage { main, qualities, subtitles }
+enum SettingsPage { main, qualities, subtitles, speed, audio, loop }
 
-/// Player settings bottom sheet for video resolutions and subtitle selections (SRP).
+/// The contents of every player menu: the settings list and the lists of
+/// qualities, speeds, subtitles and audio tracks it leads to.
 class AdaptivePlayerSettingsSheet extends StatefulWidget {
   final PlayerStyleConfig? styling;
   final PlayerTextConfig? messages;
@@ -23,6 +24,9 @@ class AdaptivePlayerSettingsSheet extends StatefulWidget {
   final List<SubtitleTrack>? subtitles;
   final SubtitleTrack? currentSubtitleTrack;
   final void Function(SubtitleTrack?)? onSubtitleSelected;
+  final List<AudioTrack>? audioTracks;
+  final AudioTrack? currentAudioTrack;
+  final void Function(AudioTrack)? onAudioTrackSelected;
   final void Function(String event, Map<String, dynamic> data)?
   onAnalyticsEvent;
   final VoidCallback? onDismiss;
@@ -30,13 +34,22 @@ class AdaptivePlayerSettingsSheet extends StatefulWidget {
   /// Lists the developer's own buttons too, for a phone.
   final bool showCustomButtons;
 
-  /// Offers a loop switch for this video, for a phone, whose bar has none.
-  final VideoPlayerController? loopController;
+  /// Needed to offer speed and loop.
+  final VideoPlayerController? controller;
+
+  /// A live video has no speed or loop.
+  final bool isLive;
+
+  /// The list to open on. Any other than [SettingsPage.main] stands alone,
+  /// without a way back.
+  final SettingsPage initialPage;
 
   const AdaptivePlayerSettingsSheet({
     super.key,
     this.showCustomButtons = false,
-    this.loopController,
+    this.controller,
+    this.isLive = false,
+    this.initialPage = SettingsPage.main,
     this.styling,
     this.messages,
     this.visibility,
@@ -46,6 +59,9 @@ class AdaptivePlayerSettingsSheet extends StatefulWidget {
     this.subtitles,
     this.currentSubtitleTrack,
     this.onSubtitleSelected,
+    this.audioTracks,
+    this.currentAudioTrack,
+    this.onAudioTrackSelected,
     this.onAnalyticsEvent,
     this.onDismiss,
   });
@@ -57,75 +73,136 @@ class AdaptivePlayerSettingsSheet extends StatefulWidget {
 
 class AdaptivePlayerSettingsSheetState
     extends State<AdaptivePlayerSettingsSheet> {
-  SettingsPage _currentPage = SettingsPage.main;
+  late SettingsPage _currentPage = widget.initialPage;
 
-  bool _isArabicOrRtl(BuildContext context) {
-    final msg = widget.messages ?? const PlayerTextConfig();
-    return msg.resolveTextDirection(context) == TextDirection.rtl;
+  void _open(SettingsPage page) => setState(() => _currentPage = page);
+
+  /// Closes the menu, then applies the choice.
+  void _choose(VoidCallback apply) {
+    final dismiss = widget.onDismiss;
+    if (dismiss != null) {
+      dismiss();
+    } else if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+    apply();
   }
 
   @override
   Widget build(BuildContext context) {
-    final isRtl = _isArabicOrRtl(context);
-    final effectiveMessages = widget.messages ?? const PlayerTextConfig();
+    final direction = (widget.messages ?? const PlayerTextConfig())
+        .resolveTextDirection(context);
+    final text = PlayerTextConfig.orBuiltIn(
+      widget.messages,
+      rtl: direction == TextDirection.rtl,
+    );
+    final color = widget.styling?.iconColor ?? Colors.white;
+    final accent =
+        widget.styling?.progressBarPlayedColor ?? PlayerTokens.accent;
+    final back = widget.initialPage == SettingsPage.main
+        ? () => _open(SettingsPage.main)
+        : null;
 
-    Widget page;
+    PlayerMenuChoice choice(
+      String label, {
+      required bool selected,
+      required VoidCallback onPick,
+      String? note,
+    }) => PlayerMenuChoice(
+      label: label,
+      note: note,
+      selected: selected,
+      color: color,
+      accent: accent,
+      onTap: () => _choose(onPick),
+    );
+
+    final List<Widget> children;
     switch (_currentPage) {
       case SettingsPage.main:
-        page = AdaptiveSettingsMainMenu(
-          buttons: widget.showCustomButtons
-              ? PlayerCustomButtons.of(context)
-              : const [],
-          onDismiss: widget.onDismiss,
-          styling: widget.styling,
-          messages: effectiveMessages,
-          visibility: widget.visibility,
-          currentQuality: widget.currentQuality,
-          currentSubtitleTrack: widget.currentSubtitleTrack,
-          qualities: widget.qualities,
-          subtitles: widget.subtitles,
-          onOpenQualities: () =>
-              setState(() => _currentPage = SettingsPage.qualities),
-          onOpenSubtitles: () =>
-              setState(() => _currentPage = SettingsPage.subtitles),
-          onAnalyticsEvent: widget.onAnalyticsEvent,
-          loopController: widget.loopController,
-        );
-        break;
+        children = [
+          AdaptiveSettingsMainMenu(
+            settings: widget,
+            messages: text,
+            onOpen: _open,
+          ),
+        ];
       case SettingsPage.qualities:
-        page = AdaptiveSettingsQualitiesMenu(
-          styling: widget.styling,
-          messages: effectiveMessages,
-          qualities: widget.qualities,
-          currentQuality: widget.currentQuality,
-          onBack: () => setState(() => _currentPage = SettingsPage.main),
-          onQualitySelected: widget.onQualitySelected,
-          onDismiss: widget.onDismiss,
-        );
-        break;
+        children = [
+          PlayerMenuHeader(title: text.qualityText, onBack: back),
+          for (final quality in widget.qualities ?? const <VideoQuality>[])
+            choice(
+              quality.title,
+              note: quality.note,
+              selected:
+                  (widget.currentQuality ?? widget.qualities!.first) == quality,
+              onPick: () => widget.onQualitySelected?.call(quality),
+            ),
+        ];
+      case SettingsPage.speed:
+        final current = widget.controller?.value.playbackSpeed ?? 1.0;
+        children = [
+          PlayerMenuHeader(title: text.playbackSpeedText, onBack: back),
+          for (final speed in ResponsiveSpeedPanel.defaultSpeeds)
+            choice(
+              PlayerChromeUtils.playbackRateLabel(speed),
+              note: speed == 1.0 ? text.normalSpeedText : null,
+              selected: (current - speed).abs() < 0.05,
+              onPick: () => widget.controller?.setPlaybackSpeed(speed),
+            ),
+        ];
       case SettingsPage.subtitles:
-        page = AdaptiveSettingsSubtitlesMenu(
-          styling: widget.styling,
-          messages: effectiveMessages,
-          subtitles: widget.subtitles,
-          currentSubtitleTrack: widget.currentSubtitleTrack,
-          onBack: () => setState(() => _currentPage = SettingsPage.main),
-          onSubtitleSelected: widget.onSubtitleSelected,
-          onDismiss: widget.onDismiss,
-        );
-        break;
+        children = [
+          PlayerMenuHeader(title: text.subtitlesText, onBack: back),
+          choice(
+            text.offText,
+            selected: widget.currentSubtitleTrack == null,
+            onPick: () => widget.onSubtitleSelected?.call(null),
+          ),
+          for (final track in widget.subtitles ?? const <SubtitleTrack>[])
+            choice(
+              track.title,
+              selected: widget.currentSubtitleTrack?.id == track.id,
+              onPick: () => widget.onSubtitleSelected?.call(track),
+            ),
+        ];
+      case SettingsPage.audio:
+        final tracks = widget.audioTracks ?? const <AudioTrack>[];
+        final current = widget.currentAudioTrack ?? tracks.firstOrNull;
+        children = [
+          PlayerMenuHeader(title: text.audioText, onBack: back),
+          for (final track in tracks)
+            choice(
+              track.label,
+              selected: current?.id == track.id,
+              onPick: () => widget.onAudioTrackSelected?.call(track),
+            ),
+        ];
+      case SettingsPage.loop:
+        final looping = widget.controller?.value.isLooping ?? false;
+        children = [
+          PlayerMenuHeader(title: text.loopVideoText, onBack: back),
+          for (final on in const [false, true])
+            choice(
+              on ? text.onText : text.offText,
+              selected: looping == on,
+              onPick: () => widget.controller?.setLooping(on),
+            ),
+        ];
     }
 
     return Directionality(
-      textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: direction,
       child: Material(
         color: Colors.transparent,
         child: SafeArea(
           top: false,
           bottom: false,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: page,
+          child: ListView(
+            key: ValueKey(_currentPage),
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(6),
+            children: children,
           ),
         ),
       ),
@@ -133,444 +210,114 @@ class AdaptivePlayerSettingsSheetState
   }
 }
 
-/// Main settings menu displaying resolution and subtitles rows.
+/// The settings list: each row shows what is chosen and opens its choices.
 class AdaptiveSettingsMainMenu extends StatelessWidget {
-  final PlayerStyleConfig? styling;
-  final PlayerTextConfig? messages;
-  final PlayerVisibilityConfig? visibility;
-  final VideoQuality? currentQuality;
-  final SubtitleTrack? currentSubtitleTrack;
-  final List<VideoQuality>? qualities;
-  final List<SubtitleTrack>? subtitles;
-  final VoidCallback onOpenQualities;
-  final VoidCallback onOpenSubtitles;
-  final void Function(String event, Map<String, dynamic> data)?
-  onAnalyticsEvent;
-
-  final List<PlayerButton> buttons;
-  final VoidCallback? onDismiss;
-  final VideoPlayerController? loopController;
+  final AdaptivePlayerSettingsSheet settings;
+  final PlayerTextConfig messages;
+  final ValueChanged<SettingsPage> onOpen;
 
   const AdaptiveSettingsMainMenu({
     super.key,
-    this.buttons = const [],
-    this.loopController,
-    this.onDismiss,
-    this.styling,
-    this.messages,
-    this.visibility,
-    this.currentQuality,
-    this.currentSubtitleTrack,
-    this.qualities,
-    this.subtitles,
-    required this.onOpenQualities,
-    required this.onOpenSubtitles,
-    this.onAnalyticsEvent,
+    required this.settings,
+    required this.messages,
+    required this.onOpen,
   });
 
   @override
   Widget build(BuildContext context) {
+    final visibility = settings.visibility;
+    final styling = settings.styling;
+    final controller = settings.isLive ? null : settings.controller;
+    final audio = settings.audioTracks ?? const <AudioTrack>[];
+
     // A row appears only when there is something to choose.
     final showQuality =
         (visibility?.showQualitySetting ?? true) &&
-        (qualities?.isNotEmpty ?? false);
+        (settings.qualities?.isNotEmpty ?? false);
     final showSubtitles =
         (visibility?.showSubtitlesSetting ?? true) &&
-        (subtitles?.isNotEmpty ?? false);
+        (settings.subtitles?.isNotEmpty ?? false);
 
-    return ListView(
-      key: const ValueKey('main_menu'),
-      shrinkWrap: true,
-      physics: const BouncingScrollPhysics(
-        parent: AlwaysScrollableScrollPhysics(),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
+        PlayerMenuHeader(title: messages.playerSettingsText),
         if (showQuality)
-          _SettingsRow(
+          PlayerMenuRow(
             styling: styling,
             icon: styling?.icons.qualityIcon,
             fallbackIcon: Icons.hd,
-            title: messages?.qualityText ?? 'Quality (Resolution)',
-            value: currentQuality?.title ?? (messages?.autoText ?? 'Auto'),
+            title: messages.qualityText,
+            value:
+                settings.currentQuality?.title ??
+                settings.qualities!.first.title,
             onTap: () {
-              onAnalyticsEvent?.call(
+              settings.onAnalyticsEvent?.call(
                 PlayerEvents.resolutionSettingsClicked,
                 {},
               );
-              onOpenQualities();
+              onOpen(SettingsPage.qualities);
             },
           ),
+        if (controller != null &&
+            (visibility?.showPlaybackSpeedSetting ?? true))
+          PlayerMenuRow(
+            styling: styling,
+            icon: styling?.icons.speedIcon,
+            fallbackIcon: Icons.speed_rounded,
+            title: messages.playbackSpeedText,
+            value: PlayerChromeUtils.playbackRateLabel(
+              controller.value.playbackSpeed,
+            ),
+            onTap: () => onOpen(SettingsPage.speed),
+          ),
         if (showSubtitles)
-          _SettingsRow(
+          PlayerMenuRow(
             styling: styling,
             icon: styling?.icons.subtitlesIcon,
             fallbackIcon: Icons.closed_caption,
-            title: messages?.subtitlesText ?? PlayerStrings.subtitles,
-            value:
-                currentSubtitleTrack?.title ??
-                (messages?.offText ?? PlayerStrings.off),
+            title: messages.subtitlesText,
+            value: settings.currentSubtitleTrack?.title ?? messages.offText,
             onTap: () {
-              onAnalyticsEvent?.call(PlayerEvents.subtitleSettingsClicked, {});
-              onOpenSubtitles();
+              settings.onAnalyticsEvent?.call(
+                PlayerEvents.subtitleSettingsClicked,
+                {},
+              );
+              onOpen(SettingsPage.subtitles);
             },
           ),
-        if (loopController != null && (visibility?.showLoopSetting ?? true))
-          ValueListenableBuilder<VideoPlayerValue>(
-            valueListenable: loopController!,
-            builder: (context, value, _) => _SettingsRow(
-              styling: styling,
-              icon: styling?.icons.loopIcon,
-              fallbackIcon: Icons.repeat_rounded,
-              title: messages?.loopVideoText ?? PlayerStrings.loopVideo,
-              toggle: IgnorePointer(
-                child: AdaptiveLoopToggle(
-                  controller: loopController!,
-                  isLooping: value.isLooping,
-                  styling: styling,
-                  messages: messages,
-                ),
-              ),
-              onTap: () => loopController!.setLooping(!value.isLooping),
-            ),
-          ),
-        for (final button in buttons)
-          _SettingsRow(
+        if (audio.isNotEmpty)
+          PlayerMenuRow(
             styling: styling,
-            icon: null,
-            fallbackIcon: button.icon,
-            title: button.label,
-            onTap: () {
-              onDismiss?.call();
-              button.onTap();
-            },
+            icon: styling?.icons.volumeHighIcon,
+            fallbackIcon: Icons.volume_up_rounded,
+            title: messages.audioText,
+            value: (settings.currentAudioTrack ?? audio.first).label,
+            onTap: () => onOpen(SettingsPage.audio),
           ),
-      ],
-    );
-  }
-}
-
-/// Qualities selection menu for picking video resolution.
-class AdaptiveSettingsQualitiesMenu extends StatelessWidget {
-  final PlayerStyleConfig? styling;
-  final PlayerTextConfig? messages;
-  final List<VideoQuality>? qualities;
-  final VideoQuality? currentQuality;
-  final VoidCallback onBack;
-  final void Function(VideoQuality)? onQualitySelected;
-  final VoidCallback? onDismiss;
-
-  const AdaptiveSettingsQualitiesMenu({
-    super.key,
-    this.styling,
-    this.messages,
-    this.qualities,
-    this.currentQuality,
-    required this.onBack,
-    this.onQualitySelected,
-    this.onDismiss,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = styling?.iconColor ?? Colors.white;
-    return ListView(
-      key: const ValueKey('qualities_menu'),
-      shrinkWrap: true,
-      physics: const BouncingScrollPhysics(
-        parent: AlwaysScrollableScrollPhysics(),
-      ),
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-      children: [
-        ResponsiveSettingsBackHeader(
-          title: messages?.qualityText ?? 'Quality (Resolution)',
-          color: color,
-          onBack: onBack,
-        ),
-        const SizedBox(height: 12),
-        ...(qualities ?? const <VideoQuality>[]).map((quality) {
-          return ResponsiveSettingsChoice(
-            label: quality.title,
-            note: quality.note,
-            selected: currentQuality == quality,
-            color: color,
-            onTap: () {
-              if (onDismiss != null) {
-                onDismiss!();
-              } else if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              }
-              onQualitySelected?.call(quality);
-            },
-          );
-        }),
-      ],
-    );
-  }
-}
-
-/// Subtitles selection menu for picking active subtitle track.
-class AdaptiveSettingsSubtitlesMenu extends StatelessWidget {
-  final PlayerStyleConfig? styling;
-  final PlayerTextConfig? messages;
-  final List<SubtitleTrack>? subtitles;
-  final SubtitleTrack? currentSubtitleTrack;
-  final VoidCallback onBack;
-  final void Function(SubtitleTrack?)? onSubtitleSelected;
-  final VoidCallback? onDismiss;
-
-  const AdaptiveSettingsSubtitlesMenu({
-    super.key,
-    this.styling,
-    this.messages,
-    this.subtitles,
-    this.currentSubtitleTrack,
-    required this.onBack,
-    this.onSubtitleSelected,
-    this.onDismiss,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = styling?.iconColor ?? Colors.white;
-    return ListView(
-      key: const ValueKey('subtitles_menu'),
-      shrinkWrap: true,
-      physics: const BouncingScrollPhysics(
-        parent: AlwaysScrollableScrollPhysics(),
-      ),
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-      children: [
-        ResponsiveSettingsBackHeader(
-          title: messages?.subtitlesText ?? 'Subtitles',
-          color: color,
-          onBack: onBack,
-        ),
-        ResponsiveSettingsChoice(
-          label: messages?.offText ?? 'Off',
-          selected: currentSubtitleTrack == null,
-          color: color,
-          onTap: () {
-            if (onDismiss != null) {
-              onDismiss!();
-            } else if (Navigator.of(context).canPop()) {
-              Navigator.of(context).pop();
-            }
-            onSubtitleSelected?.call(null);
-          },
-        ),
-        ...(subtitles ?? const <SubtitleTrack>[]).map((track) {
-          return ResponsiveSettingsChoice(
-            label: track.title,
-            selected: currentSubtitleTrack?.id == track.id,
-            color: color,
-            onTap: () {
-              if (onDismiss != null) {
-                onDismiss!();
-              } else if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              }
-              onSubtitleSelected?.call(track);
-            },
-          );
-        }),
-      ],
-    );
-  }
-}
-
-/// Back control and title for a settings page.
-class ResponsiveSettingsBackHeader extends StatelessWidget {
-  final String title;
-  final Color color;
-  final VoidCallback onBack;
-
-  const ResponsiveSettingsBackHeader({
-    super.key,
-    required this.title,
-    required this.color,
-    required this.onBack,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            IconButton(
-              padding: EdgeInsets.zero,
-              visualDensity: VisualDensity.compact,
-              onPressed: onBack,
-              icon: PlayerGlyphIcon(
-                Icons.arrow_back,
-                color: color,
-                size: 20,
-                textDirection: Directionality.of(context),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: PlayerTokens.menuHeader,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        const Divider(color: PlayerTokens.menuBorder, height: 1),
-        const SizedBox(height: 4),
-      ],
-    );
-  }
-}
-
-/// One centered choice in the quality or subtitle list.
-class ResponsiveSettingsChoice extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final Color color;
-  final VoidCallback onTap;
-  final String? note;
-
-  const ResponsiveSettingsChoice({
-    super.key,
-    required this.label,
-    this.note,
-    required this.selected,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected
-          ? Colors.white.withValues(alpha: 0.07)
-          : Colors.transparent,
-      borderRadius: BorderRadius.circular(9),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(9),
-        child: SizedBox(
-          height: 40,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 13,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                ),
-                if (note != null)
-                  Text(
-                    note!,
-                    style: TextStyle(
-                      color: color.withValues(alpha: 0.55),
-                      fontSize: 11,
-                    ),
-                  ),
-                if (selected) ...[
-                  const SizedBox(width: 8),
-                  const PlayerGlyphIcon(
-                    Icons.check_rounded,
-                    color: PlayerTokens.accent,
-                    size: 18,
-                  ),
-                ],
-              ],
-            ),
+        if (controller != null && (visibility?.showLoopSetting ?? true))
+          PlayerMenuRow(
+            styling: styling,
+            icon: styling?.icons.loopIcon,
+            fallbackIcon: Icons.repeat_rounded,
+            title: messages.loopVideoText,
+            value: controller.value.isLooping
+                ? messages.onText
+                : messages.offText,
+            onTap: () => onOpen(SettingsPage.loop),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One line of the settings menu: what it is and what is chosen.
-class _SettingsRow extends StatelessWidget {
-  final PlayerStyleConfig? styling;
-  final PlayerIcon? icon;
-  final IconData fallbackIcon;
-  final String title;
-
-  /// What is chosen now. A row with none is a plain button.
-  final String? value;
-  final VoidCallback onTap;
-
-  /// A switch in place of a chosen value.
-  final Widget? toggle;
-
-  const _SettingsRow({
-    this.toggle,
-    required this.styling,
-    required this.icon,
-    required this.fallbackIcon,
-    required this.title,
-    this.value,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = styling?.iconColor.withValues(alpha: 0.7) ?? Colors.white70;
-    final value = this.value;
-    return ListTile(
-      dense: true,
-      visualDensity: VisualDensity.compact,
-      leading: PlayerIcon.resolve(
-        context,
-        icon: icon,
-        fallbackIcon: fallbackIcon,
-        defaultColor: styling?.iconColor ?? Colors.white,
-        defaultSize: 20,
-      ),
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style:
-            styling?.settingItemTextStyle ??
-            const TextStyle(color: Colors.white, fontSize: 13),
-      ),
-      trailing: value == null
-          ? toggle
-          : ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 130),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: Text(
-                      value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: muted),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  PlayerGlyphIcon(Icons.chevron_right, color: muted, size: 20),
-                ],
-              ),
+        if (settings.showCustomButtons)
+          for (final button in PlayerCustomButtons.of(context))
+            PlayerMenuRow(
+              styling: styling,
+              fallbackIcon: button.icon,
+              title: button.label,
+              onTap: () {
+                settings.onDismiss?.call();
+                button.onTap();
+              },
             ),
-      onTap: onTap,
+      ],
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../youtube_player/models/youtube_player_config.dart';
 import '../../models/video_config.dart';
 import '../../utils/video_player_web_safe.dart';
+import '../adaptive_player_settings_sheet.dart';
 import '../responsive/responsive_filled_panels.dart';
 import 'mobile_player_chrome.dart';
 import 'mobile_screen_lock_badge.dart';
@@ -47,6 +48,8 @@ class MobileControlsSurface extends StatelessWidget {
   final VoidCallback? onAudioSubtitlesPressed;
   final VoidCallback? onSpeedPressed;
   final VoidCallback? onSettingsPressed;
+  final VoidCallback? onQualityPressed;
+  final SettingsPage settingsPage;
   final VoidCallback? onLockPressed;
   final VoidCallback? onUnlock;
   final VoidCallback? onHideControls;
@@ -98,6 +101,8 @@ class MobileControlsSurface extends StatelessWidget {
     this.onAudioSubtitlesPressed,
     this.onSpeedPressed,
     this.onSettingsPressed,
+    this.onQualityPressed,
+    this.settingsPage = SettingsPage.main,
     this.onLockPressed,
     this.onUnlock,
     this.onHideControls,
@@ -128,6 +133,8 @@ class MobileControlsSurface extends StatelessWidget {
       showEpisodes: showEpisodes,
       showSpeed: showSpeed,
       showSettings: showSettings,
+      settingsPage: settingsPage,
+      isLive: isLive,
       controller: controller,
       audioTracks: audioTracks,
       currentAudioTrack: currentAudioTrack,
@@ -150,7 +157,14 @@ class MobileControlsSurface extends StatelessWidget {
       onCloseSpeed: onCloseSpeed,
       onCloseSettings: onCloseSettings,
     );
-    if (panels.isOpen) return panels;
+    if (panels.isOpen) {
+      if (isFullScreen || showEpisodes) return panels;
+      // A small player cannot hold a menu, so it opens over the screen.
+      return LayoutBuilder(
+        builder: (context, constraints) =>
+            constraints.maxHeight < 360 ? _ScreenSheet(child: panels) : panels,
+      );
+    }
 
     return MobilePlayerChrome(
       controller: controller,
@@ -182,7 +196,32 @@ class MobileControlsSurface extends StatelessWidget {
       onAudioSubtitlesPressed: onAudioSubtitlesPressed,
       onSpeedPressed: onSpeedPressed,
       onSettingsPressed: onSettingsPressed,
+      onQualityPressed: onQualityPressed,
       onLockPressed: onLockPressed,
+    );
+  }
+}
+
+/// Draws [child] over the whole screen while the player keeps its state.
+class _ScreenSheet extends StatefulWidget {
+  final Widget child;
+
+  const _ScreenSheet({required this.child});
+
+  @override
+  State<_ScreenSheet> createState() => _ScreenSheetState();
+}
+
+class _ScreenSheetState extends State<_ScreenSheet> {
+  final OverlayPortalController _portal = OverlayPortalController()..show();
+
+  @override
+  Widget build(BuildContext context) {
+    return OverlayPortal(
+      controller: _portal,
+      overlayLocation: OverlayChildLocation.rootOverlay,
+      overlayChildBuilder: (context) => SafeArea(child: widget.child),
+      child: const SizedBox.expand(),
     );
   }
 }

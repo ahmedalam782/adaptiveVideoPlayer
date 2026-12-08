@@ -10,7 +10,7 @@ void main() {
       const MaterialApp(home: Scaffold(body: AdaptivePlayerSettingsSheet())),
     );
 
-    expect(find.text('Quality (Resolution)'), findsNothing);
+    expect(find.text('Quality'), findsNothing);
     expect(find.text('Subtitles'), findsNothing);
   });
 }

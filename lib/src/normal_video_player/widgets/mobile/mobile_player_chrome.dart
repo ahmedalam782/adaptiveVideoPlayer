@@ -44,6 +44,7 @@ class MobilePlayerChrome extends StatelessWidget {
   final VoidCallback? onAudioSubtitlesPressed;
   final VoidCallback? onSpeedPressed;
   final VoidCallback? onSettingsPressed;
+  final VoidCallback? onQualityPressed;
   final VoidCallback? onLockPressed;
   final ValueNotifier<double>? brightnessListenable;
 
@@ -77,6 +78,7 @@ class MobilePlayerChrome extends StatelessWidget {
     this.onAudioSubtitlesPressed,
     this.onSpeedPressed,
     this.onSettingsPressed,
+    this.onQualityPressed,
     this.onLockPressed,
     this.brightnessListenable,
   });
@@ -191,6 +193,7 @@ class MobilePlayerChrome extends StatelessWidget {
                         onAnalyticsEvent: onAnalyticsEvent,
                         onSpeedPressed: onSpeedPressed,
                         onSettingsPressed: onSettingsPressed,
+                        onQualityPressed: onQualityPressed,
                         onMiniPlayerPressed: onMiniPlayerPressed,
                         onEnterFullscreen: onEnterFullscreen,
                         onExitFullscreen: onExitFullscreen,
@@ -644,6 +647,7 @@ class MobileBottomBar extends StatelessWidget {
   onAnalyticsEvent;
   final VoidCallback? onSpeedPressed;
   final VoidCallback? onSettingsPressed;
+  final VoidCallback? onQualityPressed;
   final VoidCallback? onMiniPlayerPressed;
   final VoidCallback? onEnterFullscreen;
   final VoidCallback? onExitFullscreen;
@@ -667,6 +671,7 @@ class MobileBottomBar extends StatelessWidget {
     this.onAnalyticsEvent,
     this.onSpeedPressed,
     this.onSettingsPressed,
+    this.onQualityPressed,
     this.onMiniPlayerPressed,
     this.onEnterFullscreen,
     this.onExitFullscreen,
@@ -785,9 +790,7 @@ class MobileBottomBar extends StatelessWidget {
                               label: PlayerChromeUtils.playbackRateLabel(
                                 value.playbackSpeed,
                               ),
-                              tooltip:
-                                  messages?.playbackSpeedText ??
-                                  'Playback Speed',
+                              tooltip: messages?.playbackSpeedText ?? 'Speed',
                               color: color,
                               onTap: onSpeedPressed,
                             ),
@@ -796,7 +799,7 @@ class MobileBottomBar extends StatelessWidget {
                               label: quality.title,
                               tooltip: messages?.qualityText ?? 'Quality',
                               color: color,
-                              onTap: onSettingsPressed,
+                              onTap: onQualityPressed ?? onSettingsPressed,
                             ),
                           if (showMiniPlayer)
                             PlayerBarButton(

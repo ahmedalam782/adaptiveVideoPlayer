@@ -7,6 +7,9 @@
 - **Added:** `VideoQuality.note`, a loop switch in the phone settings and a done count in the lesson list.
 - **Fixed:** A custom `analyticsService` now receives the events of direct videos, not only YouTube ones.
 - **New look:** One glass control bar on desktop and tablet, a matching phone layout, and restyled menus, error, lock, double-tap and mini player states.
+- **Menus:** Quality, speed, subtitles, audio, loop and settings are short lists with a check on the current choice. On desktop, web and tablet each opens as a card above its own button; on phones as a bottom sheet. The quality and CC buttons open their own list, audio and loop are rows in Settings, and the settings menu can no longer be dragged.
+- **Changed (speed):** The speeds are 0.75, 1, 1.25, 1.5 and 2. `ResponsiveSpeedSheet` and the other speed stepper classes are deprecated.
+- **Changed defaults (texts):** `playerSettingsText` is "Settings", `qualityText` "Quality", `playbackSpeedText` "Speed" and `loopVideoText` "Loop", in every built-in language. Added `onText`.
 - **New icons:** A rounded icon family replaces the Material defaults. Your own `PlayerIcon` overrides are used as before.
 - **Changed defaults:** `bottomBarLayout` is now `BottomBarLayout.inline`; the accent is `#4D8DFF` with a white thumb; loading and error colors are white.
 - **Changed defaults:** `mirrorProgressBarInRtl` is now `false`, so media controls stay left to right in Arabic. Set it to `true` to mirror them.

@@ -352,15 +352,12 @@ void main() {
         );
 
         // Verify that quality and subtitle options render in LTR by default
-        expect(find.text('Quality (Resolution)'), findsOneWidget);
+        expect(find.text('Quality'), findsOneWidget);
         expect(find.text('Subtitles'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         // Tap on Quality to transition to qualities submenu
-        await tester.tap(
-          find.text('Quality (Resolution)'),
-          warnIfMissed: false,
-        );
+        await tester.tap(find.text('Quality'), warnIfMissed: false);
         await tester.pumpAndSettle();
 
         expect(find.text('1080p Full HD'), findsOneWidget);
@@ -397,9 +394,9 @@ void main() {
           ),
         );
 
-        expect(find.text('الجودة (الدقة)'), findsOneWidget);
+        expect(find.text('الجودة'), findsOneWidget);
         expect(find.text('الترجمة'), findsOneWidget);
-        final titleContext = tester.element(find.text('الجودة (الدقة)'));
+        final titleContext = tester.element(find.text('الجودة'));
         expect(Directionality.of(titleContext), TextDirection.rtl);
       },
     );
@@ -744,12 +741,12 @@ void main() {
         );
 
         // Verify that settings and speed circle pill buttons are found in the top bar
-        final settingsFinder = find.byTooltip('Player Settings');
+        final settingsFinder = find.byTooltip('Settings');
         expect(settingsFinder, findsOneWidget);
         await tester.tap(settingsFinder);
         expect(settingsPressed, isTrue);
 
-        final speedFinder = find.byTooltip('Playback Speed');
+        final speedFinder = find.byTooltip('Speed');
         expect(speedFinder, findsOneWidget);
         await tester.tap(speedFinder);
         expect(speedPressed, isTrue);

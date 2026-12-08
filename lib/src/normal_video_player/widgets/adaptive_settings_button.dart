@@ -5,7 +5,7 @@ import '../../core/constants/player_strings.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
 import 'adaptive_player_settings_sheet.dart';
-import '../../core/widgets/player_tokens.dart';
+import 'player_menu.dart';
 
 /// Settings button widget for the adaptive player bottom bar.
 class AdaptiveSettingsButton extends StatelessWidget {
@@ -40,97 +40,15 @@ class AdaptiveSettingsButton extends StatelessWidget {
   void _openSettings(BuildContext context) {
     onAnalyticsEvent?.call(PlayerEvents.settingsOpened, {});
 
-    final box = context.findRenderObject() as RenderBox?;
-    final offset = box != null ? box.localToGlobal(Offset.zero) : Offset.zero;
-    final size = box?.size ?? Size.zero;
-    final media = MediaQuery.of(context);
-    final screenSize = media.size;
-
-    final rightPos = (screenSize.width - offset.dx - size.width).clamp(
-      16.0,
-      screenSize.width - 340.0,
-    );
-    final bottomPos = (screenSize.height - offset.dy + 8.0).clamp(
-      16.0,
-      screenSize.height - 360.0,
-    );
-    final isWide = media.size.width > 600 || isFullScreen;
-
-    if (isWide) {
-      showDialog(
-        context: context,
-        useRootNavigator: true,
-        barrierColor: Colors.black26,
-        builder: (dialogContext) {
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => Navigator.of(dialogContext).pop(),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              Positioned(
-                bottom: bottomPos,
-                right: rightPos,
-                child: Container(
-                  width: 320,
-                  constraints: BoxConstraints(
-                    maxHeight: media.size.height * 0.75,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.6),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Material(
-                    color:
-                        styling?.settingsBackgroundColor ?? PlayerTokens.menu,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.12),
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: AdaptivePlayerSettingsSheet(
-                      styling: styling,
-                      messages: messages,
-                      qualities: qualities,
-                      currentQuality: currentQuality,
-                      onQualitySelected: (q) {
-                        onQualitySelected?.call(q);
-                      },
-                      subtitles: subtitles,
-                      currentSubtitleTrack: currentSubtitleTrack,
-                      onSubtitleSelected: (s) {
-                        onSubtitleSelected?.call(s);
-                      },
-                      onAnalyticsEvent: onAnalyticsEvent,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      );
-    } else {
-      showModalBottomSheet(
-        context: context,
-        useRootNavigator: true,
-        backgroundColor: styling?.settingsBackgroundColor ?? PlayerTokens.menu,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        ),
-        builder: (sheetContext) {
-          return AdaptivePlayerSettingsSheet(
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Align(
+        heightFactor: 1,
+        child: PlayerMenuSheet(
+          styling: styling,
+          child: AdaptivePlayerSettingsSheet(
             styling: styling,
             messages: messages,
             qualities: qualities,
@@ -140,10 +58,10 @@ class AdaptiveSettingsButton extends StatelessWidget {
             currentSubtitleTrack: currentSubtitleTrack,
             onSubtitleSelected: onSubtitleSelected,
             onAnalyticsEvent: onAnalyticsEvent,
-          );
-        },
-      );
-    }
+          ),
+        ),
+      ),
+    );
   }
 
   @override

@@ -191,7 +191,7 @@ Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *B
 - **Screen Lock** — A lock button hides the controls until the viewer unlocks.
 - **Error and Retry** — A failed video shows the reason and a Retry button.
 - **Hold-to-2x Speed Gesture (`2x ⏩`)** — Long-press anywhere on the video to boost playback to `2.0x` and release to restore.
-- **Speed Stepper Popup (`AdaptiveSpeedStepperPopup`)** — Granular speed steps (`0.25x`, `0.5x`, `0.75x`, `1.0x`, `1.25x`, `1.5x`, `1.75x`, `2.0x`).
+- **Menus** — Quality, speed, subtitles, audio, loop and settings are short lists with a check on the current choice: a card above its button on desktop, web and tablet, and a bottom sheet on phones. The speeds are `0.75x`, `1x`, `1.25x`, `1.5x` and `2x`.
 - **Next Episode Card** — Shown in the last 20 seconds when you pass `onNextEpisode`: bottom right in English, bottom left in Arabic, above the control bar. **Watch credits** hides it. Turn it off with `PlayerVisibilityConfig(showNextEpisodePrompt: false)`.
 - **Netflix-Style Episodes Drawer** — Next episode queue, thumbnail watched progress bar, and active episode indicator.
 - **Dual-Column Audio & Subtitles Modal** — High-fidelity sheet for selecting multi-language audio dubs and SRT/VTT subtitles.
@@ -984,16 +984,18 @@ The defaults are English. When the player is Arabic (your app's locale, or `lang
 |---|---|---|---|
 | `invalidYoutubeUrlText` | `String` | `"Invalid YouTube URL"` | Error when YouTube URL is invalid |
 | `videoLoadFailedText` | `String` | `"Failed to load video"` | Error when video fails to load |
-| `playerSettingsText` | `String` | `"Player Settings"` | Settings sheet header title |
+| `playerSettingsText` | `String` | `"Settings"` | Settings menu title |
 | `autoPlayText` | `String` | `"Auto Play"` | Auto-play toggle label |
-| `loopVideoText` | `String` | `"Loop Video"` | Loop toggle label |
+| `loopVideoText` | `String` | `"Loop"` | Loop row and toggle label |
 | `forceHdQualityText` | `String` | `"Force HD Quality"` | Force HD toggle label |
 | `enableCaptionsText` | `String` | `"Enable Captions"` | Captions toggle label |
 | `muteAudioText` | `String` | `"Mute Audio"` | Mute toggle label |
-| `qualityText` | `String` | `"Quality (Resolution)"` | Quality selector menu title |
+| `qualityText` | `String` | `"Quality"` | Quality menu title |
+| `playbackSpeedText` | `String` | `"Speed"` | Speed menu title |
 | `autoText` | `String` | `"Auto"` | Automatic resolution option |
 | `subtitlesText` | `String` | `"Subtitles"` | Subtitles menu title |
-| `offText` | `String` | `"Off"` | Disabled subtitle option |
+| `offText` | `String` | `"Off"` | Subtitles off, and loop off |
+| `onText` | `String` | `"On"` | Loop on |
 | `noQualitiesAvailableText` | `String` | `"No qualities available"` | Notice when no resolutions exist |
 | `noSubtitlesAvailableText` | `String` | `"No subtitles available"` | Notice when no subtitles exist |
 | `skipBackwardText` | `String` | `"Rewind 10s"` | Tooltip for `-10s` button |
@@ -1094,7 +1096,7 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 - [x] Smart auto-detection of YouTube vs. direct streams
 - [x] Double-tap-to-seek gesture (±10s) and `-10s` / `+10s` buttons
 - [x] Hold-to-2x speed gesture (`2x ⏩`) on long-press
-- [x] Granular Playback Speed Stepper (`AdaptiveSpeedStepperPopup`) (0.25x - 2.0x)
+- [x] Speed list (`0.75x` - `2x`)
 - [x] Timeline hover and scrub preview
 - [x] Video Chapters (`VideoChapter`) with segmented progress bar markers
 - [x] Netflix-style Episodes Drawer with thumbnail progress bars

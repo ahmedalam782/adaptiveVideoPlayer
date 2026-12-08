@@ -156,7 +156,7 @@ class AdaptiveTopBar extends StatelessWidget {
               AdaptiveCirclePillButton(
                 playerIcon: styling?.icons.speedIcon,
                 icon: Icons.speed_rounded,
-                tooltip: messages?.playbackSpeedText ?? 'Playback Speed',
+                tooltip: messages?.playbackSpeedText ?? 'Speed',
                 onTap: onSpeedPressed!,
                 color: iconColor,
               ),

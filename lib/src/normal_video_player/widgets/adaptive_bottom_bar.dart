@@ -42,6 +42,9 @@ class AdaptiveBottomBar extends StatelessWidget {
   final VoidCallback? onEnterFullscreen;
   final VoidCallback? onExitFullscreen;
   final VoidCallback? onSettingsPressed;
+
+  /// Opens the quality list. Without it the settings open instead.
+  final VoidCallback? onQualityPressed;
   final VoidCallback? onMiniPlayerPressed;
   final bool showSkipButtons;
   final Duration skipDuration;
@@ -95,6 +98,7 @@ class AdaptiveBottomBar extends StatelessWidget {
     this.onEnterFullscreen,
     this.onExitFullscreen,
     this.onSettingsPressed,
+    this.onQualityPressed,
     this.onMiniPlayerPressed,
     this.showSkipButtons = true,
     this.skipDuration = const Duration(seconds: 10),
@@ -491,7 +495,7 @@ class AdaptiveBottomBar extends StatelessWidget {
                                           Tooltip(
                                             message:
                                                 messages?.playbackSpeedText ??
-                                                'Playback Speed',
+                                                'Speed',
                                             waitDuration: const Duration(
                                               milliseconds: 500,
                                             ),

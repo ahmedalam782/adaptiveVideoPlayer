@@ -25,7 +25,7 @@ Two designs. Edit the class with the matching prefix.
 
 | Class | File | What changes with width |
 | --- | --- | --- |
-| `ResponsiveFilledPanels` | `widgets/responsive/responsive_filled_panels.dart` | Phone and tablet open panels edge to edge. Wide desktop keeps floating popups. |
+| `ResponsiveFilledPanels` | `widgets/responsive/responsive_filled_panels.dart` | Phone menus open at the bottom. A window shows floating menus above their buttons. |
 | `ResponsiveAudioSubtitlesPanel` | `widgets/adaptive_audio_subtitles_popup.dart` | `immersive` fills the player. Otherwise the card width and height follow the player. |
 | `ResponsiveAudioSubtitleColumns` | `widgets/responsive/responsive_audio_subtitle_columns.dart` | Two columns share the available width. |
 | `ResponsiveSubtitleOption` | `widgets/responsive/responsive_audio_subtitle_columns.dart` | One subtitle row. |
@@ -35,8 +35,9 @@ Two designs. Edit the class with the matching prefix.
 | `ResponsiveEpisodeRailCard` | `widgets/responsive/responsive_episodes_rail.dart` | One episode card in the rail. |
 | `ResponsiveEpisodeListCard` | `widgets/responsive/responsive_episode_list_card.dart` | One episode row in the wide list. |
 | `ResponsiveNowPlayingEqualizer` | `widgets/responsive/responsive_episode_list_card.dart` | Now-playing bars on the wide list card. |
-| `ResponsiveSpeedPanel` | `widgets/adaptive_speed_stepper_popup.dart` | `asSheet` is the full-width slider. Otherwise a card capped to the player width. |
-| `ResponsiveSpeedSheet` | `widgets/adaptive_speed_stepper_popup.dart` | Bottom speed slider. |
+| `ResponsiveSpeedPanel` | `widgets/adaptive_speed_stepper_popup.dart` | The speed list. `asSheet` is the phone bottom sheet, otherwise a card. |
+| `PlayerMenuCard`, `PlayerMenuSheet` | `widgets/player_menu.dart` | The card and the bottom sheet every menu sits in. |
+| `ResponsiveSpeedSheet` | `widgets/adaptive_speed_stepper_popup.dart` | Old speed slider. Deprecated, the player no longer uses it. |
 | `AdaptiveBottomBar` | `widgets/adaptive_bottom_bar.dart` | Action icons scroll when the bar is narrow. |
 | `AdaptiveInlineBottomBar` | `widgets/adaptive_inline_bottom_bar.dart` | Trailing icons scroll inside half the bar width. |
 

@@ -38,6 +38,9 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
   final VoidCallback? onEnterFullscreen;
   final VoidCallback? onExitFullscreen;
   final VoidCallback? onSettingsPressed;
+
+  /// Opens the quality list. Without it the settings open instead.
+  final VoidCallback? onQualityPressed;
   final VoidCallback? onMiniPlayerPressed;
   final bool showSkipButtons;
   final Duration skipDuration;
@@ -86,6 +89,7 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
     this.onEnterFullscreen,
     this.onExitFullscreen,
     this.onSettingsPressed,
+    this.onQualityPressed,
     this.onMiniPlayerPressed,
     this.showSkipButtons = true,
     this.skipDuration = const Duration(seconds: 10),
@@ -433,7 +437,7 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                                 tooltip:
                                                     messages
                                                         ?.playbackSpeedText ??
-                                                    'Playback Speed',
+                                                    'Speed',
                                                 icon: styling?.icons.speedIcon,
                                                 fallbackIcon:
                                                     Icons.speed_rounded,
@@ -445,7 +449,7 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                                 tooltip:
                                                     messages
                                                         ?.playbackSpeedText ??
-                                                    'Playback Speed',
+                                                    'Speed',
                                                 color: iconColor,
                                                 onTap: onSpeedPressed,
                                               ),
@@ -456,7 +460,9 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                               messages?.qualityText ??
                                               PlayerStrings.quality,
                                           color: iconColor,
-                                          onTap: onSettingsPressed,
+                                          onTap:
+                                              onQualityPressed ??
+                                              onSettingsPressed,
                                         ),
                                       if (!inTopBar &&
                                           effectiveVisibility.showLoopSetting &&
