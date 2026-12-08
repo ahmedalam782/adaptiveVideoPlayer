@@ -12,6 +12,7 @@ import '../normal_video_player.dart';
 import '../utils/cached_player_export.dart';
 import '../utils/file_utils_export.dart';
 import '../utils/playback_error_utils.dart';
+import '../utils/video_format_hint.dart';
 import '../utils/initialized_registry.dart';
 import '../utils/video_player_web_safe.dart';
 import '../../core/services/adaptive_video_preloader.dart';
@@ -197,23 +198,12 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
     // Held until the player takes it over, so a failure can release it.
     VideoPlayerController? pending;
     try {
-      final isHls =
-          widget.extension == VideoFileExtension.hls ||
-          newQuality.url.contains('.m3u8');
-      final isDash =
-          widget.extension == VideoFileExtension.dash ||
-          newQuality.url.contains('.mpd');
-      final formatHint = isHls
-          ? VideoFormat.hls
-          : isDash
-          ? VideoFormat.dash
-          : null;
+      final formatHint = videoFormatHint(newQuality.url, widget.extension);
 
       VideoPlayerController? cachedController;
       if (widget.config.enableCache &&
           !isLiveSource(widget.isLive, newQuality) &&
-          !isHls &&
-          !isDash) {
+          formatHint == null) {
         cachedController = await _orGiveUp(
           createCachedVideoController(
             Uri.parse(newQuality.url),
@@ -346,17 +336,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
             : 'Playing video from: $effectiveSource',
       );
 
-      final isHls =
-          widget.extension == VideoFileExtension.hls ||
-          effectiveSource.contains('.m3u8');
-      final isDash =
-          widget.extension == VideoFileExtension.dash ||
-          effectiveSource.contains('.mpd');
-      final formatHint = isHls
-          ? VideoFormat.hls
-          : isDash
-          ? VideoFormat.dash
-          : null;
+      final formatHint = videoFormatHint(effectiveSource, widget.extension);
 
       final VideoPlayerController nextController;
       // The controller handed in by the app belongs to the first video only.
@@ -377,8 +357,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
         VideoPlayerController? cachedCtrl;
         if (widget.config.enableCache &&
             !effectiveIsLive &&
-            !isHls &&
-            !isDash) {
+            formatHint == null) {
           cachedCtrl = await _orGiveUp(
             createCachedVideoController(
               Uri.parse(effectiveSource),

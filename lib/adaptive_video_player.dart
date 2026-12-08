@@ -38,6 +38,12 @@ export 'src/core/services/fullscreen_service.dart';
 export 'src/core/services/native_pip_service.dart';
 export 'src/core/services/adaptive_video_preloader.dart';
 export 'src/core/services/screen_protection_service.dart';
+export 'src/feed/adaptive_audio_player.dart';
+export 'src/feed/adaptive_reels_player.dart';
+export 'src/feed/adaptive_stories_player.dart';
+export 'src/feed/adaptive_video_preview.dart';
+export 'src/feed/adaptive_video_slider.dart';
+export 'src/feed/feed_models.dart';
 export 'src/normal_video_player/adaptive_controls.dart'
     show AdaptiveControlsBuilder, SubtitleBuilder;
 export 'src/normal_video_player/models/video_config.dart';

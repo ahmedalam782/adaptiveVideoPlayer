@@ -78,6 +78,44 @@ final List<_Group> _groups = [
     ],
   ),
   (
+    en: 'Other shapes',
+    ar: 'أشكال تانية',
+    entries: [
+      (
+        icon: Icons.slow_motion_video_rounded,
+        en: 'Reels',
+        ar: 'ريلز',
+        sendsEn: 'Buttons, channel, comments',
+        sendsAr: 'أزرار وقناة وتعليقات',
+        page: () => const ReelsCase(),
+      ),
+      (
+        icon: Icons.amp_stories_rounded,
+        en: 'Stories',
+        ar: 'ستوريز',
+        sendsEn: 'Bars, tap to move, reply',
+        sendsAr: 'شرايط وتنقل ورد',
+        page: () => const StoriesCase(),
+      ),
+      (
+        icon: Icons.podcasts_rounded,
+        en: 'Sound only',
+        ar: 'صوت بس',
+        sendsEn: 'A podcast episode',
+        sendsAr: 'حلقة بودكاست',
+        page: () => const AudioCase(),
+      ),
+      (
+        icon: Icons.view_agenda_rounded,
+        en: 'In a list and a slider',
+        ar: 'جوه قايمة وسلايدر',
+        sendsEn: 'Silent or poster, and a slider',
+        sendsAr: 'صامت أو غلاف، وسلايدر',
+        page: () => const ListCase(),
+      ),
+    ],
+  ),
+  (
     en: 'Behaviour',
     ar: 'التصرفات',
     entries: [

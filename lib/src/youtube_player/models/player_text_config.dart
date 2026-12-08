@@ -167,6 +167,51 @@ class PlayerTextConfig {
   /// Button on the end screen
   final String replayText;
 
+  /// Button that closes a sheet or screen
+  final String closeText;
+
+  /// Search button of a feed
+  final String searchText;
+
+  /// Like button of a feed
+  final String likeText;
+
+  /// Save button of a feed
+  final String saveText;
+
+  /// Save button once saved
+  final String savedText;
+
+  /// Share button of a feed
+  final String shareText;
+
+  /// Message button of a feed
+  final String messageText;
+
+  /// Follow button of a channel
+  final String followText;
+
+  /// Follow button once following
+  final String followingText;
+
+  /// Title and button of the comments
+  final String commentsText;
+
+  /// Shown for a video with no comments
+  final String noCommentsText;
+
+  /// Hint of the comment field
+  final String writeCommentText;
+
+  /// Send button
+  final String sendText;
+
+  /// Over a comment on its way
+  final String sendingText;
+
+  /// Hint of the story reply field
+  final String replyStoryText;
+
   /// "Lock screen".
   final String lockScreenText;
 
@@ -253,6 +298,21 @@ class PlayerTextConfig {
     this.previewEndedText = 'The free preview has ended',
     this.subscribeText = 'Subscribe to continue',
     this.replayText = 'Replay',
+    this.closeText = 'Close',
+    this.searchText = 'Search',
+    this.likeText = 'Like',
+    this.saveText = 'Save',
+    this.savedText = 'Saved',
+    this.shareText = 'Share',
+    this.messageText = 'Message',
+    this.followText = 'Follow',
+    this.followingText = 'Following',
+    this.commentsText = 'Comments',
+    this.noCommentsText = 'No comments yet',
+    this.writeCommentText = 'Write a comment',
+    this.sendText = 'Send',
+    this.sendingText = 'Sending…',
+    this.replyStoryText = 'Reply to the story',
     this.lockScreenText = 'Lock screen',
     this.screenLockedText = 'Screen locked',
     this.tapToUnlockText = 'Tap to unlock',
@@ -408,6 +468,21 @@ class PlayerTextConfig {
     String previewEndedText = 'انتهى المقطع المجاني',
     String subscribeText = 'اشترك للمتابعة',
     String replayText = 'إعادة',
+    String closeText = 'إغلاق',
+    String searchText = 'بحث',
+    String likeText = 'إعجاب',
+    String saveText = 'حفظ',
+    String savedText = 'محفوظ',
+    String shareText = 'مشاركة',
+    String messageText = 'رسالة',
+    String followText = 'متابعة',
+    String followingText = 'تتابعه',
+    String commentsText = 'التعليقات',
+    String noCommentsText = 'لا توجد تعليقات بعد',
+    String writeCommentText = 'اكتب تعليقاً',
+    String sendText = 'إرسال',
+    String sendingText = 'جارٍ الإرسال…',
+    String replyStoryText = 'رد على القصة',
     String lockScreenText = 'قفل الشاشة',
     String screenLockedText = 'الشاشة مقفلة',
     String tapToUnlockText = 'اضغط لفك القفل',
@@ -474,6 +549,21 @@ class PlayerTextConfig {
          previewEndedText: previewEndedText,
          subscribeText: subscribeText,
          replayText: replayText,
+         closeText: closeText,
+         searchText: searchText,
+         likeText: likeText,
+         saveText: saveText,
+         savedText: savedText,
+         shareText: shareText,
+         messageText: messageText,
+         followText: followText,
+         followingText: followingText,
+         commentsText: commentsText,
+         noCommentsText: noCommentsText,
+         writeCommentText: writeCommentText,
+         sendText: sendText,
+         sendingText: sendingText,
+         replyStoryText: replyStoryText,
          lockScreenText: lockScreenText,
          screenLockedText: screenLockedText,
          tapToUnlockText: tapToUnlockText,
@@ -980,6 +1070,21 @@ class PlayerTextConfig {
       previewEndedText: map['preview_ended'] ?? def.previewEndedText,
       subscribeText: map['subscribe'] ?? def.subscribeText,
       replayText: map['replay'] ?? def.replayText,
+      closeText: map['close'] ?? def.closeText,
+      searchText: map['search'] ?? def.searchText,
+      likeText: map['like'] ?? def.likeText,
+      saveText: map['save'] ?? def.saveText,
+      savedText: map['saved'] ?? def.savedText,
+      shareText: map['share'] ?? def.shareText,
+      messageText: map['message'] ?? def.messageText,
+      followText: map['follow'] ?? def.followText,
+      followingText: map['following'] ?? def.followingText,
+      commentsText: map['comments'] ?? def.commentsText,
+      noCommentsText: map['no_comments'] ?? def.noCommentsText,
+      writeCommentText: map['write_comment'] ?? def.writeCommentText,
+      sendText: map['send'] ?? def.sendText,
+      sendingText: map['sending'] ?? def.sendingText,
+      replyStoryText: map['reply_story'] ?? def.replyStoryText,
       lockScreenText: map['lock_screen'] ?? def.lockScreenText,
       screenLockedText: map['screen_locked'] ?? def.screenLockedText,
       tapToUnlockText: map['tap_to_unlock'] ?? def.tapToUnlockText,
@@ -1047,6 +1152,21 @@ class PlayerTextConfig {
       'preview_ended': previewEndedText,
       'subscribe': subscribeText,
       'replay': replayText,
+      'close': closeText,
+      'search': searchText,
+      'like': likeText,
+      'save': saveText,
+      'saved': savedText,
+      'share': shareText,
+      'message': messageText,
+      'follow': followText,
+      'following': followingText,
+      'comments': commentsText,
+      'no_comments': noCommentsText,
+      'write_comment': writeCommentText,
+      'send': sendText,
+      'sending': sendingText,
+      'reply_story': replyStoryText,
       'lock_screen': lockScreenText,
       'screen_locked': screenLockedText,
       'tap_to_unlock': tapToUnlockText,
@@ -1115,6 +1235,21 @@ class PlayerTextConfig {
     'preview_ended': 'The free preview has ended',
     'subscribe': 'Subscribe to continue',
     'replay': 'Replay',
+    'close': 'Close',
+    'search': 'Search',
+    'like': 'Like',
+    'save': 'Save',
+    'saved': 'Saved',
+    'share': 'Share',
+    'message': 'Message',
+    'follow': 'Follow',
+    'following': 'Following',
+    'comments': 'Comments',
+    'no_comments': 'No comments yet',
+    'write_comment': 'Write a comment',
+    'send': 'Send',
+    'sending': 'Sending…',
+    'reply_story': 'Reply to the story',
     'lock_screen': 'Lock screen',
     'screen_locked': 'Screen locked',
     'tap_to_unlock': 'Tap to unlock',
@@ -1241,6 +1376,21 @@ class PlayerTextConfig {
       previewEndedText: resolveKey('preview_ended', def.previewEndedText),
       subscribeText: resolveKey('subscribe', def.subscribeText),
       replayText: resolveKey('replay', def.replayText),
+      closeText: resolveKey('close', def.closeText),
+      searchText: resolveKey('search', def.searchText),
+      likeText: resolveKey('like', def.likeText),
+      saveText: resolveKey('save', def.saveText),
+      savedText: resolveKey('saved', def.savedText),
+      shareText: resolveKey('share', def.shareText),
+      messageText: resolveKey('message', def.messageText),
+      followText: resolveKey('follow', def.followText),
+      followingText: resolveKey('following', def.followingText),
+      commentsText: resolveKey('comments', def.commentsText),
+      noCommentsText: resolveKey('no_comments', def.noCommentsText),
+      writeCommentText: resolveKey('write_comment', def.writeCommentText),
+      sendText: resolveKey('send', def.sendText),
+      sendingText: resolveKey('sending', def.sendingText),
+      replyStoryText: resolveKey('reply_story', def.replyStoryText),
       lockScreenText: resolveKey('lock_screen', def.lockScreenText),
       screenLockedText: resolveKey('screen_locked', def.screenLockedText),
       tapToUnlockText: resolveKey('tap_to_unlock', def.tapToUnlockText),
@@ -1360,6 +1510,21 @@ class PlayerTextConfig {
       previewEndedText: translate('preview_ended', def.previewEndedText),
       subscribeText: translate('subscribe', def.subscribeText),
       replayText: translate('replay', def.replayText),
+      closeText: translate('close', def.closeText),
+      searchText: translate('search', def.searchText),
+      likeText: translate('like', def.likeText),
+      saveText: translate('save', def.saveText),
+      savedText: translate('saved', def.savedText),
+      shareText: translate('share', def.shareText),
+      messageText: translate('message', def.messageText),
+      followText: translate('follow', def.followText),
+      followingText: translate('following', def.followingText),
+      commentsText: translate('comments', def.commentsText),
+      noCommentsText: translate('no_comments', def.noCommentsText),
+      writeCommentText: translate('write_comment', def.writeCommentText),
+      sendText: translate('send', def.sendText),
+      sendingText: translate('sending', def.sendingText),
+      replyStoryText: translate('reply_story', def.replyStoryText),
       lockScreenText: translate('lock_screen', def.lockScreenText),
       screenLockedText: translate('screen_locked', def.screenLockedText),
       tapToUnlockText: translate('tap_to_unlock', def.tapToUnlockText),
@@ -1578,6 +1743,21 @@ class PlayerTextConfig {
     String? previewEndedText,
     String? subscribeText,
     String? replayText,
+    String? closeText,
+    String? searchText,
+    String? likeText,
+    String? saveText,
+    String? savedText,
+    String? shareText,
+    String? messageText,
+    String? followText,
+    String? followingText,
+    String? commentsText,
+    String? noCommentsText,
+    String? writeCommentText,
+    String? sendText,
+    String? sendingText,
+    String? replyStoryText,
     String? lockScreenText,
     String? screenLockedText,
     String? tapToUnlockText,
@@ -1650,6 +1830,21 @@ class PlayerTextConfig {
       previewEndedText: previewEndedText ?? this.previewEndedText,
       subscribeText: subscribeText ?? this.subscribeText,
       replayText: replayText ?? this.replayText,
+      closeText: closeText ?? this.closeText,
+      searchText: searchText ?? this.searchText,
+      likeText: likeText ?? this.likeText,
+      saveText: saveText ?? this.saveText,
+      savedText: savedText ?? this.savedText,
+      shareText: shareText ?? this.shareText,
+      messageText: messageText ?? this.messageText,
+      followText: followText ?? this.followText,
+      followingText: followingText ?? this.followingText,
+      commentsText: commentsText ?? this.commentsText,
+      noCommentsText: noCommentsText ?? this.noCommentsText,
+      writeCommentText: writeCommentText ?? this.writeCommentText,
+      sendText: sendText ?? this.sendText,
+      sendingText: sendingText ?? this.sendingText,
+      replyStoryText: replyStoryText ?? this.replyStoryText,
       lockScreenText: lockScreenText ?? this.lockScreenText,
       screenLockedText: screenLockedText ?? this.screenLockedText,
       tapToUnlockText: tapToUnlockText ?? this.tapToUnlockText,

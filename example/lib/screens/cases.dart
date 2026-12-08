@@ -6,6 +6,8 @@ import '../data/samples.dart';
 import '../widgets/language_picker_sheet.dart';
 import 'case_page.dart';
 
+part 'feed_cases.dart';
+
 /// The player's texts and direction for the current app language.
 PlayerTextConfig _playerText(BuildContext context) {
   final code = context.locale.languageCode;
