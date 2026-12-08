@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
+import '../models/watch_options.dart';
 import '../utils/fullscreen_utils_export.dart';
 import '../utils/video_player_web_safe.dart';
 import 'normal_mini_player_content.dart';
@@ -14,6 +15,7 @@ class NormalMiniPlayerOverlay extends StatefulWidget {
   final PlayerTextConfig? messages;
   final PlayerStyleConfig? styling;
   final bool mirrorTimeline;
+  final VideoWatermark? watermark;
 
   const NormalMiniPlayerOverlay({
     super.key,
@@ -23,6 +25,7 @@ class NormalMiniPlayerOverlay extends StatefulWidget {
     this.messages,
     this.styling,
     this.mirrorTimeline = false,
+    this.watermark,
   });
 
   @override
@@ -70,6 +73,7 @@ class _NormalMiniPlayerOverlayState extends State<NormalMiniPlayerOverlay> {
           backgroundColor: Colors.black,
           body: SizedBox.expand(
             child: NormalMiniPlayerContent(
+              watermark: widget.watermark,
               controller: widget.controller,
               isOsPipWindow: true,
               mirrorTimeline: widget.mirrorTimeline,
@@ -95,6 +99,7 @@ class _NormalMiniPlayerOverlayState extends State<NormalMiniPlayerOverlay> {
             right: isRtl ? null : (16 - _offset.dx),
             bottom: 24 - _offset.dy,
             child: NormalMiniPlayerContent(
+              watermark: widget.watermark,
               controller: widget.controller,
               isOsPipWindow: false,
               mirrorTimeline: widget.mirrorTimeline,

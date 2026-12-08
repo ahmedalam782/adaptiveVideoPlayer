@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/player_events.dart';
+import '../watch/player_custom_buttons.dart';
 import '../../core/constants/player_strings.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
@@ -24,8 +25,12 @@ class AdaptivePlayerSettingsSheet extends StatefulWidget {
   onAnalyticsEvent;
   final VoidCallback? onDismiss;
 
+  /// Lists the developer's own buttons too, for a phone.
+  final bool showCustomButtons;
+
   const AdaptivePlayerSettingsSheet({
     super.key,
+    this.showCustomButtons = false,
     this.styling,
     this.messages,
     this.visibility,
@@ -62,6 +67,10 @@ class AdaptivePlayerSettingsSheetState
     switch (_currentPage) {
       case SettingsPage.main:
         page = AdaptiveSettingsMainMenu(
+          buttons: widget.showCustomButtons
+              ? PlayerCustomButtons.of(context)
+              : const [],
+          onDismiss: widget.onDismiss,
           styling: widget.styling,
           messages: effectiveMessages,
           visibility: widget.visibility,
@@ -131,8 +140,13 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
   final void Function(String event, Map<String, dynamic> data)?
   onAnalyticsEvent;
 
+  final List<PlayerButton> buttons;
+  final VoidCallback? onDismiss;
+
   const AdaptiveSettingsMainMenu({
     super.key,
+    this.buttons = const [],
+    this.onDismiss,
     this.styling,
     this.messages,
     this.visibility,
@@ -190,6 +204,17 @@ class AdaptiveSettingsMainMenu extends StatelessWidget {
             onTap: () {
               onAnalyticsEvent?.call(PlayerEvents.subtitleSettingsClicked, {});
               onOpenSubtitles();
+            },
+          ),
+        for (final button in buttons)
+          _SettingsRow(
+            styling: styling,
+            icon: null,
+            fallbackIcon: button.icon,
+            title: button.label,
+            onTap: () {
+              onDismiss?.call();
+              button.onTap();
             },
           ),
       ],
@@ -445,7 +470,9 @@ class _SettingsRow extends StatelessWidget {
   final PlayerIcon? icon;
   final IconData fallbackIcon;
   final String title;
-  final String value;
+
+  /// What is chosen now. A row with none is a plain button.
+  final String? value;
   final VoidCallback onTap;
 
   const _SettingsRow({
@@ -453,13 +480,14 @@ class _SettingsRow extends StatelessWidget {
     required this.icon,
     required this.fallbackIcon,
     required this.title,
-    required this.value,
+    this.value,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final muted = styling?.iconColor.withValues(alpha: 0.7) ?? Colors.white70;
+    final value = this.value;
     return ListTile(
       dense: true,
       visualDensity: VisualDensity.compact,
@@ -478,25 +506,27 @@ class _SettingsRow extends StatelessWidget {
             styling?.settingItemTextStyle ??
             const TextStyle(color: Colors.white, fontSize: 13),
       ),
-      trailing: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 130),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Flexible(
-              child: Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: muted),
+      trailing: value == null
+          ? null
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 130),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: muted),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  PlayerGlyphIcon(Icons.chevron_right, color: muted, size: 20),
+                ],
               ),
             ),
-            const SizedBox(width: 4),
-            PlayerGlyphIcon(Icons.chevron_right, color: muted, size: 20),
-          ],
-        ),
-      ),
       onTap: onTap,
     );
   }

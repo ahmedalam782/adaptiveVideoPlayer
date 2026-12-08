@@ -20,6 +20,10 @@ import 'utils/video_player_web_safe.dart';
 import 'utils/player_surface_tier.dart';
 import 'widgets/adaptive_buffering_indicator.dart';
 import 'widgets/adaptive_controls_layer.dart';
+import 'watch/player_custom_buttons.dart';
+import 'watch/watch_overlays.dart';
+import 'watch/watch_scope.dart';
+import 'watch/watermark_layer.dart';
 import 'widgets/next_episode_prompt.dart';
 import 'widgets/adaptive_seek_feedback_overlay.dart';
 import 'widgets/adaptive_subtitle_layer.dart';
@@ -116,6 +120,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
   static final Expando<bool> _endedSent = Expando<bool>();
   static final Expando<double> _speed = Expando<double>();
   bool _screenLocked = false;
+  bool _wasCovered = false;
 
   // Per video, so fullscreen does not bring a dismissed prompt back.
   static final Expando<bool> _creditsDismissed = Expando<bool>();
@@ -151,15 +156,22 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
             : TextDirection.ltr,
       );
 
+  PlayerTextConfig get _messages => PlayerTextConfig.orBuiltIn(
+    widget.messages,
+    rtl: Directionality.maybeOf(context) == TextDirection.rtl,
+  );
+
   /// Counts up to ask the controls to close their open menus.
   final ValueNotifier<int> _closeMenus = ValueNotifier<int>(0);
 
   void _askMenusToClose() => _closeMenus.value++;
 
-  /// No settings button when there is nothing to put in its menu.
-  PlayerVisibilityConfig? get _visibility {
+  /// No settings button when there is nothing to put in its menu. A phone also
+  /// keeps your own buttons there.
+  PlayerVisibilityConfig? _visibility({required bool phone}) {
     final visibility = widget.visibility ?? const PlayerVisibilityConfig();
     final hasMenu =
+        (phone && PlayerCustomButtons.of(context).isNotEmpty) ||
         (visibility.showQualitySetting &&
             (widget.qualities?.isNotEmpty ?? false)) ||
         (visibility.showSubtitlesSetting &&
@@ -385,6 +397,13 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
 
   @override
   Widget build(BuildContext context) {
+    final watch = WatchScope.maybeOf(context);
+    final poster = watch?.config.poster;
+    final watermark = watch?.config.watermark;
+    final showEndScreen =
+        widget.controlsBuilder == null &&
+        (widget.visibility?.showEndScreen ?? true);
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final tier = playerSurfaceTierOf(
@@ -401,6 +420,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
         // near the bottom corner once they hide.
         final offerNext =
             widget.showControls &&
+            !((watch?.ended ?? false) && showEndScreen) &&
             !widget.isLive &&
             widget.onNextEpisode != null &&
             (widget.visibility?.showNextEpisodePrompt ?? true) &&
@@ -422,6 +442,14 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
               ? 88
               : 68;
         }
+
+        // The screens drawn over the video replace the controls.
+        final covered =
+            watch != null &&
+            WatchOverlays.covers(watch, showEndScreen: showEndScreen);
+        // Back from such a screen, the controls leave again on their own.
+        if (_wasCovered && !covered) startHideTimer();
+        _wasCovered = covered;
 
         final videoFit = widget.styling?.videoFit ?? BoxFit.contain;
         final isCover = videoFit == BoxFit.cover || videoFit == BoxFit.fill;
@@ -447,6 +475,11 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                     ? SizedBox.expand(child: videoContent)
                     : videoContent,
               ),
+
+              if (poster != null && !(watch?.started ?? true))
+                Positioned.fill(
+                  child: Image(image: poster, fit: BoxFit.cover),
+                ),
 
               ValueListenableBuilder<double>(
                 valueListenable: _brightness,
@@ -571,7 +604,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                             : stopHold2xSpeed,
                       ),
                       AnimatedOpacity(
-                        opacity: controlsVisible ? 1 : 0,
+                        opacity: controlsVisible && !covered ? 1 : 0,
                         duration: const Duration(milliseconds: 250),
                         child: IgnorePointer(
                           ignoring: !controlsVisible,
@@ -586,7 +619,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                                   isFullScreen: widget.isFullScreen,
                                   styling: widget.styling,
                                   messages: widget.messages,
-                                  visibility: _visibility,
+                                  visibility: _visibility(phone: mobileChrome),
                                   closeMenus: _closeMenus,
                                   playback: widget.playback,
                                   onAnalyticsEvent: widget.onAnalyticsEvent,
@@ -698,6 +731,34 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                     );
                   },
                 ),
+              if (watch != null &&
+                  widget.showControls &&
+                  watch.introVisible &&
+                  !watch.holding &&
+                  !_screenLocked)
+                PositionedDirectional(
+                  bottom: promptBottom,
+                  end: mobileChrome ? 12 : 20,
+                  child: WatchButton(
+                    label: _messages.skipIntroText,
+                    icon: Icons.skip_next_rounded,
+                    solid: true,
+                    onPressed: watch.skipIntro,
+                  ),
+                ),
+              if (watch != null && widget.showControls)
+                Positioned.fill(
+                  child: WatchOverlays(
+                    session: watch,
+                    messages: _messages,
+                    isFullScreen: widget.isFullScreen,
+                    showEndScreen: showEndScreen,
+                    onNext: widget.onNextEpisode,
+                    onExitFullscreen: widget.onExitFullscreen,
+                  ),
+                ),
+              if (watermark != null)
+                Positioned.fill(child: WatermarkLayer(watermark: watermark)),
             ],
           ),
         );
@@ -707,6 +768,16 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
           autofocus: true,
           onKeyEvent: (node, event) {
             if (_screenLocked) return KeyEventResult.handled;
+            // Your cue may have a text field; the shortcuts stay out of it.
+            if (watch?.holding ?? false) {
+              if (widget.isFullScreen &&
+                  event is KeyDownEvent &&
+                  event.logicalKey == LogicalKeyboardKey.escape) {
+                widget.onExitFullscreen?.call();
+                return KeyEventResult.handled;
+              }
+              return KeyEventResult.ignored;
+            }
             // Escape closes an open menu before it leaves fullscreen.
             if (event is KeyDownEvent &&
                 event.logicalKey == LogicalKeyboardKey.escape &&

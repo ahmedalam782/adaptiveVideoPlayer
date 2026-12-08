@@ -259,6 +259,8 @@ mixin NormalPlayerPipMixin on State<NormalVideoPlayer>, WidgetsBindingObserver {
     // Read now: the entry can outlive the page.
     final mirrorTimeline = widget.playback.mirrorProgressBarInRtl;
 
+    // Read now: the mini player can outlive the page.
+    final watermark = widget.config.watermark;
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (overlayCtx) {
@@ -270,6 +272,7 @@ mixin NormalPlayerPipMixin on State<NormalVideoPlayer>, WidgetsBindingObserver {
             activePipController ?? activeBackgroundMiniController ?? ctrl;
         return NormalMiniPlayerOverlay(
           controller: activeCtrl,
+          watermark: watermark,
           messages: effectiveMessages,
           styling: styling,
           mirrorTimeline: mirrorTimeline,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/constants/player_events.dart';
+import '../watch/player_custom_buttons.dart';
 import '../../core/constants/player_strings.dart';
 import '../../core/widgets/player_glyphs.dart';
 import '../../core/widgets/player_tokens.dart';
@@ -506,6 +507,8 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                               Icons.video_library_outlined,
                                           onTap: onEpisodesPressed,
                                         ),
+                                      if (!inTopBar)
+                                        PlayerCustomButtons(color: iconColor),
                                       if (showSettings)
                                         AdaptiveSettingsButton(
                                           isFullScreen: isFullScreen,

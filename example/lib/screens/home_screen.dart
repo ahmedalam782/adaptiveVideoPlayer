@@ -52,6 +52,14 @@ final List<_Group> _groups = [
         page: () => const SeriesCase(),
       ),
       (
+        icon: Icons.auto_awesome_rounded,
+        en: 'Watching features',
+        ar: 'مميزات المشاهدة',
+        sendsEn: 'Resume, skip intro, question, lock, watermark',
+        sendsAr: 'استكمال وتخطي وسؤال وقفل وعلامة مائية',
+        page: () => const WatchFeaturesCase(),
+      ),
+      (
         icon: Icons.sensors_rounded,
         en: 'Live stream',
         ar: 'بث مباشر',

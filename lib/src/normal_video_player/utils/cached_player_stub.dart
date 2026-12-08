@@ -6,6 +6,7 @@ import 'video_player_web_safe.dart';
 /// fallback to standard VideoPlayerController.
 Future<VideoPlayerController?> createCachedVideoController(
   Uri uri, {
+  Map<String, String> httpHeaders = const {},
   VideoPlayerOptions? videoPlayerOptions,
 }) async {
   return null;

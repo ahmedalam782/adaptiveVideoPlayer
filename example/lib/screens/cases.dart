@@ -637,3 +637,173 @@ class YouTubeCase extends StatelessWidget {
     );
   }
 }
+
+/// Everything around watching: resume, skip intro, a question, a free preview,
+/// a watermark and your own buttons.
+class WatchFeaturesCase extends StatefulWidget {
+  const WatchFeaturesCase({super.key});
+
+  @override
+  State<WatchFeaturesCase> createState() => _WatchFeaturesCaseState();
+}
+
+class _WatchFeaturesCaseState extends State<WatchFeaturesCase> {
+  static const _poster = NetworkImage('https://vjs.zencdn.net/v/oceans.png');
+
+  bool _resume = false;
+  bool _intro = true;
+  bool _question = false;
+  bool _preview = false;
+  bool _watermark = true;
+  bool _buttons = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return CasePage(
+      title: _say(context, 'Watching features', 'مميزات المشاهدة'),
+      note: _say(
+        context,
+        'Turn each value on or off. "Resume" starts the player again, as when a viewer comes back.',
+        'شغّل واقفل كل قيمة. "استكمال" بيبدأ المشغل من جديد، كإن المشاهد رجع تاني.',
+      ),
+      text: _playerText(context),
+      playerKey: _resume,
+      controls: [
+        _Toggle(
+          _say(context, 'Resume', 'استكمال'),
+          _resume,
+          (on) => setState(() => _resume = on),
+        ),
+        _Toggle(
+          _say(context, 'Skip intro', 'تخطي المقدمة'),
+          _intro,
+          (on) => setState(() => _intro = on),
+        ),
+        _Toggle(
+          _say(context, 'Question at 0:15', 'سؤال عند 0:15'),
+          _question,
+          (on) => setState(() => _question = on),
+        ),
+        _Toggle(
+          _say(context, 'Free preview 0:20', 'معاينة مجانية 0:20'),
+          _preview,
+          (on) => setState(() => _preview = on),
+        ),
+        _Toggle(
+          _say(context, 'Watermark', 'علامة مائية'),
+          _watermark,
+          (on) => setState(() => _watermark = on),
+        ),
+        _Toggle(
+          _say(context, 'My buttons', 'أزراري'),
+          _buttons,
+          (on) => setState(() => _buttons = on),
+        ),
+      ],
+      config: (kit) => VideoConfig(
+        videoUrl: Samples.oceans,
+        title: _say(context, 'The ocean', 'المحيط'),
+        poster: _poster,
+        startAt: _resume ? const Duration(seconds: 24) : null,
+        onProgress: (position, total) {
+          if (position.inSeconds % 5 == 0) {
+            kit.log('onProgress', {
+              'at': position.inSeconds,
+              'of': total.inSeconds,
+            });
+          }
+        },
+        onCompleted: () => kit.log('onCompleted'),
+        skipIntro: _intro
+            ? const SkipRange(Duration(seconds: 2), Duration(seconds: 12))
+            : null,
+        cues: _question
+            ? [
+                VideoCue(
+                  at: const Duration(seconds: 15),
+                  builder: (context, resume) => _Question(
+                    onAnswer: (answer) {
+                      kit.log('answer', {'picked': answer});
+                      resume();
+                    },
+                  ),
+                ),
+              ]
+            : null,
+        preview: _preview
+            ? FreePreview(
+                until: const Duration(seconds: 20),
+                // Stands for your payment screen: here it just unlocks.
+                onLocked: () {
+                  kit.log('onLocked');
+                  setState(() => _preview = false);
+                },
+              )
+            : null,
+        watermark: _watermark
+            ? const VideoWatermark('user@example.com · ID 4821')
+            : null,
+        seekThumbnail: (position) => _poster,
+        buttons: _buttons
+            ? [
+                PlayerButton(
+                  icon: Icons.download_rounded,
+                  label: _say(context, 'Download', 'تحميل'),
+                  onTap: () => kit.log('download'),
+                ),
+                PlayerButton(
+                  icon: Icons.share_rounded,
+                  label: _say(context, 'Share', 'مشاركة'),
+                  onTap: () => kit.log('share'),
+                ),
+              ]
+            : null,
+        onAnalyticsEvent: kit.log,
+        // preview: null and the like must really clear, so the case builds a
+        // whole config each time instead of copying one.
+        playerConfig: YouTubePlayerConfig(text: kit.text),
+      ),
+    );
+  }
+}
+
+/// A sample question. The content of a cue is entirely yours.
+class _Question extends StatelessWidget {
+  final ValueChanged<String> onAnswer;
+
+  const _Question({required this.onAnswer});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: SizedBox(
+          width: 240,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Text(
+                _say(
+                  context,
+                  'Which widget stacks children vertically?',
+                  'أنهي Widget بيرتب تحت بعض؟',
+                ),
+                textAlign: TextAlign.center,
+              ),
+              for (final answer in const ['Row', 'Column', 'Stack'])
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.tonal(
+                    onPressed: () => onAnswer(answer),
+                    child: Text(answer),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

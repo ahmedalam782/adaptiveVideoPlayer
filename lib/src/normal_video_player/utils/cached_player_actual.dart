@@ -4,10 +4,12 @@ import 'video_player_web_safe.dart';
 /// Creates an initialized VideoPlayerController backed by CachedVideoPlayerPlus.
 Future<VideoPlayerController?> createCachedVideoController(
   Uri uri, {
+  Map<String, String> httpHeaders = const {},
   VideoPlayerOptions? videoPlayerOptions,
 }) async {
   final cachedPlayer = CachedVideoPlayerPlus.networkUrl(
     uri,
+    httpHeaders: httpHeaders,
     videoPlayerOptions: videoPlayerOptions,
   );
   await cachedPlayer.initialize();

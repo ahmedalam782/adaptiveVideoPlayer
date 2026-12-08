@@ -42,8 +42,12 @@ class ResponsiveFilledPanels extends StatelessWidget {
   final VoidCallback? onCloseSpeed;
   final VoidCallback? onCloseSettings;
 
+  /// A phone has no room on the bar, so your buttons sit in the settings menu.
+  final bool showCustomButtons;
+
   const ResponsiveFilledPanels({
     super.key,
+    this.showCustomButtons = false,
     this.showAudioSubtitles = false,
     this.showEpisodes = false,
     this.showSpeed = false,
@@ -149,6 +153,7 @@ class ResponsiveFilledPanels extends StatelessWidget {
                       maxHeight: maxHeight,
                     ),
                     child: AdaptivePlayerSettingsSheet(
+                      showCustomButtons: showCustomButtons,
                       styling: styling,
                       messages: messages,
                       visibility: visibility,

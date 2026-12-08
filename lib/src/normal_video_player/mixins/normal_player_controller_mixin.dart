@@ -28,6 +28,11 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
   late String effectiveSource;
   VideoQuality? currentQuality;
 
+  /// A question is on screen, so a loaded video must wait.
+  bool get holdsPlayback;
+
+  Map<String, String> get _headers => widget.config.headers ?? const {};
+
   /// Where the video was when it broke, so Retry continues from there.
   Duration? positionAtError;
   Duration _lastPosition = Duration.zero;
@@ -134,6 +139,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
   Future<void> openVideo(
     String url, {
     required VideoQuality? quality,
+    Duration? startAt,
     required VoidCallback onPlaybackUpdate,
     required void Function(bool) onEnsurePlayback,
   }) {
@@ -157,6 +163,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
     _isRecoveringDecode = false;
     _didAttemptDecodeRecovery = false;
     return initializeVideo(
+      startAt: startAt,
       wasPlaying: wasPlaying,
       onPlaybackUpdate: onPlaybackUpdate,
       onEnsurePlayback: onEnsurePlayback,
@@ -210,6 +217,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
         cachedController = await _orGiveUp(
           createCachedVideoController(
             Uri.parse(newQuality.url),
+            httpHeaders: _headers,
             videoPlayerOptions: VideoPlayerOptions(
               allowBackgroundPlayback: true,
               mixWithOthers: true,
@@ -227,6 +235,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
       } else {
         newController = VideoPlayerController.networkUrl(
           Uri.parse(newQuality.url),
+          httpHeaders: _headers,
           formatHint: formatHint,
           videoPlayerOptions: VideoPlayerOptions(
             allowBackgroundPlayback: true,
@@ -373,6 +382,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
           cachedCtrl = await _orGiveUp(
             createCachedVideoController(
               Uri.parse(effectiveSource),
+              httpHeaders: _headers,
               videoPlayerOptions: VideoPlayerOptions(
                 allowBackgroundPlayback: true,
                 mixWithOthers: true,
@@ -385,6 +395,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
         } else {
           final netCtrl = VideoPlayerController.networkUrl(
             Uri.parse(effectiveSource),
+            httpHeaders: _headers,
             formatHint: formatHint,
             videoPlayerOptions: VideoPlayerOptions(
               allowBackgroundPlayback: true,
@@ -466,7 +477,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
         });
       }
 
-      if (wasPlaying || widget.playback.autoPlay) {
+      if ((wasPlaying || widget.playback.autoPlay) && !holdsPlayback) {
         try {
           await videoPlayerController!.play();
         } catch (playError) {

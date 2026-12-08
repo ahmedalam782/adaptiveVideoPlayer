@@ -123,6 +123,7 @@ class MobileControlsSurface extends StatelessWidget {
     }
 
     final panels = ResponsiveFilledPanels(
+      showCustomButtons: true,
       showAudioSubtitles: showAudioSubtitles,
       showEpisodes: showEpisodes,
       showSpeed: showSpeed,

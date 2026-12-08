@@ -146,6 +146,27 @@ class PlayerTextConfig {
   /// Button that keeps the credits playing
   final String watchCreditsText;
 
+  /// Asks to resume; the saved time follows it
+  final String stoppedAtText;
+
+  /// Button that continues from the saved time
+  final String resumeText;
+
+  /// Button that plays from the beginning
+  final String startOverText;
+
+  /// Button that jumps over the intro
+  final String skipIntroText;
+
+  /// Lock screen after the free preview
+  final String previewEndedText;
+
+  /// Button on the lock screen
+  final String subscribeText;
+
+  /// Button on the end screen
+  final String replayText;
+
   /// "Lock screen".
   final String lockScreenText;
 
@@ -225,6 +246,13 @@ class PlayerTextConfig {
     this.audioDescriptionText = 'Audio Description',
     this.audioAndSubtitlesText = 'Audio & Subtitles',
     this.watchCreditsText = 'Watch credits',
+    this.stoppedAtText = 'Stopped at',
+    this.resumeText = 'Resume',
+    this.startOverText = 'Start over',
+    this.skipIntroText = 'Skip intro',
+    this.previewEndedText = 'The free preview has ended',
+    this.subscribeText = 'Subscribe to continue',
+    this.replayText = 'Replay',
     this.lockScreenText = 'Lock screen',
     this.screenLockedText = 'Screen locked',
     this.tapToUnlockText = 'Tap to unlock',
@@ -373,6 +401,13 @@ class PlayerTextConfig {
     String audioDescriptionText = 'الوصف الصوتي',
     String audioAndSubtitlesText = 'الصوت والترجمة',
     String watchCreditsText = 'مشاهدة الشارة',
+    String stoppedAtText = 'توقفت عند',
+    String resumeText = 'متابعة',
+    String startOverText = 'من البداية',
+    String skipIntroText = 'تخطي المقدمة',
+    String previewEndedText = 'انتهى المقطع المجاني',
+    String subscribeText = 'اشترك للمتابعة',
+    String replayText = 'إعادة',
     String lockScreenText = 'قفل الشاشة',
     String screenLockedText = 'الشاشة مقفلة',
     String tapToUnlockText = 'اضغط لفك القفل',
@@ -432,6 +467,13 @@ class PlayerTextConfig {
          audioDescriptionText: audioDescriptionText,
          audioAndSubtitlesText: audioAndSubtitlesText,
          watchCreditsText: watchCreditsText,
+         stoppedAtText: stoppedAtText,
+         resumeText: resumeText,
+         startOverText: startOverText,
+         skipIntroText: skipIntroText,
+         previewEndedText: previewEndedText,
+         subscribeText: subscribeText,
+         replayText: replayText,
          lockScreenText: lockScreenText,
          screenLockedText: screenLockedText,
          tapToUnlockText: tapToUnlockText,
@@ -931,6 +973,13 @@ class PlayerTextConfig {
           map['audio_and_subtitles'] ?? def.audioAndSubtitlesText,
       stopVideoText: map['stop_video'] ?? def.stopVideoText,
       watchCreditsText: map['watch_credits'] ?? def.watchCreditsText,
+      stoppedAtText: map['stopped_at'] ?? def.stoppedAtText,
+      resumeText: map['resume'] ?? def.resumeText,
+      startOverText: map['start_over'] ?? def.startOverText,
+      skipIntroText: map['skip_intro'] ?? def.skipIntroText,
+      previewEndedText: map['preview_ended'] ?? def.previewEndedText,
+      subscribeText: map['subscribe'] ?? def.subscribeText,
+      replayText: map['replay'] ?? def.replayText,
       lockScreenText: map['lock_screen'] ?? def.lockScreenText,
       screenLockedText: map['screen_locked'] ?? def.screenLockedText,
       tapToUnlockText: map['tap_to_unlock'] ?? def.tapToUnlockText,
@@ -991,6 +1040,13 @@ class PlayerTextConfig {
       'audio_and_subtitles': audioAndSubtitlesText,
       'stop_video': stopVideoText,
       'watch_credits': watchCreditsText,
+      'stopped_at': stoppedAtText,
+      'resume': resumeText,
+      'start_over': startOverText,
+      'skip_intro': skipIntroText,
+      'preview_ended': previewEndedText,
+      'subscribe': subscribeText,
+      'replay': replayText,
       'lock_screen': lockScreenText,
       'screen_locked': screenLockedText,
       'tap_to_unlock': tapToUnlockText,
@@ -1052,6 +1108,13 @@ class PlayerTextConfig {
     'stop_video': 'Stop',
     'retry': 'Retry',
     'watch_credits': 'Watch credits',
+    'stopped_at': 'Stopped at',
+    'resume': 'Resume',
+    'start_over': 'Start over',
+    'skip_intro': 'Skip intro',
+    'preview_ended': 'The free preview has ended',
+    'subscribe': 'Subscribe to continue',
+    'replay': 'Replay',
     'lock_screen': 'Lock screen',
     'screen_locked': 'Screen locked',
     'tap_to_unlock': 'Tap to unlock',
@@ -1171,6 +1234,13 @@ class PlayerTextConfig {
         def.audioAndSubtitlesText,
       ),
       watchCreditsText: resolveKey('watch_credits', def.watchCreditsText),
+      stoppedAtText: resolveKey('stopped_at', def.stoppedAtText),
+      resumeText: resolveKey('resume', def.resumeText),
+      startOverText: resolveKey('start_over', def.startOverText),
+      skipIntroText: resolveKey('skip_intro', def.skipIntroText),
+      previewEndedText: resolveKey('preview_ended', def.previewEndedText),
+      subscribeText: resolveKey('subscribe', def.subscribeText),
+      replayText: resolveKey('replay', def.replayText),
       lockScreenText: resolveKey('lock_screen', def.lockScreenText),
       screenLockedText: resolveKey('screen_locked', def.screenLockedText),
       tapToUnlockText: resolveKey('tap_to_unlock', def.tapToUnlockText),
@@ -1283,6 +1353,13 @@ class PlayerTextConfig {
         def.audioAndSubtitlesText,
       ),
       watchCreditsText: translate('watch_credits', def.watchCreditsText),
+      stoppedAtText: translate('stopped_at', def.stoppedAtText),
+      resumeText: translate('resume', def.resumeText),
+      startOverText: translate('start_over', def.startOverText),
+      skipIntroText: translate('skip_intro', def.skipIntroText),
+      previewEndedText: translate('preview_ended', def.previewEndedText),
+      subscribeText: translate('subscribe', def.subscribeText),
+      replayText: translate('replay', def.replayText),
       lockScreenText: translate('lock_screen', def.lockScreenText),
       screenLockedText: translate('screen_locked', def.screenLockedText),
       tapToUnlockText: translate('tap_to_unlock', def.tapToUnlockText),
@@ -1494,6 +1571,13 @@ class PlayerTextConfig {
     String? audioDescriptionText,
     String? audioAndSubtitlesText,
     String? watchCreditsText,
+    String? stoppedAtText,
+    String? resumeText,
+    String? startOverText,
+    String? skipIntroText,
+    String? previewEndedText,
+    String? subscribeText,
+    String? replayText,
     String? lockScreenText,
     String? screenLockedText,
     String? tapToUnlockText,
@@ -1559,6 +1643,13 @@ class PlayerTextConfig {
       audioAndSubtitlesText:
           audioAndSubtitlesText ?? this.audioAndSubtitlesText,
       watchCreditsText: watchCreditsText ?? this.watchCreditsText,
+      stoppedAtText: stoppedAtText ?? this.stoppedAtText,
+      resumeText: resumeText ?? this.resumeText,
+      startOverText: startOverText ?? this.startOverText,
+      skipIntroText: skipIntroText ?? this.skipIntroText,
+      previewEndedText: previewEndedText ?? this.previewEndedText,
+      subscribeText: subscribeText ?? this.subscribeText,
+      replayText: replayText ?? this.replayText,
       lockScreenText: lockScreenText ?? this.lockScreenText,
       screenLockedText: screenLockedText ?? this.screenLockedText,
       tapToUnlockText: tapToUnlockText ?? this.tapToUnlockText,

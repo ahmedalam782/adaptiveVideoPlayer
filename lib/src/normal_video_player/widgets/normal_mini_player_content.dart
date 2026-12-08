@@ -3,6 +3,8 @@ import '../utils/video_player_web_safe.dart';
 
 import '../../core/constants/player_strings.dart';
 import '../../youtube_player/models/player_text_config.dart';
+import '../models/watch_options.dart';
+import '../watch/watermark_layer.dart';
 import 'adaptive_video_surface.dart';
 import 'pip_playback_chrome.dart';
 
@@ -17,6 +19,7 @@ class NormalMiniPlayerContent extends StatelessWidget {
   final void Function(int seconds) onSeekBy;
   final ValueChanged<Offset>? onDragDelta;
   final bool mirrorTimeline;
+  final VideoWatermark? watermark;
 
   const NormalMiniPlayerContent({
     super.key,
@@ -29,10 +32,12 @@ class NormalMiniPlayerContent extends StatelessWidget {
     required this.onSeekBy,
     this.onDragDelta,
     this.mirrorTimeline = false,
+    this.watermark,
   });
 
   @override
   Widget build(BuildContext context) {
+    final watermark = this.watermark;
     final screenWidth = MediaQuery.maybeSizeOf(context)?.width ?? 360.0;
     final miniWidth = isOsPipWindow
         ? double.infinity
@@ -89,6 +94,7 @@ class NormalMiniPlayerContent extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (watermark != null) WatermarkLayer(watermark: watermark),
                   if (controlsVisible)
                     PipPlaybackChrome(
                       initiallyVisible: controlsVisible,

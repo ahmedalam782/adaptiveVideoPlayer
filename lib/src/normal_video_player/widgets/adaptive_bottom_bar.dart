@@ -5,6 +5,7 @@ import '../../core/widgets/adaptive_glassmorphic_container.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
 import '../utils/video_player_web_safe.dart';
+import '../watch/player_custom_buttons.dart';
 import 'adaptive_circle_pill_button.dart';
 import 'adaptive_duration_display.dart';
 import 'adaptive_fullscreen_button.dart';
@@ -514,6 +515,12 @@ class AdaptiveBottomBar extends StatelessWidget {
                                             ),
                                           ),
                                         ],
+                                        if (!inTopBar)
+                                          PlayerCustomButtons(
+                                            color:
+                                                styling?.iconColor ??
+                                                Colors.white,
+                                          ),
                                         if (showSettings)
                                           AdaptiveSettingsButton(
                                             isFullScreen: isFullScreen,

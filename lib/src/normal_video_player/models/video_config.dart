@@ -14,6 +14,7 @@ import 'video_episode.dart';
 import 'video_file_extension.dart';
 import 'video_quality.dart';
 import 'video_source_type.dart';
+import 'watch_options.dart';
 import '../utils/video_player_web_safe.dart';
 
 export 'audio_track.dart';
@@ -23,6 +24,7 @@ export 'video_episode.dart';
 export 'video_file_extension.dart';
 export 'video_quality.dart';
 export 'video_source_type.dart';
+export 'watch_options.dart';
 
 /// Configuration model for the adaptive video player
 class VideoConfig {
@@ -143,6 +145,44 @@ class VideoConfig {
   /// while playing. Defaults to `true`.
   final bool autoPipOnBackground;
 
+  /// Sent with every request for the video, such as an `Authorization` token.
+  /// A browser cannot add them, so use a signed link on the web.
+  final Map<String, String>? headers;
+
+  /// Where the viewer stopped last time. Direct videos only, not YouTube.
+  final Duration? startAt;
+
+  /// Whether [startAt] asks "resume or start over" or just jumps there.
+  final bool askBeforeResume;
+
+  /// Runs about once a second while the video moves, so you can save the place.
+  final void Function(Duration position, Duration total)? onProgress;
+
+  /// Runs when the video reaches its end.
+  final VoidCallback? onCompleted;
+
+  /// Picture shown until the video first plays.
+  final ImageProvider? poster;
+
+  /// Faint text over the video, usually the viewer's name.
+  final VideoWatermark? watermark;
+
+  /// Locks the video after the free part.
+  final FreePreview? preview;
+
+  /// Offers "Skip intro" while the video is inside this range.
+  final SkipRange? skipIntro;
+
+  /// Your own content, such as a question, at set times.
+  final List<VideoCue>? cues;
+
+  /// Your picture for a time, shown while the viewer moves the progress bar.
+  /// Without it the player draws the frame itself for network videos.
+  final ImageProvider? Function(Duration position)? seekThumbnail;
+
+  /// Your own buttons, such as download or share.
+  final List<PlayerButton>? buttons;
+
   /// Complete player configuration using YouTube models
   final YouTubePlayerConfig playerConfig;
 
@@ -181,6 +221,18 @@ class VideoConfig {
     this.preventScreenCapture = false,
     this.onScreenshot,
     this.autoPipOnBackground = true,
+    this.headers,
+    this.startAt,
+    this.askBeforeResume = true,
+    this.onProgress,
+    this.onCompleted,
+    this.poster,
+    this.watermark,
+    this.preview,
+    this.skipIntro,
+    this.cues,
+    this.seekThumbnail,
+    this.buttons,
     this.playerConfig = const YouTubePlayerConfig(),
   });
 
@@ -229,6 +281,18 @@ class VideoConfig {
     bool? preventScreenCapture,
     VoidCallback? onScreenshot,
     bool? autoPipOnBackground,
+    Map<String, String>? headers,
+    Duration? startAt,
+    bool? askBeforeResume,
+    void Function(Duration position, Duration total)? onProgress,
+    VoidCallback? onCompleted,
+    ImageProvider? poster,
+    VideoWatermark? watermark,
+    FreePreview? preview,
+    SkipRange? skipIntro,
+    List<VideoCue>? cues,
+    ImageProvider? Function(Duration position)? seekThumbnail,
+    List<PlayerButton>? buttons,
     YouTubePlayerConfig? playerConfig,
   }) {
     return VideoConfig(
@@ -267,6 +331,18 @@ class VideoConfig {
       preventScreenCapture: preventScreenCapture ?? this.preventScreenCapture,
       onScreenshot: onScreenshot ?? this.onScreenshot,
       autoPipOnBackground: autoPipOnBackground ?? this.autoPipOnBackground,
+      headers: headers ?? this.headers,
+      startAt: startAt ?? this.startAt,
+      askBeforeResume: askBeforeResume ?? this.askBeforeResume,
+      onProgress: onProgress ?? this.onProgress,
+      onCompleted: onCompleted ?? this.onCompleted,
+      poster: poster ?? this.poster,
+      watermark: watermark ?? this.watermark,
+      preview: preview ?? this.preview,
+      skipIntro: skipIntro ?? this.skipIntro,
+      cues: cues ?? this.cues,
+      seekThumbnail: seekThumbnail ?? this.seekThumbnail,
+      buttons: buttons ?? this.buttons,
       playerConfig: playerConfig ?? this.playerConfig,
     );
   }

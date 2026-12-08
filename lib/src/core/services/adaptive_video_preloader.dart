@@ -19,6 +19,7 @@ class AdaptiveVideoPreloader {
   static Future<VideoPlayerController?> preload(
     String url, {
     VideoFileExtension? extension,
+    Map<String, String> headers = const {},
     int maxCached = 4,
   }) async {
     if (url.isEmpty ||
@@ -57,6 +58,7 @@ class AdaptiveVideoPreloader {
 
       final controller = VideoPlayerController.networkUrl(
         Uri.parse(url),
+        httpHeaders: headers,
         formatHint: formatHint,
         videoPlayerOptions: VideoPlayerOptions(
           allowBackgroundPlayback: true,
