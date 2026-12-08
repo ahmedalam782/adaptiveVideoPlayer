@@ -12,6 +12,7 @@ import 'adaptive_progress_bar.dart';
 import 'adaptive_settings_button.dart';
 import 'adaptive_subtitles_button.dart';
 import 'adaptive_volume_control.dart';
+import '../../core/extensions/player_duration_extensions.dart';
 
 /// The single-row glass control bar.
 ///
@@ -99,16 +100,6 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
     this.onAudioSubtitlesPressed,
     this.onSpeedPressed,
   });
-
-  String _formatDuration(Duration duration) {
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes.remainder(60);
-    final seconds = duration.inSeconds.remainder(60);
-    if (hours > 0) {
-      return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
-    }
-    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
-  }
 
   void _seekRelative(Duration offset) {
     final current = controller.value.position;
@@ -333,7 +324,7 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                   textDirection: TextDirection.ltr,
                                   children: [
                                     Text(
-                                      _formatDuration(value.position),
+                                      value.position.formatTime(),
                                       style: timeStyle.copyWith(
                                         color: textColor,
                                       ),
@@ -348,7 +339,7 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        _formatDuration(value.duration),
+                                        value.duration.formatTime(),
                                         style: timeStyle.copyWith(
                                           color: textColor.withValues(
                                             alpha: 0.55,

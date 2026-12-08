@@ -1,5 +1,6 @@
 import '../../youtube_player/models/player_text_config.dart';
 import '../models/video_episode.dart';
+import '../../youtube_player/utils/duration_formatter.dart';
 
 /// Shared calculations for the mobile design and the responsive window design.
 class PlayerChromeUtils {
@@ -63,13 +64,11 @@ class PlayerChromeUtils {
 
   static String clockLabel(Duration? duration) {
     if (duration == null || duration == Duration.zero) return '';
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes.remainder(60);
-    final seconds = duration.inSeconds.remainder(60);
-    if (hours > 0) {
-      return '$hours:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
-    }
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
+    return durationFormatter(
+      duration.inMilliseconds,
+      padHours: false,
+      padMinutes: false,
+    );
   }
 
   static String seasonKey(VideoEpisode episode) {

@@ -37,7 +37,10 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
   /// Counts loads, so one that was overtaken by a newer one is thrown away.
   int _load = 0;
 
-  bool get effectiveIsLive => isLiveSource(widget.isLive, currentQuality);
+  /// The web reports a negative length for a stream with no end.
+  bool get effectiveIsLive =>
+      isLiveSource(widget.isLive, currentQuality) ||
+      (videoPlayerController?.value.duration.isNegative ?? false);
 
   void initControllerState() {
     currentQuality = widget.initialQuality ?? widget.qualities?.firstOrNull;

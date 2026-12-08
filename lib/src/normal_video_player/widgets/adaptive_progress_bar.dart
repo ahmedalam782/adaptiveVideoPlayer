@@ -6,6 +6,7 @@ import '../models/video_chapter.dart';
 import '../utils/video_player_web_safe.dart';
 import 'adaptive_video_surface.dart';
 import 'buffer_slider.dart';
+import 'adaptive_duration_display.dart';
 
 /// Progress bar slider for video scrubbing with gradient track, buffered progress, chapters, and YouTube-style hover timestamp tooltip.
 class AdaptiveProgressBar extends StatefulWidget {
@@ -154,16 +155,6 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
     } finally {
       _isSeekingPreview = false;
     }
-  }
-
-  String _formatPreviewTime(Duration d) {
-    final hours = d.inHours;
-    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    if (hours > 0) {
-      return '$hours:$minutes:$seconds';
-    }
-    return '$minutes:$seconds';
   }
 
   void _updateHoverPosition(
@@ -371,7 +362,7 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                                                 ),
                                               ),
                                             Text(
-                                              _formatPreviewTime(
+                                              AdaptiveDurationDisplay.formatDuration(
                                                 previewDuration,
                                               ),
                                               style: const TextStyle(
@@ -490,7 +481,7 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                   final remainingMs = (duration - position)
                       .clamp(0.0, double.infinity)
                       .toInt();
-                  final remainingText = _formatPreviewTime(
+                  final remainingText = AdaptiveDurationDisplay.formatDuration(
                     Duration(milliseconds: remainingMs),
                   );
                   sliderContent = Row(

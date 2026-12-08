@@ -6,6 +6,7 @@ import '../models/player_text_config.dart';
 import '../utils/youtube_web_export.dart';
 import 'youtube_web_iframe_view.dart';
 import '../../core/widgets/player_glyphs.dart';
+import '../utils/duration_formatter.dart';
 
 /// Chrome / YouTube styled Picture-in-Picture floating window for Flutter Web.
 ///
@@ -186,12 +187,11 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
     _onUserActivity();
   }
 
-  String _formatTime(double seconds) {
-    final totalSec = seconds.toInt();
-    final m = (totalSec ~/ 60).toString();
-    final s = (totalSec % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
+  String _formatTime(double seconds) => durationFormatter(
+    (seconds * 1000).toInt(),
+    padHours: false,
+    padMinutes: false,
+  );
 
   @override
   Widget build(BuildContext context) {

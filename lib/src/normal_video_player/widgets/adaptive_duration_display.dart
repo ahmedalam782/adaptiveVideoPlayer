@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../youtube_player/models/player_style_config.dart';
 import '../../youtube_player/models/player_visibility_config.dart';
 import '../models/video_chapter.dart';
+import '../../youtube_player/utils/duration_formatter.dart';
 
 /// A widget displaying the current playback position, total duration, and active chapter.
 class AdaptiveDurationDisplay extends StatelessWidget {
@@ -23,16 +24,8 @@ class AdaptiveDurationDisplay extends StatelessWidget {
     this.chapters,
   });
 
-  static String formatDuration(Duration duration) {
-    final safe = duration.isNegative ? Duration.zero : duration;
-    final hours = safe.inHours;
-    final minutes = safe.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = safe.inSeconds.remainder(60).toString().padLeft(2, '0');
-    if (hours > 0) {
-      return '$hours:$minutes:$seconds';
-    }
-    return '$minutes:$seconds';
-  }
+  static String formatDuration(Duration duration) =>
+      durationFormatter(duration.inMilliseconds, padHours: false);
 
   @override
   Widget build(BuildContext context) {
