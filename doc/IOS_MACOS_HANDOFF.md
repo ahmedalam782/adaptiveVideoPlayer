@@ -151,6 +151,7 @@ Every card on the example's home screen, on an iPhone, an iPad and macOS.
 | Menus | Quality, speed, CC and settings: a card above its button on macOS and iPad, a bottom sheet on iPhone (over the whole screen when the player is small); English and Arabic |
 | Course | Chapters on the timeline, lesson list, next lesson, next lesson while fullscreen, next episode card in the last 20 s (right in English, left in Arabic, clear of the control bar) |
 | Series | Next episode starts at zero and keeps playing, audio track list |
+| Countdown (Course and Series) | The grey fill takes 10 s, then the next one plays, also after the video ends; pause and an open menu hold it; Watch credits cancels it; Arabic fills from the right |
 | Live stream | LIVE badge, viewer count, no speed control, and the reconnect checks above |
 | Loading, error, gestures | Broken link shows Retry; airplane mode while playing, then back |
 | Mini player and PiP | Enter, expand, close; leave the app while playing and while paused; leave the page with the mini player open |

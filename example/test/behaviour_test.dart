@@ -84,6 +84,52 @@ void main() {
     await close(tester);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
+  testWidgets('the countdown after the end plays the next episode', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const second = 'https://example.com/second.mp4';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AdaptiveVideoPlayer(
+            config: VideoConfig(
+              videoUrl: _url,
+              episodes: [
+                VideoEpisode(id: '1', number: 1, title: 'One', videoUrl: _url),
+                VideoEpisode(
+                  id: '2',
+                  number: 2,
+                  title: 'Two',
+                  videoUrl: second,
+                ),
+              ],
+              playerConfig: YouTubePlayerConfig(
+                playback: PlayerPlaybackConfig(
+                  nextEpisodeCountdown: Duration(seconds: 2),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    platform.end();
+    await settle(tester);
+    expect(platform.calls, isNot(contains('create $second')));
+
+    await tester.pump(const Duration(seconds: 3));
+    await settle(tester);
+
+    expect(platform.calls, contains('create $second'));
+    expect(platform.calls, contains('play 1'));
+    await close(tester);
+  });
+
   testWidgets('Escape closes an open menu', (tester) async {
     await open(tester);
     await tester.tap(find.byTooltip('Settings').first);

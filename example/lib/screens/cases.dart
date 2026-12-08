@@ -168,7 +168,12 @@ class _CourseCaseState extends State<CourseCase> {
             ? () => kit.log('onNextEpisode')
             : null,
         onAnalyticsEvent: kit.log,
-        playerConfig: YouTubePlayerConfig(text: kit.text),
+        playerConfig: YouTubePlayerConfig(
+          text: kit.text,
+          playback: const PlayerPlaybackConfig(
+            nextEpisodeCountdown: Duration(seconds: 10),
+          ),
+        ),
       ),
     );
   }
@@ -221,7 +226,12 @@ class _SeriesCaseState extends State<SeriesCase> {
         },
         subtitles: Samples.subtitles,
         onAnalyticsEvent: kit.log,
-        playerConfig: YouTubePlayerConfig(text: kit.text),
+        playerConfig: YouTubePlayerConfig(
+          text: kit.text,
+          playback: const PlayerPlaybackConfig(
+            nextEpisodeCountdown: Duration(seconds: 10),
+          ),
+        ),
       ),
     );
   }

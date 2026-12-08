@@ -41,6 +41,9 @@ mixin NormalPlayerControllerMixin
   Duration? positionAtError;
   Duration _lastPosition = Duration.zero;
   bool _lastPlaying = false;
+
+  /// "Next" after a video ended: the one that opens plays.
+  bool playNextOpened = false;
   Duration? _recoveredAt;
   bool _wasLive = false;
   double _lastVolume = 1;
@@ -156,7 +159,9 @@ mixin NormalPlayerControllerMixin
     cancelReconnect();
     final old = videoPlayerController;
     // The error widget and a video that never loaded have nothing to carry on.
-    final wasPlaying = (old?.value.isPlaying ?? false) || _lastPlaying;
+    final wasPlaying =
+        playNextOpened || (old?.value.isPlaying ?? false) || _lastPlaying;
+    playNextOpened = false;
     try {
       old?.removeListener(onPlaybackUpdate);
       old?.pause();

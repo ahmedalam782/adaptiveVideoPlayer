@@ -193,6 +193,7 @@ Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *B
 - **Hold-to-2x Speed Gesture (`2x ⏩`)** — Long-press anywhere on the video to boost playback to `2.0x` and release to restore.
 - **Menus** — Quality, speed, subtitles, audio, loop and settings are short lists with a check on the current choice: a card above its button on desktop, web and tablet, and a bottom sheet on phones. The speeds are `0.75x`, `1x`, `1.25x`, `1.5x` and `2x`.
 - **Next Episode Card** — Shown in the last 20 seconds when you pass `onNextEpisode`: bottom right in English, bottom left in Arabic, above the control bar. **Watch credits** hides it. Turn it off with `PlayerVisibilityConfig(showNextEpisodePrompt: false)`.
+- **Next Episode Countdown** — Off until you set `PlayerPlaybackConfig(nextEpisodeCountdown: Duration(seconds: 10))`. A grey fill crosses the **Next episode** button, then the player moves on. It waits while the video is paused or loading or a menu is open, **Watch credits** cancels it, and it runs only while the card is on screen. A video of 20 seconds or less counts down after it ends.
 - **Netflix-Style Episodes Drawer** — Next episode queue, thumbnail watched progress bar, and active episode indicator.
 - **Dual-Column Audio & Subtitles Modal** — High-fidelity sheet for selecting multi-language audio dubs and SRT/VTT subtitles.
 - **Persistent Disk Caching (`enableCache: true`)** — Local storage caching via `CachedVideoPlayerPlus` for instant zero-buffering replays.
@@ -963,6 +964,7 @@ AdaptiveVideoSlider<Post>(
 | `forceDesktopMode` | `bool` | `false` | Use WebView player on Android/iOS |
 | `allowExternalLinks` | `bool` | `true` | Open external links in system browser |
 | `mirrorProgressBarInRtl` | `bool` | `false` | Mirror the timeline and media controls in right-to-left languages |
+| `nextEpisodeCountdown` | `Duration?` | `null` | Move to the next episode by itself after this long |
 
 #### PlayerStyleConfig
 | Property | Type | Default | Description |

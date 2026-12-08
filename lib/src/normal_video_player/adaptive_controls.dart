@@ -126,6 +126,20 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
   // Per video, so fullscreen does not bring a dismissed prompt back.
   static final Expando<bool> _creditsDismissed = Expando<bool>();
 
+  // How far the "next" countdown got, kept across menus and fullscreen.
+  static final Expando<double> _countdown = Expando<double>();
+
+  bool get _countsDown =>
+      (widget.playback?.nextEpisodeCountdown ?? Duration.zero) > Duration.zero;
+
+  /// Once the viewer or the countdown has moved on, it must not do so again.
+  void _goNext() {
+    if (_countsDown) {
+      setState(() => _creditsDismissed[widget.controller] = true);
+    }
+    widget.onNextEpisode?.call();
+  }
+
   /// The last 20 seconds, when the next episode is offered.
   bool _nearEnd = false;
 
@@ -338,6 +352,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
     final nearEnd = _isNearEnd();
     if (!nearEnd && duration > Duration.zero) {
       _creditsDismissed[widget.controller] = false;
+      _countdown[widget.controller] = null;
     }
     if (nearEnd != _nearEnd && mounted) {
       setState(() => _nearEnd = nearEnd);
@@ -401,9 +416,6 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
     final watch = WatchScope.maybeOf(context);
     final poster = watch?.config.poster;
     final watermark = watch?.config.watermark;
-    final showEndScreen =
-        widget.controlsBuilder == null &&
-        (widget.visibility?.showEndScreen ?? true);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -417,11 +429,8 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
             controlsVisible &&
             widget.showControls &&
             constraints.maxHeight < 300;
-        // Where the end-of-episode card goes: above the controls while they show,
-        // near the bottom corner once they hide.
-        final offerNext =
+        final canOffer =
             widget.showControls &&
-            !((watch?.ended ?? false) && showEndScreen) &&
             !widget.isLive &&
             widget.onNextEpisode != null &&
             (widget.visibility?.showNextEpisodePrompt ?? true) &&
@@ -430,6 +439,17 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
             _creditsDismissed[widget.controller] != true &&
             constraints.maxWidth >= 300 &&
             constraints.maxHeight >= 150;
+        // A countdown keeps the card on the last frame until it moves on.
+        final counting =
+            canOffer && _countsDown && !widget.controller.value.isLooping;
+        final showEndScreen =
+            widget.controlsBuilder == null &&
+            (widget.visibility?.showEndScreen ?? true) &&
+            !counting;
+        final offerNext =
+            canOffer && !((watch?.ended ?? false) && showEndScreen);
+        // Where the end-of-episode card goes: above the controls while they
+        // show, near the bottom corner once they hide.
         final compactPrompt = mobileChrome && constraints.maxHeight < 300;
         final double promptBottom;
         if (!controlsVisible) {
@@ -645,7 +665,9 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                                   episodes: widget.episodes,
                                   currentEpisode: widget.currentEpisode,
                                   onEpisodeSelected: widget.onEpisodeSelected,
-                                  onNextEpisode: widget.onNextEpisode,
+                                  onNextEpisode: widget.onNextEpisode == null
+                                      ? null
+                                      : _goNext,
                                   audioTracks: widget.audioTracks,
                                   currentAudioTrack: widget.currentAudioTrack,
                                   onAudioTrackSelected:
@@ -711,21 +733,51 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                         ),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: NextEpisodePrompt(
-                            nextLabel: PlayerTextConfig.orBuiltIn(
-                              messages,
-                              rtl: isRtl,
-                            ).nextEpisodeText,
-                            creditsLabel: PlayerTextConfig.orBuiltIn(
-                              messages,
-                              rtl: isRtl,
-                            ).watchCreditsText,
-                            textDirection: direction,
-                            compact: compactPrompt,
-                            onNext: widget.onNextEpisode!,
-                            onWatchCredits: () => setState(
-                              () => _creditsDismissed[widget.controller] = true,
-                            ),
+                          child: ValueListenableBuilder<VideoPlayerValue>(
+                            valueListenable: widget.controller,
+                            builder: (context, value, _) {
+                              final text = PlayerTextConfig.orBuiltIn(
+                                messages,
+                                rtl: isRtl,
+                              );
+                              final ended =
+                                  value.duration > Duration.zero &&
+                                  value.position >= value.duration;
+                              // It waits with a paused or loading video. One
+                              // shorter than the card's 20 seconds counts only
+                              // after it ends.
+                              final running =
+                                  !(watch?.holding ?? false) &&
+                                  !(watch?.castPickerOpen ?? false) &&
+                                  (ended ||
+                                      (value.isPlaying &&
+                                          !value.isBuffering &&
+                                          value.duration >
+                                              const Duration(seconds: 20)));
+                              final video = widget.controller;
+                              return NextEpisodePrompt(
+                                key: ObjectKey(video),
+                                nextLabel: text.nextEpisodeText,
+                                creditsLabel: text.watchCreditsText,
+                                textDirection: direction,
+                                compact: compactPrompt,
+                                countdown: counting
+                                    ? widget.playback?.nextEpisodeCountdown
+                                    : null,
+                                running: running,
+                                progress: _countdown[video] ?? 0,
+                                onProgress: (progress) {
+                                  if (_isNearEnd()) {
+                                    _countdown[video] = progress;
+                                  }
+                                },
+                                onCountdownEnd: _goNext,
+                                onNext: _goNext,
+                                onWatchCredits: () => setState(
+                                  () => _creditsDismissed[video] = true,
+                                ),
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -765,7 +817,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
                     messages: _messages,
                     isFullScreen: widget.isFullScreen,
                     showEndScreen: showEndScreen,
-                    onNext: widget.onNextEpisode,
+                    onNext: widget.onNextEpisode == null ? null : _goNext,
                     onExitFullscreen: widget.onExitFullscreen,
                   ),
                 ),

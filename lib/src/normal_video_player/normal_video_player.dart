@@ -283,6 +283,11 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   }
 
   void _handleNextEpisode() {
+    final value = videoPlayerController?.value;
+    playNextOpened =
+        value != null &&
+        value.duration > Duration.zero &&
+        value.position >= value.duration;
     widget.onNextEpisode?.call();
 
     final next = nextEpisodeAfter(widget.episodes, currentEpisode);
