@@ -116,3 +116,6 @@ Windows only where it says so. iOS, macOS and Linux were not tested.
 
 Casting and the device check were tried with stand-ins in the example, not with
 a real TV or licence server.
+
+The example sweep now opens the new pages too. It found the lessons done count
+pushing the lesson list header off a small phone, which is fixed.

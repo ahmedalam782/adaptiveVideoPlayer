@@ -25,6 +25,8 @@ class EpisodesDoneCount extends StatelessWidget {
       messages.completedCountText
           .replaceAll('{done}', '$done')
           .replaceAll('{total}', '${episodes.length}'),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: const TextStyle(color: Colors.white70, fontSize: 12),
     );
   }

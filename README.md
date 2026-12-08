@@ -16,7 +16,7 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 - **Next episode card:** in the last 20 seconds it sits in the bottom corner, right in English and left in Arabic, with **Watch credits** next to it.
 - **Arabic built in:** an Arabic app gets Arabic player texts without passing any.
 - **Switch videos in place:** pass a new `videoUrl` and the same player plays it, staying in fullscreen.
-- **Watching features:** resume, skip intro, questions on the timeline, free preview lock, watermark, end screen, poster, request headers, progress callbacks and your own buttons.
+- **Watching features:** resume, skip intro, questions at set times, free preview lock, watermark, end screen, poster, request headers, progress callbacks and your own buttons.
 - **Ads and more:** video ads and banners, offline download, and screens for TV casting and a device check that you connect to your own libraries.
 - **Other shapes:** reels, stories, a sound-only player, a video slider and list previews.
 - **Control from your code:** `AdaptivePlayerController`.
@@ -1006,6 +1006,8 @@ The defaults are English. When the player is Arabic (your app's locale, or `lang
 | `lockScreenText` | `String` | `"Lock screen"` | Lock button tooltip |
 | `screenLockedText`, `tapToUnlockText` | `String` | `"Screen locked"`, `"Tap to unlock"` | Shown while locked |
 | `defaultTrackText` | `String` | `"Default"` | The audio entry when you send no tracks |
+
+The texts for resume, skip intro, the end screen, ads, download, casting, reels and stories are fields too; see `PlayerTextConfig`.
 
 #### PlayerVisibilityConfig
 | Property | Type | Default | Description |

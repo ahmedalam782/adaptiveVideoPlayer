@@ -136,14 +136,15 @@ class _ResponsiveEpisodesRailState extends State<ResponsiveEpisodesRail> {
                         ),
                       ),
                     const SizedBox(width: 12),
-                    EpisodesDoneCount(
-                      episodes: visible,
-                      messages: PlayerTextConfig.orBuiltIn(
-                        widget.messages,
-                        rtl: isRtl,
+                    Expanded(
+                      child: EpisodesDoneCount(
+                        episodes: visible,
+                        messages: PlayerTextConfig.orBuiltIn(
+                          widget.messages,
+                          rtl: isRtl,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     if (widget.onClose != null)
                       IconButton(
                         padding: EdgeInsets.zero,
