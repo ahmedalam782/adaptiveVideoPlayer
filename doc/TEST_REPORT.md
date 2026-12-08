@@ -154,9 +154,17 @@ episode countdown was added.
 Automated, on the same code: `flutter analyze`, the package and example tests,
 and the web (wasm), Windows and Android release builds.
 
+Seen once in headless Chrome and not reproduced: one capture, about 18 seconds
+after a seek near the end of an episode, was a blank white page. Two more runs,
+one captured up to 28 seconds after the seek with the console watched, played
+the next episode with no error.
+
 On this PC the Android release build fails in
 `:video_player_android:lintVitalAnalyzeRelease`: Android lint crashes
-(`List.removeLast()`) while Gradle runs on Java 17. The app was built by leaving
+(`List.removeLast()`, which Java has only from version 21) while Gradle runs on
+Java 17, set by `org.gradle.java.home` in `example/android/gradle.properties`.
+The app was built by leaving
 the lint tasks out (`./gradlew assembleRelease -x lintVitalAnalyzeRelease
 -x lintVitalReportRelease -x lintVitalRelease`). The crash is inside the lint
-tool, not in this package. Whether Java 21 avoids it was not confirmed.
+tool, not in this package. A build on a newer Java has not succeeded yet: the one
+try died with the PC nearly out of memory.

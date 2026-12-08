@@ -55,6 +55,10 @@ Also build once with Swift Package Manager on and once with it off
 (`flutter config --no-enable-swift-package-manager`, then `flutter clean`), and
 put the setting back.
 
+`example/android/gradle.properties` sets `org.gradle.java.home` to a Windows
+folder, so an Android build of the example fails on the Mac. iOS and macOS do not
+read it. Ask Ahmed before removing the line.
+
 Building rewrites generated registrant files and `Podfile.lock`. Review them
 before committing.
 

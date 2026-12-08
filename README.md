@@ -140,9 +140,9 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 |:---:|:---:|:---:|
 | ![Android live stream with LIVE badge and viewer count](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-live.jpg) | ![Android error screen with Retry in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-error-arabic.jpg) | ![Android locked screen in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-lock-arabic.jpg) |
 
-| Audio and subtitles (Arabic) | Quality (Arabic) | Episodes (Arabic) |
+| Audio (Arabic) | Settings (Arabic) | Episodes (Arabic) |
 |:---:|:---:|:---:|
-| ![Android settings sheet with subtitles and audio in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-audio-subtitles.jpg) | ![Android settings sheet with quality and speed in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-quality-arabic.jpg) | ![Android episode list in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes-arabic.jpg) |
+| ![Android audio track list in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-audio-subtitles.jpg) | ![Android settings sheet with quality and speed in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-quality-arabic.jpg) | ![Android episode list in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes-arabic.jpg) |
 
 | YouTube live |
 |:---:|
