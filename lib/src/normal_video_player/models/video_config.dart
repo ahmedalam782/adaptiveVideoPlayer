@@ -7,6 +7,7 @@ import '../../core/mixins/volume_feedback_mixin.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../../youtube_player/utils/player_utils.dart';
 import '../adaptive_controls.dart';
+import '../watch/adaptive_player_controller.dart';
 import 'audio_track.dart';
 import 'subtitle_track.dart';
 import 'video_chapter.dart';
@@ -17,6 +18,7 @@ import 'video_source_type.dart';
 import 'watch_options.dart';
 import '../utils/video_player_web_safe.dart';
 
+export '../watch/adaptive_player_controller.dart';
 export 'audio_track.dart';
 export 'subtitle_track.dart';
 export 'video_chapter.dart';
@@ -183,6 +185,9 @@ class VideoConfig {
   /// Your own buttons, such as download or share.
   final List<PlayerButton>? buttons;
 
+  /// Drives the player from outside it.
+  final AdaptivePlayerController? controller;
+
   /// Complete player configuration using YouTube models
   final YouTubePlayerConfig playerConfig;
 
@@ -233,6 +238,7 @@ class VideoConfig {
     this.cues,
     this.seekThumbnail,
     this.buttons,
+    this.controller,
     this.playerConfig = const YouTubePlayerConfig(),
   });
 
@@ -293,6 +299,7 @@ class VideoConfig {
     List<VideoCue>? cues,
     ImageProvider? Function(Duration position)? seekThumbnail,
     List<PlayerButton>? buttons,
+    AdaptivePlayerController? controller,
     YouTubePlayerConfig? playerConfig,
   }) {
     return VideoConfig(
@@ -343,6 +350,7 @@ class VideoConfig {
       cues: cues ?? this.cues,
       seekThumbnail: seekThumbnail ?? this.seekThumbnail,
       buttons: buttons ?? this.buttons,
+      controller: controller ?? this.controller,
       playerConfig: playerConfig ?? this.playerConfig,
     );
   }

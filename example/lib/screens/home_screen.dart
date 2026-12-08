@@ -60,6 +60,14 @@ final List<_Group> _groups = [
         page: () => const WatchFeaturesCase(),
       ),
       (
+        icon: Icons.settings_remote_rounded,
+        en: 'Control from outside',
+        ar: 'تحكم من برة',
+        sendsEn: 'AdaptivePlayerController',
+        sendsAr: 'AdaptivePlayerController',
+        page: () => const ControllerCase(),
+      ),
+      (
         icon: Icons.sensors_rounded,
         en: 'Live stream',
         ar: 'بث مباشر',

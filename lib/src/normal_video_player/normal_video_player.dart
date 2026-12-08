@@ -171,6 +171,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     if (controller == null) return;
     _watch.isLive = effectiveIsLive;
     _watch.watch(controller);
+    widget.config.controller?.attach(controller, pause: () async => pause());
   }
 
   /// `hide()` asserts when called twice after the error view took the portal's
@@ -323,6 +324,9 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     syncSubtitlesOnUpdate(oldWidget);
     _syncStreamingStateOnUpdate(oldWidget);
     _watch.config = widget.config;
+    if (oldWidget.config.controller != widget.config.controller) {
+      oldWidget.config.controller?.detach();
+    }
     if (newVideo) {
       _openNewVideo();
     } else {
@@ -415,6 +419,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
 
   @override
   void dispose() {
+    widget.config.controller?.detach();
     ScreenProtectionService.setScreenshotAction(null);
     ScreenProtectionService.unregisterOwner(this);
     disposeFullscreenCoordinator();

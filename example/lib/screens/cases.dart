@@ -807,3 +807,82 @@ class _Question extends StatelessWidget {
     );
   }
 }
+
+/// Buttons of the app that drive the player.
+class ControllerCase extends StatefulWidget {
+  const ControllerCase({super.key});
+
+  @override
+  State<ControllerCase> createState() => _ControllerCaseState();
+}
+
+class _ControllerCaseState extends State<ControllerCase> {
+  final _player = AdaptivePlayerController();
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CasePage(
+      title: _say(context, 'Control from outside', 'تحكم من برة'),
+      note: _say(
+        context,
+        'These buttons belong to the app, not to the player.',
+        'الأزرار دي بتاعة التطبيق مش بتاعة المشغل.',
+      ),
+      text: _playerText(context),
+      controls: [
+        ListenableBuilder(
+          listenable: _player,
+          builder: (context, _) => Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton(
+                onPressed: _player.isPlaying ? _player.pause : _player.play,
+                child: Text(
+                  _player.isPlaying
+                      ? _say(context, 'Pause', 'إيقاف')
+                      : _say(context, 'Play', 'تشغيل'),
+                ),
+              ),
+              OutlinedButton(
+                onPressed: _player.toggleMute,
+                child: Text(
+                  _player.isMuted
+                      ? _say(context, 'Unmute', 'تشغيل الصوت')
+                      : _say(context, 'Mute', 'كتم'),
+                ),
+              ),
+              OutlinedButton(
+                onPressed: () => _player.seekTo(
+                  _player.position + const Duration(seconds: 10),
+                ),
+                child: Text(_say(context, '+10 seconds', '+10 ثواني')),
+              ),
+              OutlinedButton(
+                onPressed: () => _player.setSpeed(_player.speed == 1 ? 1.5 : 1),
+                child: Text('${_player.speed}x'),
+              ),
+              Text(
+                '${_player.position.inSeconds} / ${_player.duration.inSeconds}',
+                textDirection: TextDirection.ltr,
+              ),
+            ],
+          ),
+        ),
+      ],
+      config: (kit) => VideoConfig(
+        videoUrl: Samples.bunny720,
+        controller: _player,
+        onAnalyticsEvent: kit.log,
+        playerConfig: YouTubePlayerConfig(text: kit.text),
+      ),
+    );
+  }
+}
