@@ -40,6 +40,27 @@ AdaptiveVideoPlayer(
 
 ---
 
+## 🧭 Everything in the Example App
+
+Run it with `cd example && flutter run`. Each row is one page of the app.
+
+| Example page | What it shows | Code |
+|---|---|---|
+| Plain video | Play, seek, speed, fullscreen, picture-in-picture | [Quick Start](#-quick-start) |
+| Quality and subtitles | Quality picker, SRT/VTT subtitles, speed | [1](#1-quality-picker-video-chapters--multi-language-subtitles) |
+| Course | Lessons, chapters, next lesson | [9](#9-course-lessons-and-chapters) |
+| Series | Seasons, episodes, audio tracks, next episode card | [6](#6-series-episodes-and-audio-tracks) |
+| Live stream | LIVE badge, viewer count, no seeking | [2](#2-recorded-vs-live-stream-switcher) |
+| Loading, error, gestures | Error with Retry, double-tap skip, hold for 2x, screen lock | [10](#10-loading-error-gestures-and-screen-lock) |
+| Mini player and PiP | Floating player and picture-in-picture | [11](#11-mini-player-and-picture-in-picture) |
+| Protection and cache | Screen capture block, disk cache | [8](#8-anti-screen-capture-shield--offline-disk-cache) |
+| Arabic and English | Texts, direction, timeline mirroring | [12](#12-arabic-english-and-your-own-texts) |
+| Your own look | Layout, color, icons, your own controls | [13](#13-your-own-look) |
+| YouTube video and live | YouTube's own controls, LIVE badge | [3](#3-youtube-with-custom-configuration--forced-desktop-mode), [4](#4-youtube-live-stream) |
+| Your own link | Any MP4, HLS or YouTube link | [Quick Start](#-quick-start) |
+
+---
+
 ## 📸 Screenshots
 
 Real screenshots of the [example app](example/lib/main.dart). Each example page sends only the data for its case, so what you see is what you get when you send the same data.
@@ -103,9 +124,33 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 |:---:|:---:|
 | ![Android fullscreen player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-fullscreen.jpg) | ![Android settings sheet in fullscreen](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-settings.jpg) |
 
+### Live, errors, lock and menus
+
+| Live | Error and Retry (Arabic) | Screen lock (Arabic) |
+|:---:|:---:|:---:|
+| ![Android live stream with LIVE badge and viewer count](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-live.jpg) | ![Android error screen with Retry in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-error-arabic.jpg) | ![Android locked screen in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-lock-arabic.jpg) |
+
+| Audio and subtitles | Quality and subtitles (Arabic) | Episodes (Arabic) |
+|:---:|:---:|:---:|
+| ![Android audio and subtitle menu](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-audio-subtitles.jpg) | ![Android quality and subtitle sheet in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-quality-arabic.jpg) | ![Android episode list in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes-arabic.jpg) |
+
+| YouTube live |
+|:---:|
+| ![Android YouTube live with LIVE badge](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube-live.jpg) |
+
+### Your own look
+
+| Separate buttons, your icons, actions on top | Your own controls |
+|:---:|:---:|
+| ![Web player with separate buttons and custom icons](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-pills.jpg) | ![Web player with a developer made button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-controls.jpg) |
+
+| A web stream with no end shows LIVE by itself |
+|:---:|
+| ![Web endless stream showing the LIVE badge](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-live-link.jpg) |
+
 iOS and macOS screenshots are not captured yet, and 2.1.0 has not been run on iOS, macOS or Linux. See the [iOS and macOS checklist](doc/IOS_MACOS_HANDOFF.md).
 
-Video frames: *Sintel*, © Blender Foundation, [durian.blender.org](https://durian.blender.org), CC BY 3.0.
+Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *Big Buck Bunny* ([bigbuckbunny.org](https://www.bigbuckbunny.org)), © Blender Foundation, CC BY 3.0. The live test card is the Unified Streaming demo stream.
 
 ---
 
@@ -126,13 +171,15 @@ Video frames: *Sintel*, © Blender Foundation, [durian.blender.org](https://duri
 - **Error 150/153 Bypass** — Serves embedded player via localized `http://localhost` origin for unrestricted embedding.
 - **YouTube's Own Controls** — YouTube videos keep YouTube's controls, including its fullscreen button, so they stay up to date. Picture-in-picture starts when you leave the app.
 - **Picture-in-Picture (PiP)** — Android native PiP with notification actions, Windows always-on-top window (`HWND_TOPMOST`), and in-app draggable miniplayer.
-- **Live Stream Ready** — Automatic `LIVE` indicator, viewer count, and live sync.
-- **Custom Gestures** — Double-tap seek (±10s, ±20s, ±30s) and touch-to-reveal overlay.
+- **Live Stream Ready** — Pass `isLive: true` for the `LIVE` badge, and `viewerCount` for the viewers.
 
 ### 🎞️ Normal Video Player (HLS, DASH, MP4, Offline Bytes)
 - **One Control Bar** — Play, `-10s`, `+10s`, time, timeline, volume, speed, quality, subtitles, PiP and fullscreen on desktop and tablet; large center buttons on phones.
 - **Timeline Preview** — A thumbnail (network videos), the time and the chapter title above the cursor or thumb.
 - **Video Chapters (`VideoChapter`)** — Segmented progress bar with chapter gap markers and active chapter indicators.
+- **Double-Tap to Skip** — Double-tap a side to go back or forward by `skipDuration`.
+- **Screen Lock** — A lock button hides the controls until the viewer unlocks.
+- **Error and Retry** — A failed video shows the reason and a Retry button.
 - **Hold-to-2x Speed Gesture (`2x ⏩`)** — Long-press anywhere on the video to boost playback to `2.0x` and release to restore.
 - **Speed Stepper Popup (`AdaptiveSpeedStepperPopup`)** — Granular speed steps (`0.25x`, `0.5x`, `0.75x`, `1.0x`, `1.25x`, `1.5x`, `1.75x`, `2.0x`).
 - **Next Episode Card** — Shown in the last 20 seconds when you pass `onNextEpisode`: bottom right in English, bottom left in Arabic, above the control bar. **Watch credits** hides it. Turn it off with `PlayerVisibilityConfig(showNextEpisodePrompt: false)`.
@@ -582,6 +629,112 @@ AdaptiveVideoPlayer(
 );
 ```
 
+### 9. Course: Lessons and Chapters
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: lesson.videoUrl!,
+    title: lesson.title,
+    chapters: const [
+      VideoChapter(title: 'Start', startTime: Duration.zero),
+      VideoChapter(title: 'First project', startTime: Duration(minutes: 3)),
+    ],
+    episodes: lessons, // List<VideoEpisode>
+    currentEpisode: lesson,
+    onEpisodeSelected: (picked) => setState(() => lesson = picked),
+    // Enables the next button. onEpisodeSelected follows it.
+    onNextEpisode: () => debugPrint('next lesson'),
+  ),
+);
+```
+
+### 10. Loading, Error, Gestures and Screen Lock
+
+Retry, double-tap skip, hold for 2x and the lock button work with no setup. Replace the loading or error view, or turn a gesture off:
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    loadingBuilder: (context) =>
+        const Center(child: CircularProgressIndicator()),
+    errorBuilder: (context, message) => Center(child: Text(message)),
+    playerConfig: const YouTubePlayerConfig(
+      visibility: PlayerVisibilityConfig(
+        showScreenLockButton: true,
+        showHoldToSpeed: false,
+        skipDuration: Duration(seconds: 15),
+      ),
+    ),
+  ),
+);
+```
+
+### 11. Mini Player and Picture-in-Picture
+
+The picture-in-picture button is on the control bar. On Android and iOS, leaving the app while a video plays opens it too:
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    autoPipOnBackground: true, // the default
+  ),
+);
+```
+
+### 12. Arabic, English and Your Own Texts
+
+An Arabic app gets Arabic texts without passing any. Media controls stay left to right unless you mirror them:
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    playerConfig: const YouTubePlayerConfig(
+      text: PlayerTextConfig.arabic(), // or .english(), or .fromMap(...)
+      playback: PlayerPlaybackConfig(mirrorProgressBarInRtl: true),
+    ),
+  ),
+);
+```
+
+### 13. Your Own Look
+
+Change the layout, colors and icons:
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    playerConfig: const YouTubePlayerConfig(
+      style: PlayerStyleConfig(
+        bottomBarLayout: BottomBarLayout.youtubePills,
+        progressBarPlayedColor: Color(0xFFF59E0B),
+        videoFit: BoxFit.cover,
+        icons: PlayerIconConfig(
+          playIcon: PlayerIcon.icon(Icons.play_circle_fill_rounded),
+        ),
+      ),
+      visibility: PlayerVisibilityConfig(showActionsInTopBar: true),
+    ),
+  ),
+);
+```
+
+Or replace all the controls with your own widget:
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    controlsBuilder: (context, controller, isFullScreen) =>
+        MyControls(controller),
+  ),
+);
+```
+
 ---
 
 ## 🎛️ Configuration Reference
@@ -675,6 +828,9 @@ The defaults are English. When the player is Arabic (your app's locale, or `lang
 | `previousText`, `nextText` | `String` | `"Previous"`, `"Next"` | Web mini player tooltips |
 | `minimizeText` | `String` | `"Minimize"` | Web mini player tooltip |
 | `webViewRequiredText`, `downloadWebViewText` | `String` | English | Windows without the WebView2 runtime |
+| `lockScreenText` | `String` | `"Lock screen"` | Lock button tooltip |
+| `screenLockedText`, `tapToUnlockText` | `String` | `"Screen locked"`, `"Tap to unlock"` | Shown while locked |
+| `defaultTrackText` | `String` | `"Default"` | The audio entry when you send no tracks |
 
 #### PlayerVisibilityConfig
 | Property | Type | Default | Description |
@@ -689,6 +845,12 @@ The defaults are English. When the player is Arabic (your app's locale, or `lang
 | `showForceHDSetting` | `bool` | `true` | Show Force HD toggle in settings |
 | `showCaptionsSetting` | `bool` | `true` | Show captions toggle in settings |
 | `showMuteSetting` | `bool` | `true` | Show mute toggle in settings |
+| `showActionsInTopBar` | `bool` | `false` | Desktop and tablet: action buttons in the top row |
+| `showScreenLockButton` | `bool` | `true` | Show the lock button |
+| `showHoldToSpeed` | `bool` | `true` | Long-press for 2x |
+| `showNextEpisodePrompt` | `bool` | `true` | The card in the last 20 seconds |
+
+See `PlayerVisibilityConfig` for every switch.
 
 ---
 
@@ -768,6 +930,22 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 - [ ] Custom HTTP headers for authenticated/tokenized video streams
 - [ ] Automatic multi-bitrate track switcher directly from HLS manifests
 - [ ] Custom poster/thumbnail image before playback starts
+
+### In the design, not built yet
+
+These appear in the design mock-ups. **The package does not have them**:
+
+- Reels (vertical feed with like and comment buttons), stories and a video slider
+- Muted autoplay inside a list
+- Poster image with the duration before playing
+- Audio only (podcast) layout
+- Watermark, DRM, and request headers or tokens
+- Controlling the player from your own code (external controller)
+- Progress and completion callbacks, resume from the last position, skip intro
+- Quiz points on the timeline, free preview lock, ads
+- Offline download, Chromecast and AirPlay
+- Adding your own buttons next to the built-in ones (today you replace all the controls)
+- An end screen with replay
 
 Got a feature request? [Open an issue](https://github.com/ahmedalam782/vidoes_player/issues).
 

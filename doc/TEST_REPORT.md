@@ -63,6 +63,26 @@ Run on Windows 11 before the 2.1.0 merge. iOS, macOS and Linux were not tested.
 All sound was muted. "Web" is Chrome. On Windows, mouse hover (controls
 reappearing and the timeline preview) was checked with injected mouse input.
 
+## Second pass, after the code cleanup
+
+The table above is from before the cleanup. This is what was tried by hand again afterwards, muted.
+
+| Platform | Tried again | Not tried again |
+|----------|-------------|-----------------|
+| Web (Chromium browser) | Every example page, in English or Arabic. Mini player and restore, fullscreen, lock, menus, next episode card. | - |
+| Windows | Plain video, fullscreen, picture-in-picture and back, series in Arabic with the next episode card, YouTube. | The other example pages. |
+| Android emulator | Plain video, fullscreen, lock, picture-in-picture and back, series in Arabic (next card, episodes, audio and subtitles), quality sheet, live, error screen, own link, YouTube video and live. Course, mini player and custom look pages opened only. | Protection and cache, Arabic and English page, pressing Retry. |
+
+iOS, macOS and Linux were not run.
+
+Found and fixed in this pass: on web, an HLS stream with no end showed `-59:-0.0`
+as its length (own link page). It now shows as live.
+
+Seen once and not reproduced: on Windows, opening YouTube for the first time
+after a long session (fullscreen, picture-in-picture, series) showed
+`Failed to initialize WebView2 ... CoInitialize has not been called`. Restarting
+the app fixed it. The cause is not known.
+
 ## Seen and left as it is
 
 - YouTube live on web and Windows: the player's LIVE badge sits over YouTube's own title.

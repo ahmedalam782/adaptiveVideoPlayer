@@ -9,6 +9,10 @@
 - **Added:** `PlayerTextConfig` fields `watchCreditsText`, `seasonText`, `previousText`, `nextText`, `minimizeText`, `webViewRequiredText` and `downloadWebViewText`. `PlayerTextConfig.arabic()` is no longer deprecated.
 - **Fixed (Arabic):** Web mini player tooltips, the WebView2 message, the season label and the speed menu were English.
 - **Fixed (Example):** Picking a language without a translation file no longer stops the app on an error screen, and its sample titles are Arabic in Arabic.
+- **Added:** `PlayerTextConfig` fields `lockScreenText`, `screenLockedText`, `tapToUnlockText` and `defaultTrackText`.
+- **Fixed (Web):** A stream with no end showed a broken time such as `-59:-0.0`. It now shows as live.
+- **Changed (YouTube web mini player):** Times from one hour up read `1:15:00`, not `75:00`.
+- **Internal:** Widgets are classes, not helper methods, and repeated code, labels and time formatting have one copy.
 - **Phone:** The labelled action row is replaced by icons in the top row and chips in the bottom bar.
 - **Example:** Rewritten as a list of cases. Each page sends only the data for its case and lists the events the player calls back.
 - **Fixed:** The next button shows only when there is a next episode in `episodes` or you pass `onNextEpisode`.
