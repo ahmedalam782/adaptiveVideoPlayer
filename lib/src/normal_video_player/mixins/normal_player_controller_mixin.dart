@@ -14,12 +14,15 @@ import '../utils/file_utils_export.dart';
 import '../utils/playback_error_utils.dart';
 import '../utils/video_format_hint.dart';
 import '../utils/initialized_registry.dart';
+import '../utils/network_controller.dart';
 import '../utils/video_player_web_safe.dart';
 import '../../core/services/adaptive_video_preloader.dart';
+import 'normal_player_live_reconnect_mixin.dart';
 
 /// Mixin handling VideoPlayerController initialization, URL validation, and seamless quality changes
 /// for [NormalVideoPlayer].
-mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
+mixin NormalPlayerControllerMixin
+    on State<NormalVideoPlayer>, NormalPlayerLiveReconnectMixin {
   VideoPlayerController? videoPlayerController;
   bool isInitialized = false;
   bool hasError = false;
@@ -39,6 +42,10 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
   Duration _lastPosition = Duration.zero;
   bool _lastPlaying = false;
   Duration? _recoveredAt;
+  bool _wasLive = false;
+  double _lastVolume = 1;
+  double _lastSpeed = 1;
+  VoidCallback? _listener;
 
   /// Counts loads, so one that was overtaken by a newer one is thrown away.
   int _load = 0;
@@ -117,6 +124,8 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
   /// The Windows and Linux backend never reports a link it cannot open, it just
   /// keeps loading. Give up after a while so the viewer gets Retry.
   Future<T> _orGiveUp<T>(Future<T> loading) {
+    // A stream opened without a connection may never answer at all.
+    if (reconnecting) return loading.timeout(const Duration(seconds: 10));
     final silent =
         !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.windows ||
@@ -144,6 +153,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
     required VoidCallback onPlaybackUpdate,
     required void Function(bool) onEnsurePlayback,
   }) {
+    cancelReconnect();
     final old = videoPlayerController;
     // The error widget and a video that never loaded have nothing to carry on.
     final wasPlaying = (old?.value.isPlaying ?? false) || _lastPlaying;
@@ -177,6 +187,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
     required void Function(bool) onEnsurePlayback,
   }) async {
     if (currentQuality == newQuality || !mounted) return;
+    cancelReconnect();
 
     setState(() {
       currentQuality = newQuality;
@@ -223,15 +234,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
       } else if (cachedController != null) {
         newController = pending = cachedController;
       } else {
-        newController = VideoPlayerController.networkUrl(
-          Uri.parse(newQuality.url),
-          httpHeaders: _headers,
-          formatHint: formatHint,
-          videoPlayerOptions: VideoPlayerOptions(
-            allowBackgroundPlayback: true,
-            mixWithOthers: true,
-          ),
-        );
+        newController = _networkController(newQuality, formatHint);
         pending = newController;
         await _orGiveUp(newController.initialize());
       }
@@ -299,6 +302,43 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
     }
   }
 
+  VideoPlayerController _networkController(
+    VideoQuality? quality,
+    VideoFormat? formatHint,
+  ) => networkController(
+    Uri.parse(quality?.url ?? effectiveSource),
+    headers: _headers,
+    formatHint: formatHint,
+    options: VideoPlayerOptions(
+      allowBackgroundPlayback: true,
+      mixWithOthers: true,
+    ),
+    onEnded: isLiveSource(widget.isLive, quality) ? _liveEnded : null,
+  );
+
+  void _liveEnded(VideoPlayerController controller) {
+    if (isInitialized && identical(controller, videoPlayerController)) {
+      reconnectLive(play: true);
+    }
+  }
+
+  @override
+  Future<void> reopenLive() => initializeVideo(
+    wasPlaying: playAfterReconnect,
+    onPlaybackUpdate: _listener!,
+    onEnsurePlayback: (_) {},
+  );
+
+  @override
+  void giveUpLive() {
+    if (!mounted) return;
+    setState(() {
+      hasError = true;
+      errorMessage = widget.messages.videoLoadFailedText;
+      positionAtError = _lastPosition;
+    });
+  }
+
   Future<void> initializeVideo({
     Duration? startAt,
     bool wasPlaying = false,
@@ -307,6 +347,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
   }) async {
     VideoPlayerController? pending;
     final load = ++_load;
+    _listener = onPlaybackUpdate;
     try {
       if (!isValidVideoUrl(effectiveSource)) {
         if (mounted) {
@@ -372,15 +413,7 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
         if (cachedCtrl != null) {
           nextController = cachedCtrl;
         } else {
-          final netCtrl = VideoPlayerController.networkUrl(
-            Uri.parse(effectiveSource),
-            httpHeaders: _headers,
-            formatHint: formatHint,
-            videoPlayerOptions: VideoPlayerOptions(
-              allowBackgroundPlayback: true,
-              mixWithOthers: true,
-            ),
-          );
+          final netCtrl = _networkController(currentQuality, formatHint);
           pending = netCtrl;
           await _orGiveUp(netCtrl.initialize());
           nextController = netCtrl;
@@ -438,9 +471,18 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
           await videoPlayerController!.setPlaybackSpeed(last.playbackSpeed);
         }
       }
+      // A dropped stream no longer knows them, so use what was last seen.
+      final back = reconnecting;
+      if (back) {
+        await videoPlayerController!.setVolume(_lastVolume);
+        if (_lastSpeed != 1.0) {
+          await videoPlayerController!.setPlaybackSpeed(_lastSpeed);
+        }
+      }
 
       if (mounted) {
         setState(() {
+          if (back) liveReconnected();
           isInitialized = true;
           hasError = false;
           positionAtError = null;
@@ -456,7 +498,11 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
         });
       }
 
-      if ((wasPlaying || widget.playback.autoPlay) && !holdsPlayback) {
+      // After a reconnect the viewer's own pause wins over auto play.
+      final start = back
+          ? playAfterReconnect
+          : wasPlaying || widget.playback.autoPlay;
+      if (start && !holdsPlayback) {
         try {
           await videoPlayerController!.play();
         } catch (playError) {
@@ -473,6 +519,11 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
     } catch (e) {
       unawaited(pending?.dispose());
       if (load != _load) return;
+      if (reconnecting) {
+        log('Reconnecting failed: $e');
+        if (mounted) retryLive();
+        return;
+      }
       if (isBenignPlaybackError(e.toString())) {
         log('Ignoring benign playback interruption during initialization: $e');
         return;
@@ -519,10 +570,18 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
     required VoidCallback listener,
   }) {
     if (!mounted || videoPlayerController == null) return;
+    // The dropped controller keeps talking while the new one loads.
+    if (reconnecting) return;
     final value = videoPlayerController!.value;
     if (!value.hasError && value.isInitialized) {
       _lastPosition = value.position;
       _lastPlaying = value.isPlaying;
+      _lastVolume = value.volume;
+      _lastSpeed = value.playbackSpeed;
+      _wasLive = effectiveIsLive;
+      if (_wasLive) {
+        watchForStall(buffering: value.isBuffering && value.isPlaying);
+      }
       // It has played on since the last reload, so another one is allowed.
       if (_recoveredAt != null &&
           value.position - _recoveredAt! > const Duration(seconds: 5)) {
@@ -537,6 +596,12 @@ mixin NormalPlayerControllerMixin on State<NormalVideoPlayer> {
         return;
       }
       log('Controller reported playback error: $errorMsg');
+
+      // A live stream that was playing is opened again, as often as it takes.
+      if (_wasLive && isInitialized) {
+        reconnectLive(play: _lastPlaying);
+        return;
+      }
 
       // Reload once where it stopped after a dropped connection or a decoder
       // hiccup. The error value no longer holds the position, so use the last one.

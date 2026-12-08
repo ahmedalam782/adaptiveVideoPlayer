@@ -4,6 +4,25 @@ import '../../youtube_player/models/youtube_player_config.dart';
 import '../utils/video_player_web_safe.dart';
 import 'adaptive_circular_percentage_loader.dart';
 
+/// The loader over a live stream that is reconnecting, with no background.
+class NormalPlayerReconnectingLoader extends StatelessWidget {
+  final PlayerStyleConfig? styling;
+  final Widget Function(BuildContext context)? customBuilder;
+
+  const NormalPlayerReconnectingLoader({
+    super.key,
+    this.styling,
+    this.customBuilder,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final builder = customBuilder ?? styling?.loadingIndicatorBuilder;
+    return builder?.call(context) ??
+        Center(child: AdaptiveCircularPercentageLoader(styling: styling));
+  }
+}
+
 /// Loading indicator widget for normal video player.
 class NormalPlayerLoadingWidget extends StatelessWidget {
   final PlayerStyleConfig? styling;

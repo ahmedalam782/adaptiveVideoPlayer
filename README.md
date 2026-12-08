@@ -183,6 +183,7 @@ Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *B
 - **Live Stream Ready** — Pass `isLive: true` for the `LIVE` badge, and `viewerCount` for the viewers.
 
 ### 🎞️ Normal Video Player (HLS, DASH, MP4, Offline Bytes)
+- **Live Reconnect** — A direct live stream that drops comes back by itself at the newest moment. After 10 minutes without a connection the error and Retry show. Pass `isLive: true`.
 - **One Control Bar** — Play, `-10s`, `+10s`, time, timeline, volume, speed, quality, subtitles, PiP and fullscreen on desktop and tablet; large center buttons on phones.
 - **Timeline Preview** — A thumbnail (network videos), the time and the chapter title above the cursor or thumb.
 - **Video Chapters (`VideoChapter`)** — Segmented progress bar with chapter gap markers and active chapter indicators.

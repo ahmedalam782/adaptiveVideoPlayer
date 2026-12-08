@@ -22,6 +22,15 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
     PlatformException(code: '', message: message),
   );
 
+  /// New videos fail to load, as with no connection.
+  bool offline = false;
+
+  /// The engine of the newest player stops by itself, as Windows does when a
+  /// live stream is cut.
+  void end() => _events[_events.keys.last]!.add(
+    VideoEvent(eventType: VideoEventType.completed),
+  );
+
   static const Duration length = Duration(minutes: 10);
 
   /// Keeps new videos loading until [finishLoading].
@@ -52,7 +61,8 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
     final events = StreamController<VideoEvent>(onCancel: () async {});
     _events[id] = events;
     _position[id] = Duration.zero;
-    if (uri.contains('broken') ||
+    if (offline ||
+        uri.contains('broken') ||
         uri.contains('missing') ||
         uri.contains('does-not-exist') ||
         uri.contains('invalid')) {

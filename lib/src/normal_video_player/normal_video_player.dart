@@ -8,6 +8,7 @@ import '../core/services/screen_protection_service.dart';
 import '../youtube_player/models/youtube_player_config.dart';
 import 'adaptive_controls.dart';
 import 'mixins/normal_player_controller_mixin.dart';
+import 'mixins/normal_player_live_reconnect_mixin.dart';
 import 'mixins/normal_player_fullscreen_mixin.dart';
 import 'mixins/normal_player_pip_mixin.dart';
 import '../core/constants/player_events.dart';
@@ -147,6 +148,7 @@ class NormalVideoPlayer extends StatefulWidget {
 class NormalVideoPlayerState extends State<NormalVideoPlayer>
     with
         WidgetsBindingObserver,
+        NormalPlayerLiveReconnectMixin,
         NormalPlayerControllerMixin,
         NormalPlayerSubtitlesMixin,
         NormalPlayerPlaybackResilienceMixin,
@@ -418,6 +420,17 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   }
 
   @override
+  void liveReconnected() {
+    super.liveReconnected();
+    // The mini player must move to the new controller too.
+    if (isInMiniPlayer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) miniPlayerOverlayEntry?.markNeedsBuild();
+      });
+    }
+  }
+
+  @override
   void dispose() {
     widget.config.controller?.detach();
     ScreenProtectionService.setScreenshotAction(null);
@@ -568,7 +581,25 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
       currentAudioTrack: currentAudioTrack,
       onAudioTrackSelected: _handleAudioTrackSelected,
     );
-    final playerView = WatchScope(session: _watch, child: view);
+    // The picture stays under the loader, so the controls keep working.
+    final playerView = WatchScope(
+      session: _watch,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          view,
+          if (reconnecting)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: NormalPlayerReconnectingLoader(
+                  styling: widget.styling,
+                  customBuilder: widget.loadingBuilder,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
 
     final resolvedAspectRatio =
         widget.aspectRatio ??
@@ -682,8 +713,13 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   }
 
   // Public playback API
-  void play() => videoPlayerController?.play();
+  void play() {
+    playAfterReconnect = true;
+    videoPlayerController?.play();
+  }
+
   void pause() {
+    playAfterReconnect = false;
     cancelPlaybackResilience();
     videoPlayerController?.pause();
   }

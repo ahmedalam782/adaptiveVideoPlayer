@@ -119,3 +119,22 @@ a real TV or licence server.
 
 The example sweep now opens the new pages too. It found the lessons done count
 pushing the lesson list header off a small phone, which is fixed.
+
+## Live stream with the network cut
+
+A public test broadcast, served through a local proxy that cut it on purpose,
+muted. Direct HLS only, not YouTube. Times are from the network returning to the
+picture playing again.
+
+| Platform | Before: 6 s cut | Before: 30 s cut | After: 6 s cut | After: 30 s cut |
+|----------|-----------------|------------------|----------------|-----------------|
+| Web (Chrome) | carried on, about 2 s behind | froze, then "format not compatible" | carried on, no reload | back in about 5 s |
+| Android emulator | carried on | "Failed to load video" | stopped about 2 s, back | back in about 6 s |
+| Windows | froze for good | froze for good | back in about 15 s | back in about 5 s |
+
+After the fix each came back at the live edge with no tap. Windows is slower when
+an attempt starts while the network is still down, because that attempt hangs for
+10 seconds. Not tried on iOS, macOS or Linux, and not with a real Wi-Fi drop.
+
+In the desktop app's built-in browser, a muted video also pauses whenever its
+pane is hidden ("paused to save power"), so web was measured in headless Chrome.

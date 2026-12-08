@@ -45,6 +45,7 @@
 - **Fixed:** If a video fails while in fullscreen, the player leaves fullscreen to show the error.
 - **Fixed:** The Back button closes an open menu first, then fullscreen, then the page.
 - **Fixed:** A dropped connection reloads the video once where it stopped, and Retry continues from there.
+- **Fixed (Live):** A direct live stream that drops now comes back by itself at the newest moment of the broadcast. The player keeps trying for 10 minutes, then shows the error with Retry. Before, it could freeze or stay on the error.
 - **Fixed (Windows, Linux):** A link that cannot be opened shows the error after 30 seconds instead of loading forever.
 - **Fixed (Android):** A missing file reads as "failed to load", not "format not compatible".
 - **Fixed (Arabic):** Skip buttons and times in the mini player and separate-buttons layout stay left to right, and subtitles and episode texts read in their own language's direction.
