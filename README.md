@@ -936,12 +936,12 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 These appear in the design mock-ups. **The package does not have them**:
 
 - Reels (vertical feed with like and comment buttons), stories and a video slider
-- Muted autoplay inside a list
+- Playing and pausing as a player scrolls in and out of a list (`autoPlay` and `mute` exist)
 - Poster image with the duration before playing
 - Audio only (podcast) layout
 - Watermark, DRM, and request headers or tokens
 - Controlling the player from your own code (external controller)
-- Progress and completion callbacks, resume from the last position, skip intro
+- A position callback while playing (the end is reported by the `video_ended` event), resume from a saved position, skip intro
 - Quiz points on the timeline, free preview lock, ads
 - Offline download, Chromecast and AirPlay
 - Adding your own buttons next to the built-in ones (today you replace all the controls)

@@ -70,7 +70,7 @@ The table above is from before the cleanup. This is what was tried by hand again
 | Platform | Tried again | Not tried again |
 |----------|-------------|-----------------|
 | Web (Chromium browser) | Every example page, in English or Arabic. Mini player and restore, fullscreen, lock, menus, next episode card. | - |
-| Windows | Plain video, fullscreen, picture-in-picture and back, series in Arabic with the next episode card, YouTube. | The other example pages. |
+| Windows | Plain video, fullscreen, picture-in-picture and back, series in Arabic with the next episode card. YouTube opened and reported `video_initialized`; its picture was not visible in the screen captures. | The other example pages. |
 | Android emulator | Plain video, fullscreen, lock, picture-in-picture and back, series in Arabic (next card, episodes, audio and subtitles), quality sheet, live, error screen, own link, YouTube video and live. Course, mini player and custom look pages opened only. | Protection and cache, Arabic and English page, pressing Retry. |
 
 iOS, macOS and Linux were not run.
@@ -78,10 +78,11 @@ iOS, macOS and Linux were not run.
 Found and fixed in this pass: on web, an HLS stream with no end showed `-59:-0.0`
 as its length (own link page). It now shows as live.
 
-Seen once and not reproduced: on Windows, opening YouTube for the first time
-after a long session (fullscreen, picture-in-picture, series) showed
+Seen once, cause unknown: on Windows, the first YouTube page opened after a
+long session (fullscreen, picture-in-picture, series, next episode) showed
 `Failed to initialize WebView2 ... CoInitialize has not been called`. Restarting
-the app fixed it. The cause is not known.
+the app cleared it. YouTube opened without the error after a plain video and
+after fullscreen. The failing order was not repeated.
 
 ## Seen and left as it is
 

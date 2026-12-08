@@ -175,7 +175,12 @@ class _CasePageState extends State<CasePage> {
                           ),
                           child: Text(
                             events.isEmpty
-                                ? 'Events from the player appear here.'
+                                ? (Localizations.localeOf(
+                                            context,
+                                          ).languageCode ==
+                                          'ar'
+                                      ? 'هنا بتظهر الأحداث اللي المشغل بيبعتها.'
+                                      : 'Events from the player appear here.')
                                 : events.join('\n'),
                             style: const TextStyle(
                               fontFamily: 'monospace',
