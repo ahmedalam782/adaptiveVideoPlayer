@@ -38,6 +38,12 @@ enum PlayerGlyph {
   quality,
   eye,
   brightness,
+  heart,
+  heartFilled,
+  comment,
+  share,
+  send,
+  star,
 }
 
 /// Draws the player glyph that stands in for [icon], or the plain Material
@@ -214,6 +220,13 @@ final Map<IconData, (PlayerGlyph, int?)> _glyphs = {
   Icons.high_quality: (PlayerGlyph.quality, null),
   Icons.remove_red_eye_outlined: (PlayerGlyph.eye, null),
   Icons.wb_sunny_rounded: (PlayerGlyph.brightness, null),
+  Icons.favorite_border_rounded: (PlayerGlyph.heart, null),
+  Icons.favorite_rounded: (PlayerGlyph.heartFilled, null),
+  Icons.mode_comment_outlined: (PlayerGlyph.comment, null),
+  Icons.share_rounded: (PlayerGlyph.share, null),
+  Icons.send_rounded: (PlayerGlyph.send, null),
+  Icons.star_rounded: (PlayerGlyph.star, null),
+  Icons.star_border_rounded: (PlayerGlyph.star, null),
   Icons.replay_5_rounded: (PlayerGlyph.replay, 5),
   Icons.forward_5_rounded: (PlayerGlyph.skipForward, 5),
   Icons.replay_10_rounded: (PlayerGlyph.replay, 10),
@@ -581,6 +594,57 @@ Path? _strokePath(PlayerGlyph glyph) => switch (glyph) {
       ..lineTo(16.8, 7.2)
       ..moveTo(7.2, 16.8)
       ..lineTo(5.5, 18.5),
+  PlayerGlyph.heart || PlayerGlyph.heartFilled =>
+    Path()
+      ..moveTo(12, 19.5)
+      ..cubicTo(12, 19.5, 4.5, 15.2, 4.5, 9.6)
+      ..arcToPoint(const Offset(12, 7.3), radius: const Radius.circular(4.1))
+      ..arcToPoint(const Offset(19.5, 9.6), radius: const Radius.circular(4.1))
+      ..cubicTo(19.5, 15.2, 12, 19.5, 12, 19.5)
+      ..close(),
+  PlayerGlyph.comment =>
+    Path()
+      ..moveTo(20, 11.5)
+      ..arcToPoint(const Offset(9, 18.1), radius: const Radius.circular(7.5))
+      ..lineTo(4.5, 19.5)
+      ..lineTo(5.8, 15.3)
+      ..arcToPoint(
+        const Offset(20, 11.5),
+        radius: const Radius.circular(7.5),
+        largeArc: true,
+      )
+      ..close(),
+  PlayerGlyph.share =>
+    Path()
+      ..moveTo(13, 5.5)
+      ..lineTo(20, 12)
+      ..lineTo(13, 18.5)
+      ..lineTo(13, 15)
+      ..cubicTo(8, 15, 5.5, 16.5, 4, 19)
+      ..cubicTo(4, 13, 7.5, 9.5, 13, 9)
+      ..close(),
+  PlayerGlyph.send =>
+    Path()
+      ..moveTo(20, 4)
+      ..lineTo(3.8, 10.2)
+      ..lineTo(10.5, 13.5)
+      ..lineTo(13.8, 20.2)
+      ..close()
+      ..moveTo(10.5, 13.5)
+      ..lineTo(20, 4),
+  PlayerGlyph.star =>
+    Path()
+      ..moveTo(12, 4)
+      ..lineTo(14.5, 9)
+      ..lineTo(20, 9.8)
+      ..lineTo(16, 13.7)
+      ..lineTo(16.9, 19.2)
+      ..lineTo(12, 16.6)
+      ..lineTo(7.1, 19.2)
+      ..lineTo(8, 13.7)
+      ..lineTo(4, 9.8)
+      ..lineTo(9.5, 9)
+      ..close(),
   _ => null,
 };
 
@@ -652,5 +716,13 @@ Path? _fillPath(PlayerGlyph glyph) => switch (glyph) {
     Path()..addOval(Rect.fromCircle(center: const Offset(12, 16.6), radius: 1)),
   PlayerGlyph.speed =>
     Path()..addOval(Rect.fromCircle(center: const Offset(12, 13), radius: 1.6)),
+  PlayerGlyph.heartFilled =>
+    Path()
+      ..moveTo(12, 19.5)
+      ..cubicTo(12, 19.5, 4.5, 15.2, 4.5, 9.6)
+      ..arcToPoint(const Offset(12, 7.3), radius: const Radius.circular(4.1))
+      ..arcToPoint(const Offset(19.5, 9.6), radius: const Radius.circular(4.1))
+      ..cubicTo(19.5, 15.2, 12, 19.5, 12, 19.5)
+      ..close(),
   _ => null,
 };

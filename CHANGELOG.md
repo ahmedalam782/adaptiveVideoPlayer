@@ -3,6 +3,7 @@
 - **Added (watching):** `headers`, `startAt` with a resume question, `onProgress`, `onCompleted`, `poster`, `skipIntro`, `cues`, `preview`, `watermark`, `seekThumbnail`, your own `buttons` and an end screen with replay.
 - **Added:** `AdaptivePlayerController`.
 - **Changed (mini player on phones):** On a phone the mini player is a bar along the bottom with a small picture, the lesson title, the course name, play or pause, close and a progress line, as designed. Without a title it stays a floating window.
+- **Changed (reels icons):** The like, comment, share and send icons and the comment sheet's send button follow the design's icon family instead of the Material ones.
 - **Changed (Android picture-in-picture):** The three buttons use the design's back 10, pause or play, and forward 10 icons instead of the system ones.
 - **Fixed (YouTube):** The extra picture-in-picture button now hides with YouTube's own controls.
 - **Changed (YouTube):** The player is YouTube's own on every platform. It no longer forces medium quality, hides cards, or asks for reduced branding. The extra mini player button is off by default on Android and iOS, which go to picture-in-picture when you leave the app. Set `showMiniPlayerButton: true` to bring it back.

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/widgets/player_glyphs.dart';
 import '../core/widgets/player_tokens.dart';
 import '../youtube_player/models/player_text_config.dart';
 import 'feed_models.dart';
@@ -106,7 +107,7 @@ class _ActionButton extends StatelessWidget {
           child:
               (active ? action.activeIcon : null) ??
               action.icon ??
-              Icon(icon, color: color),
+              PlayerGlyphIcon(icon, color: color),
         ),
         if (label.isNotEmpty)
           Text(

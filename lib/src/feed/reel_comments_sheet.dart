@@ -209,10 +209,10 @@ class _ReelCommentsSheetState<T> extends State<ReelCommentsSheet<T>> {
                   FeedRoundButton(
                     tooltip: messages.sendText,
                     onTap: _send,
-                    size: 36,
-                    radius: 12,
+                    size: 32,
+                    radius: 10,
                     background: PlayerTokens.accent,
-                    child: const Icon(Icons.send_rounded, size: 18),
+                    child: const PlayerGlyphIcon(Icons.send_rounded, size: 16),
                   ),
                 ],
               ),
@@ -261,7 +261,7 @@ class _CommentRow extends StatelessWidget {
               onTap: onLike,
               child: Column(
                 children: [
-                  Icon(
+                  PlayerGlyphIcon(
                     comment.liked
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,
