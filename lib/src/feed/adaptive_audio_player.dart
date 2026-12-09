@@ -242,7 +242,7 @@ class _AudioBody extends StatelessWidget {
                 : DecorationImage(image: artwork, fit: BoxFit.cover),
           ),
           child: artwork == null
-              ? const Icon(
+              ? const PlayerGlyphIcon(
                   Icons.headphones_rounded,
                   color: Colors.white,
                   size: 64,
@@ -350,7 +350,11 @@ class _AudioBody extends StatelessWidget {
               PlayerBarButton(
                 tooltip: button.label,
                 onTap: button.onTap,
-                child: Icon(button.icon, color: Colors.white, size: 20),
+                child: PlayerGlyphIcon(
+                  button.icon,
+                  color: Colors.white,
+                  size: 20,
+                ),
               ),
           ],
         ),

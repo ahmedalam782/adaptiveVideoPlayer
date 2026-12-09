@@ -44,6 +44,7 @@ enum PlayerGlyph {
   share,
   send,
   star,
+  headphones,
 }
 
 /// Draws the player glyph that stands in for [icon], or the plain Material
@@ -225,6 +226,7 @@ final Map<IconData, (PlayerGlyph, int?)> _glyphs = {
   Icons.mode_comment_outlined: (PlayerGlyph.comment, null),
   Icons.share_rounded: (PlayerGlyph.share, null),
   Icons.send_rounded: (PlayerGlyph.send, null),
+  Icons.headphones_rounded: (PlayerGlyph.headphones, null),
   Icons.star_rounded: (PlayerGlyph.star, null),
   Icons.star_border_rounded: (PlayerGlyph.star, null),
   Icons.replay_5_rounded: (PlayerGlyph.replay, 5),
@@ -645,6 +647,14 @@ Path? _strokePath(PlayerGlyph glyph) => switch (glyph) {
       ..lineTo(4, 9.8)
       ..lineTo(9.5, 9)
       ..close(),
+  PlayerGlyph.headphones =>
+    Path()
+      ..moveTo(4.5, 15)
+      ..lineTo(4.5, 12.5)
+      ..arcToPoint(const Offset(19.5, 12.5), radius: const Radius.circular(7.5))
+      ..lineTo(19.5, 15)
+      ..addRRect(RRect.fromLTRBR(4, 14, 8, 20, const Radius.circular(1.8)))
+      ..addRRect(RRect.fromLTRBR(16, 14, 20, 20, const Radius.circular(1.8))),
   _ => null,
 };
 

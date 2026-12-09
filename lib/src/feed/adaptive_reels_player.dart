@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../core/widgets/player_glyphs.dart';
 
 import '../normal_video_player/utils/video_player_web_safe.dart';
 import '../youtube_player/models/player_text_config.dart';
@@ -332,7 +333,7 @@ class _AdaptiveReelsPlayerState<T> extends State<AdaptiveReelsPlayer<T>>
                             tooltip: messages.searchText,
                             onTap: widget.onSearch!,
                             background: Colors.transparent,
-                            child: const Icon(Icons.search_rounded),
+                            child: const PlayerGlyphIcon(Icons.search_rounded),
                           ),
                         FeedRoundButton(
                           tooltip: _control.isMuted
@@ -342,7 +343,7 @@ class _AdaptiveReelsPlayerState<T> extends State<AdaptiveReelsPlayer<T>>
                               ? _control.unmute()
                               : _control.mute(),
                           background: Colors.transparent,
-                          child: Icon(
+                          child: PlayerGlyphIcon(
                             _control.isMuted
                                 ? Icons.volume_off_rounded
                                 : Icons.volume_up_rounded,

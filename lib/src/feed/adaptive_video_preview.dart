@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/extensions/player_duration_extensions.dart';
+import '../core/widgets/player_glyphs.dart';
 import '../core/widgets/player_tokens.dart';
 import '../youtube_player/models/player_text_config.dart';
 import 'feed_clip.dart';
@@ -117,7 +118,7 @@ class _AdaptiveVideoPreviewState extends State<AdaptiveVideoPreview>
                     setState(() => _muted = !_muted);
                     clip.run(true, muted: _muted);
                   },
-                  child: Icon(
+                  child: PlayerGlyphIcon(
                     _muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
                     size: 18,
                   ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/widgets/player_glyphs.dart';
 import '../core/widgets/player_tokens.dart';
 import '../normal_video_player/utils/video_player_web_safe.dart';
 import '../youtube_player/models/player_text_config.dart';
@@ -274,7 +275,7 @@ class _AdaptiveStoriesPlayerState<T> extends State<AdaptiveStoriesPlayer<T>>
                             setState(() => _paused = !_paused);
                             _apply();
                           },
-                          child: Icon(
+                          child: PlayerGlyphIcon(
                             _paused
                                 ? Icons.play_arrow_rounded
                                 : Icons.pause_rounded,
@@ -290,7 +291,7 @@ class _AdaptiveStoriesPlayerState<T> extends State<AdaptiveStoriesPlayer<T>>
                             setState(() => _muted = !_muted);
                             _apply();
                           },
-                          child: Icon(
+                          child: PlayerGlyphIcon(
                             _muted
                                 ? Icons.volume_off_rounded
                                 : Icons.volume_up_rounded,
@@ -302,7 +303,7 @@ class _AdaptiveStoriesPlayerState<T> extends State<AdaptiveStoriesPlayer<T>>
                             background: Colors.transparent,
                             tooltip: messages.closeText,
                             onTap: widget.onClose!,
-                            child: const Icon(Icons.close_rounded),
+                            child: const PlayerGlyphIcon(Icons.close_rounded),
                           ),
                       ],
                     ),
