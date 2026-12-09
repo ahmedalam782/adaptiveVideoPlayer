@@ -3,6 +3,7 @@ import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/watch_options.dart';
 import '../utils/fullscreen_utils_export.dart';
 import '../utils/video_player_web_safe.dart';
+import 'normal_mini_player_bar.dart';
 import 'normal_mini_player_content.dart';
 
 /// Floating draggable Picture-in-Picture (Mini-Player) overlay for NormalVideoPlayer.
@@ -17,6 +18,10 @@ class NormalMiniPlayerOverlay extends StatefulWidget {
   final bool mirrorTimeline;
   final VideoWatermark? watermark;
 
+  /// Shown on the phone bar. The title is the lesson, the subtitle the course.
+  final String? title;
+  final String? subtitle;
+
   const NormalMiniPlayerOverlay({
     super.key,
     required this.controller,
@@ -26,6 +31,8 @@ class NormalMiniPlayerOverlay extends StatefulWidget {
     this.styling,
     this.mirrorTimeline = false,
     this.watermark,
+    this.title,
+    this.subtitle,
   });
 
   @override
@@ -85,6 +92,32 @@ class _NormalMiniPlayerOverlayState extends State<NormalMiniPlayerOverlay> {
               onDragDelta: (delta) => _onDragDelta(delta, true),
             ),
           ),
+        ),
+      );
+    }
+
+    final phone = (MediaQuery.maybeSizeOf(context)?.width ?? 360) < 600;
+    final headline = widget.title ?? '';
+    if (phone && headline.isNotEmpty) {
+      return Directionality(
+        textDirection: textDirection,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              left: 10,
+              right: 10,
+              bottom: 10 + MediaQuery.paddingOf(context).bottom,
+              child: NormalMiniPlayerBar(
+                controller: widget.controller,
+                title: headline,
+                subtitle: widget.subtitle,
+                messages: widget.messages,
+                onClose: widget.onClose,
+                onExpand: widget.onExpand,
+              ),
+            ),
+          ],
         ),
       );
     }

@@ -278,6 +278,7 @@ class YouTubeJsScripts {
       }
       return true;
     }
+    var lastSeenActivity = Date.now();
     function controlsAreShown() {
       try {
         var player = document.querySelector('.html5-video-player') || document.getElementById('movie_player');
@@ -291,6 +292,11 @@ class YouTubeJsScripts {
             if (box.height >= 8 && box.width >= 8) return true;
           }
         }
+        // YouTube hides its bar a few seconds after the last move while the
+        // video plays. Hide the picture-in-picture button with it.
+        var video = document.querySelector('video');
+        if (video && !video.paused && !video.ended &&
+            Date.now() - lastSeenActivity > 3500) return false;
         return true;
       } catch (e) {
         return false;
@@ -438,6 +444,7 @@ class YouTubeJsScripts {
       return false;
     }
     function onUserTouchActivity() {
+      lastSeenActivity = Date.now();
       sendToFlutter({ 'event': 'onTouchActivity' });
     }
     function onUserMoveActivity() {

@@ -243,9 +243,9 @@ class AdaptiveVideoPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandle
         val ctx = context ?: activity ?: return null
 
         val playPauseIcon = if (isPlaying) {
-            android.R.drawable.ic_media_pause
+            R.drawable.ic_pip_pause
         } else {
-            android.R.drawable.ic_media_play
+            R.drawable.ic_pip_play
         }
         val playPauseTitle = if (isPlaying) "Pause" else "Play"
 
@@ -271,7 +271,7 @@ class AdaptiveVideoPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandle
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val rewAction = RemoteAction(
-            Icon.createWithResource(ctx, android.R.drawable.ic_media_rew),
+            Icon.createWithResource(ctx, R.drawable.ic_pip_back10),
             "Rewind 10s",
             "Rewind 10s",
             rewPendingIntent
@@ -285,7 +285,7 @@ class AdaptiveVideoPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandle
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val ffAction = RemoteAction(
-            Icon.createWithResource(ctx, android.R.drawable.ic_media_ff),
+            Icon.createWithResource(ctx, R.drawable.ic_pip_forward10),
             "Forward 10s",
             "Forward 10s",
             ffPendingIntent

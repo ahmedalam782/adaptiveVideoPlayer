@@ -6,6 +6,7 @@ import '../../core/services/native_pip_service.dart';
 import '../../youtube_player/models/player_text_config.dart';
 import '../normal_video_player.dart';
 import '../utils/fullscreen_utils_export.dart';
+import '../utils/player_chrome_utils.dart';
 import '../utils/video_player_web_safe.dart';
 import '../widgets/normal_mini_player_overlay.dart';
 
@@ -261,6 +262,8 @@ mixin NormalPlayerPipMixin on State<NormalVideoPlayer>, WidgetsBindingObserver {
 
     // Read now: the mini player can outlive the page.
     final watermark = widget.config.watermark;
+    final episodeTitle = widget.currentEpisode?.title;
+    final courseTitle = widget.title;
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (overlayCtx) {
@@ -273,6 +276,17 @@ mixin NormalPlayerPipMixin on State<NormalVideoPlayer>, WidgetsBindingObserver {
         return NormalMiniPlayerOverlay(
           controller: activeCtrl,
           watermark: watermark,
+          title: PlayerChromeUtils.headline(
+            title: courseTitle,
+            episodeTitle: episodeTitle,
+          ),
+          subtitle:
+              (episodeTitle != null &&
+                  episodeTitle.isNotEmpty &&
+                  courseTitle != null &&
+                  courseTitle != episodeTitle)
+              ? courseTitle
+              : null,
           messages: effectiveMessages,
           styling: styling,
           mirrorTimeline: mirrorTimeline,
