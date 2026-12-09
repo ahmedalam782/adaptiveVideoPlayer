@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:adaptive_video_player/src/youtube_player/models/youtube_player_config.dart';
 
@@ -222,7 +223,8 @@ void main() {
       expect(config.showCaptionsSetting, true);
       expect(config.showMuteSetting, true);
       expect(config.showSkipButtons, true);
-      expect(config.showMiniPlayerButton, true);
+      // Phones leave the app into picture-in-picture by themselves.
+      expect(config.showMiniPlayerButton, false);
       expect(config.showVolumeButton, true);
       expect(config.showTimeDisplay, true);
       expect(config.showProgressBar, true);
@@ -286,7 +288,7 @@ void main() {
     );
 
     test(
-      'showMiniPlayerButton defaults to true across platforms and respects overrides',
+      'showMiniPlayerButton is off on phones, on elsewhere, and respects overrides',
       () {
         const explicitTrue = PlayerVisibilityConfig(showMiniPlayerButton: true);
         expect(explicitTrue.showMiniPlayerButton, true);
@@ -296,7 +298,18 @@ void main() {
         );
         expect(explicitFalse.showMiniPlayerButton, false);
 
-        expect(const PlayerVisibilityConfig().showMiniPlayerButton, true);
+        for (final platform in TargetPlatform.values) {
+          debugDefaultTargetPlatformOverride = platform;
+          final phone =
+              platform == TargetPlatform.android ||
+              platform == TargetPlatform.iOS;
+          expect(
+            const PlayerVisibilityConfig().showMiniPlayerButton,
+            !phone,
+            reason: '$platform',
+          );
+        }
+        debugDefaultTargetPlatformOverride = null;
       },
     );
   });

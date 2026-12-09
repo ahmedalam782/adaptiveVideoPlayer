@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Configuration model for player control visibility and timeout settings (SRP)
 class PlayerVisibilityConfig {
   /// Whether to show video controls
@@ -20,7 +22,9 @@ class PlayerVisibilityConfig {
     if (_showMiniPlayerButton != null) {
       return _showMiniPlayerButton;
     }
-    return true;
+    if (kIsWeb) return true;
+    return defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS;
   }
 
   /// Whether to show volume / mute control button

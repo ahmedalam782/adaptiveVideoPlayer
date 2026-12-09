@@ -203,8 +203,6 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
                 'fs': 1,
                 'rel': 0,
                 'cc_load_policy': 0,
-                'iv_load_policy': 3,
-                'modestbranding': 1,
                 'hl': langFlag,
                 'enablejsapi': 1,
                 'origin': origin,
