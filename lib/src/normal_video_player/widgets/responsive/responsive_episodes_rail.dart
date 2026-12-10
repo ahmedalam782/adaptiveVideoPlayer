@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
 import '../episodes_done_count.dart';
 
 import '../../../youtube_player/models/youtube_player_config.dart';
 import '../../models/video_episode.dart';
+import 'episode_picture.dart';
 import '../../utils/player_chrome_utils.dart';
 import '../../../core/widgets/player_glyphs.dart';
 import '../../../core/widgets/player_tokens.dart';
@@ -397,16 +399,7 @@ class _EpisodeThumbnail extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColoredBox(
-          color: isCurrent ? const Color(0xFF3A3A3A) : const Color(0xFF242424),
-          child: episode.thumbnailUrl == null
-              ? const SizedBox.shrink()
-              : Image.network(
-                  episode.thumbnailUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
-        ),
+        EpisodePicture(episode: episode, dimmed: isCurrent),
         const Center(
           child: PlayerGlyphIcon(
             Icons.play_arrow_rounded,

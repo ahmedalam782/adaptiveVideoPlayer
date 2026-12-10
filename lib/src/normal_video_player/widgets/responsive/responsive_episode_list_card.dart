@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/video_episode.dart';
-import '../../../core/widgets/player_glyphs.dart';
+import 'episode_picture.dart';
 import '../../../core/widgets/player_tokens.dart';
 import '../../../core/utils/content_direction.dart';
 
@@ -106,26 +106,13 @@ class ResponsiveEpisodeListCard extends StatelessWidget {
                   Stack(
                     alignment: Alignment.center,
                     children: [
-                      Container(
-                        width: 100,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(6),
-                          image: episode.thumbnailUrl != null
-                              ? DecorationImage(
-                                  image: NetworkImage(episode.thumbnailUrl!),
-                                  fit: BoxFit.cover,
-                                )
-                              : null,
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: SizedBox(
+                          width: 100,
+                          height: 58,
+                          child: EpisodePicture(episode: episode, dimmed: true),
                         ),
-                        child: episode.thumbnailUrl == null
-                            ? const PlayerGlyphIcon(
-                                Icons.movie_creation_outlined,
-                                color: Colors.white38,
-                                size: 28,
-                              )
-                            : null,
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(

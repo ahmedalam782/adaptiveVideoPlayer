@@ -17,6 +17,9 @@ abstract final class Samples {
   // A master playlist with several qualities: the player lists them by itself.
   static const hlsMultiQuality =
       'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+  static const bunnyPicture =
+      'https://peach.blender.org/wp-content/uploads/title_anouncement.jpg';
+  static const oceansPicture = 'https://vjs.zencdn.net/v/oceans.png';
   static const broken = 'https://example.com/missing-video.mp4';
   static const youtube = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
   // A broadcaster gets a new link when it restarts its stream, so replace this
@@ -78,6 +81,7 @@ The text moves up while the controls are showing.
       title: 'Getting started',
       duration: Duration(minutes: 9, seconds: 56),
       watchedProgress: 1,
+      thumbnailUrl: bunnyPicture,
       videoUrl: bunny720,
     ),
     VideoEpisode(
@@ -85,6 +89,7 @@ The text moves up while the controls are showing.
       number: 2,
       title: 'First project',
       duration: Duration(seconds: 46),
+      thumbnailUrl: oceansPicture,
       videoUrl: oceans,
     ),
     VideoEpisode(
@@ -92,6 +97,7 @@ The text moves up while the controls are showing.
       number: 3,
       title: 'Going further',
       duration: Duration(minutes: 9, seconds: 56),
+      thumbnailUrl: bunnyPicture,
       videoUrl: bunny360,
     ),
   ];
@@ -103,6 +109,7 @@ The text moves up while the controls are showing.
       title: 'البداية',
       duration: Duration(minutes: 9, seconds: 56),
       watchedProgress: 1,
+      thumbnailUrl: bunnyPicture,
       videoUrl: bunny720,
     ),
     VideoEpisode(
@@ -110,6 +117,7 @@ The text moves up while the controls are showing.
       number: 2,
       title: 'أول مشروع',
       duration: Duration(seconds: 46),
+      thumbnailUrl: oceansPicture,
       videoUrl: oceans,
     ),
     VideoEpisode(
@@ -117,6 +125,7 @@ The text moves up while the controls are showing.
       number: 3,
       title: 'خطوة أبعد',
       duration: Duration(minutes: 9, seconds: 56),
+      thumbnailUrl: bunnyPicture,
       videoUrl: bunny360,
     ),
   ];
@@ -129,6 +138,7 @@ The text moves up while the controls are showing.
       description: 'A quiet morning that does not stay quiet.',
       duration: Duration(minutes: 9, seconds: 56),
       watchedProgress: 0.4,
+      thumbnailUrl: bunnyPicture,
       videoUrl: bunny720,
       extra: {'season': '1'},
     ),
@@ -138,6 +148,7 @@ The text moves up while the controls are showing.
       title: 'The ocean',
       description: 'Life along the coast.',
       duration: Duration(seconds: 46),
+      thumbnailUrl: oceansPicture,
       videoUrl: oceans,
       extra: {'season': '1'},
     ),
@@ -160,6 +171,7 @@ The text moves up while the controls are showing.
       description: 'صباح هادي مش هيفضل هادي.',
       duration: Duration(minutes: 9, seconds: 56),
       watchedProgress: 0.4,
+      thumbnailUrl: bunnyPicture,
       videoUrl: bunny720,
       extra: {'season': '1'},
     ),
@@ -169,6 +181,7 @@ The text moves up while the controls are showing.
       title: 'المحيط',
       description: 'الحياة على الساحل.',
       duration: Duration(seconds: 46),
+      thumbnailUrl: oceansPicture,
       videoUrl: oceans,
       extra: {'season': '1'},
     ),
