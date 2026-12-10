@@ -148,6 +148,26 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 |:---:|
 | ![Android YouTube live with LIVE badge](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube-live.jpg) |
 
+### New in 2.1.0 (Android and Windows)
+
+| Reels | Reels comments | Stories |
+|:---:|:---:|:---:|
+| ![Android reels with like, comment, save, share and report buttons](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-reels.jpg) | ![Android reels comment sheet](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-reels-comments.jpg) | ![Android stories with progress bars and a reply box](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-stories.jpg) |
+
+| Sound only | In a list and a slider | Watching features |
+|:---:|:---:|:---:|
+| ![Android sound only player with a podcast cover and waveform](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-sound.jpg) | ![Android list of video previews](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-list-slider.jpg) | ![Android watching features: skip intro, question, watermark](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-features.jpg) |
+
+| Control from outside | Ads, TV and offline | YouTube on a phone |
+|:---:|:---:|:---:|
+| ![Android player controlled by buttons from the app](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-controller.jpg) | ![Android ads, cast and download example](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-ads.jpg) | ![Android YouTube with its own controls only](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube.jpg) |
+
+| Screen capture block (Android) | Screen capture block (Windows) |
+|:---:|:---:|
+| ![Android screenshot: only the video is black](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-protection.jpg) | ![Windows screenshot: only the video is black](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-protection.jpg) |
+
+The two screen capture pictures are real screenshots taken with `preventScreenCapture: true`: the video is black and the rest of the screen is normal.
+
 ### Your own look
 
 | Separate buttons, your icons, actions on top | Your own controls |
