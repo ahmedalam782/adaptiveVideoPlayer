@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 
 import '../../core/contracts/i_analytics_service.dart';
@@ -141,6 +142,14 @@ class VideoConfig {
   /// Defaults to `false`.
   final bool preventScreenCapture;
 
+  /// Reads the qualities from an HLS (`.m3u8`) master playlist when
+  /// [qualities] is not given, and shows them in the quality list with
+  /// "Auto" first. Set to `false` to keep the list empty.
+  ///
+  /// On the web the server must allow this site to read the playlist (CORS);
+  /// otherwise the player simply plays without a list.
+  final bool autoHlsQualities;
+
   /// Runs when a screenshot or recording attempt is detected.
   ///
   /// Used only while [preventScreenCapture] is `true`. Leave this null when
@@ -243,6 +252,7 @@ class VideoConfig {
     this.preloadedController,
     this.enableCache = false,
     this.preventScreenCapture = false,
+    this.autoHlsQualities = true,
     this.onScreenshot,
     this.autoPipOnBackground = true,
     this.headers,
@@ -309,6 +319,7 @@ class VideoConfig {
     VideoPlayerController? preloadedController,
     bool? enableCache,
     bool? preventScreenCapture,
+    bool? autoHlsQualities,
     VoidCallback? onScreenshot,
     bool? autoPipOnBackground,
     Map<String, String>? headers,
@@ -365,6 +376,7 @@ class VideoConfig {
       preloadedController: preloadedController ?? this.preloadedController,
       enableCache: enableCache ?? this.enableCache,
       preventScreenCapture: preventScreenCapture ?? this.preventScreenCapture,
+      autoHlsQualities: autoHlsQualities ?? this.autoHlsQualities,
       onScreenshot: onScreenshot ?? this.onScreenshot,
       autoPipOnBackground: autoPipOnBackground ?? this.autoPipOnBackground,
       headers: headers ?? this.headers,

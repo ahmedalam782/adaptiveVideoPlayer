@@ -81,7 +81,7 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 |---|---|
 | `videoUrl` only | Play, seek, speed, mute, fullscreen and picture-in-picture |
 | `title` | The title over the video |
-| `qualities` | A quality picker |
+| `qualities` | A quality picker (an HLS link gets its picker from the playlist by itself) |
 | `subtitles` | A subtitle (CC) button and the lines over the video |
 | `chapters` | A segmented progress bar and the chapter name |
 | `episodes` | An episode list, and a next button when there is a next one |
@@ -938,6 +938,7 @@ AdaptiveVideoSlider<Post>(
 | `viewerCount` | `String?` | `null` | Displayed when `isLive` is true |
 | `videoBytes` | `Uint8List?` | `null` | In-memory video bytes buffer |
 | `qualities` | `List<VideoQuality>?` | `null` | Available qualities or sources |
+| `autoHlsQualities` | `bool` | `true` | For an HLS link with no `qualities`, reads the playlist's renditions and lists them with "Auto" first (on the web the server must allow CORS) |
 | `initialQuality` | `VideoQuality?` | `null` | Initial active quality |
 | `subtitles` | `List<SubtitleTrack>?` | `null` | Available subtitle tracks |
 | `initialSubtitle` | `SubtitleTrack?` | `null` | Initial active subtitle track |
@@ -1139,7 +1140,7 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 - [x] YouTube's own controls and picture-in-picture
 - [x] Built-in Arabic (RTL) & English (LTR) localization (`PlayerTextConfig.arabic()`)
 - [x] Custom HTTP headers for authenticated/tokenized video streams (not in browsers)
-- [ ] Automatic multi-bitrate track switcher directly from HLS manifests
+- [x] Automatic multi-bitrate track switcher directly from HLS manifests (`autoHlsQualities`)
 - [x] Custom poster/thumbnail image before playback starts
 
 ### What the package does not do

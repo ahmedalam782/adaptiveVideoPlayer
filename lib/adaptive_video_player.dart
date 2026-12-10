@@ -11,6 +11,7 @@ import 'src/core/services/screen_protection_service.dart';
 import 'src/core/widgets/protected_region.dart';
 import 'src/normal_video_player/models/video_config.dart';
 import 'src/normal_video_player/normal_video_player.dart';
+import 'src/normal_video_player/widgets/hls_quality_resolver.dart';
 import 'src/youtube_player/utils/player_utils.dart';
 import 'src/youtube_player/youtube_video_player.dart';
 
@@ -220,7 +221,10 @@ class _AdaptiveVideoPlayerState extends State<AdaptiveVideoPlayer> {
 
     return ProtectedRegion(
       enabled: widget.config.preventScreenCapture,
-      child: NormalVideoPlayer(config: effectiveConfig),
+      child: HlsQualityResolver(
+        config: effectiveConfig,
+        builder: (context, config) => NormalVideoPlayer(config: config),
+      ),
     );
   }
 }

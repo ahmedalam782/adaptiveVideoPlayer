@@ -594,6 +594,12 @@ class _OwnLinkCaseState extends State<OwnLinkCase> {
       ),
       text: _playerText(context),
       controls: [
+        OutlinedButton(
+          onPressed: () => _play(Samples.hlsMultiQuality),
+          child: Text(
+            _say(context, 'HLS with several qualities', 'HLS بجودات كتير'),
+          ),
+        ),
         SizedBox(
           width: 520,
           child: TextField(

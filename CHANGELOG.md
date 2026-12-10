@@ -7,6 +7,7 @@
 - **Changed (reels icons):** The like, comment, share and send icons and the comment sheet's send button follow the design's icon family instead of the Material ones.
 - **Changed (Android picture-in-picture):** The three buttons use the design's back 10, pause or play, and forward 10 icons instead of the system ones.
 - **Fixed (YouTube):** The extra picture-in-picture button now hides with YouTube's own controls, also on Windows, where it comes back when the mouse moves.
+- **Added (HLS qualities):** An `.m3u8` link with no `qualities` now lists the playlist's own qualities, with "Auto" first. Turn it off with `autoHlsQualities: false`.
 - **Changed (screen capture):** On Android and Windows `preventScreenCapture` turns only the video black in screenshots and recordings, not the whole screen. Full screen and YouTube still protect the whole window.
 - **Changed (YouTube):** The player is YouTube's own on every platform. It no longer forces medium quality, hides cards, or asks for reduced branding. The extra mini player button is off by default on Android and iOS, which go to picture-in-picture when you leave the app. Set `showMiniPlayerButton: true` to bring it back.
 - **Added:** `AdaptiveReelsPlayer`, `AdaptiveStoriesPlayer`, `AdaptiveAudioPlayer`, `AdaptiveVideoPreview` and `AdaptiveVideoSlider`.

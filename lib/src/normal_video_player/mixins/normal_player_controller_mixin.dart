@@ -65,6 +65,17 @@ mixin NormalPlayerControllerMixin
   }
 
   void syncQualityOnUpdate(NormalVideoPlayer oldWidget) {
+    // Qualities read from the HLS playlist arrive after the video started:
+    // "Auto" is the playlist already playing, so mark it without reloading.
+    final arrived = widget.qualities;
+    if (currentQuality == null &&
+        (oldWidget.qualities?.isEmpty ?? true) &&
+        arrived != null &&
+        arrived.isNotEmpty &&
+        arrived.first.url == widget.videoSource) {
+      currentQuality = arrived.first;
+      return;
+    }
     if (widget.qualities != null &&
         widget.qualities!.isNotEmpty &&
         currentQuality != null) {

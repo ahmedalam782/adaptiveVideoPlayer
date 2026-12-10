@@ -14,6 +14,9 @@ abstract final class Samples {
   static const recitation = 'https://upload.mp3quran.net/group1_pbuh/maher.mp4';
   static const liveHls =
       'https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8';
+  // A master playlist with several qualities: the player lists them by itself.
+  static const hlsMultiQuality =
+      'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
   static const broken = 'https://example.com/missing-video.mp4';
   static const youtube = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
   // A broadcaster gets a new link when it restarts its stream, so replace this
