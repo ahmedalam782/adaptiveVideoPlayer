@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/widgets/player_tokens.dart';
 import '../../core/constants/player_events.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
@@ -220,9 +221,8 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
             : null;
         final picture = previewDuration == null
             ? null
-            : WatchScope.maybeOf(
-                context,
-              )?.config.seekThumbnail?.call(previewDuration);
+            : WatchScope.maybeOf(context)?.config.seekThumbnail
+                  ?.call(previewDuration);
         final hasPicture = picture != null || activePreviewCtrl != null;
 
         final isRtlMode =
@@ -437,11 +437,13 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                           },
                           onChangeEnd: (newPosition) {
                             widget.onDragEnd(newPosition);
-                            widget.onAnalyticsEvent
-                                ?.call(PlayerEvents.videoSeek, {
-                                  PlayerEvents.paramToPosition:
-                                      (newPosition / 1000).round(),
-                                });
+                            widget.onAnalyticsEvent?.call(
+                              PlayerEvents.videoSeek,
+                              {
+                                PlayerEvents.paramToPosition:
+                                    (newPosition / 1000).round(),
+                              },
+                            );
                           },
                         ),
                       ),

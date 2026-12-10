@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../../normal_video_player/models/video_config.dart';
 
 /// Immutable snapshot of the video player state across all player implementations.

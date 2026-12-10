@@ -1,7 +1,11 @@
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/widgets/player_tokens.dart';
+
 import 'package:flutter/services.dart';
+
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
 import '../utils/subtitle_parser.dart';
@@ -22,15 +26,16 @@ import 'adaptive_progress_bar.dart';
 import 'adaptive_speed_stepper_popup.dart';
 import 'adaptive_top_bar.dart';
 
-typedef AdaptiveControlsBuilder =
-    Widget Function(
-      BuildContext context,
-      VideoPlayerController controller,
-      bool isFullScreen,
-    );
+typedef AdaptiveControlsBuilder = Widget Function(
+  BuildContext context,
+  VideoPlayerController controller,
+  bool isFullScreen,
+);
 
-typedef SubtitleBuilder =
-    Widget Function(BuildContext context, String subtitleText);
+typedef SubtitleBuilder = Widget Function(
+  BuildContext context,
+  String subtitleText,
+);
 
 /// A modern, feature-rich controls overlay layer for NormalVideoPlayer.
 /// Composed of dedicated widget components (Composite Pattern, OOP, SRP).

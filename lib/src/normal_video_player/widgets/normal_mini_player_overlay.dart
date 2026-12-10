@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/watch_options.dart';
 import '../utils/fullscreen_utils_export.dart';

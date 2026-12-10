@@ -1,5 +1,7 @@
 import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/widgets/player_tokens.dart';
 import '../../core/constants/player_strings.dart';
 import '../../youtube_player/models/youtube_player_config.dart';

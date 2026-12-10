@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/services.dart';
 
 /// Represents a subtitle or closed caption track (SRT or VTT format).

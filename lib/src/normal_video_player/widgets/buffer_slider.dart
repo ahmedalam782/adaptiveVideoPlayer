@@ -1,6 +1,9 @@
 import '../../core/widgets/player_tokens.dart';
+
 import 'dart:ui' show ClipOp;
+
 import 'package:material_ui/material_ui.dart';
+
 import '../models/video_chapter.dart';
 import '../utils/video_player_web_safe.dart';
 

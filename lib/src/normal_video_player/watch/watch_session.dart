@@ -123,15 +123,15 @@ class WatchSession extends ChangeNotifier {
     drmDenied = false;
     drmChecking = drm != null;
     if (drm == null) return;
-    Future<bool>.sync(
-      () => drm.check(drm.licenseUrl),
-    ).catchError((Object _) => false).then((allowed) {
-      if (_disposed || run != _drmRun) return;
-      drmChecking = false;
-      drmDenied = !allowed;
-      notifyListeners();
-      if (allowed) _continue(play: _autoPlay);
-    });
+    Future<bool>.sync(() => drm.check(drm.licenseUrl))
+        .catchError((Object _) => false)
+        .then((allowed) {
+          if (_disposed || run != _drmRun) return;
+          drmChecking = false;
+          drmDenied = !allowed;
+          notifyListeners();
+          if (allowed) _continue(play: _autoPlay);
+        });
   }
 
   /// After a screen of ours leaves: whatever is next, or the video.

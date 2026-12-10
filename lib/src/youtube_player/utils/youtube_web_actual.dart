@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
+
 import 'package:web/web.dart' as web;
+
 import 'dart:ui_web' as ui_web;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/youtube_js_constants.dart';
@@ -124,13 +127,12 @@ bool isYoutubeWebFullscreen() {
   }
 }
 
-typedef YoutubeWebInfoCallback =
-    void Function({
-      double? currentTime,
-      double? duration,
-      int? playerState,
-      bool? isMuted,
-    });
+typedef YoutubeWebInfoCallback = void Function({
+  double? currentTime,
+  double? duration,
+  int? playerState,
+  bool? isMuted,
+});
 
 void listenToYoutubeWebMessages(
   String viewId,

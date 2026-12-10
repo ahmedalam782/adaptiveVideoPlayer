@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+
 import '../../normal_video_player/utils/fullscreen_utils_export.dart';
 
 /// Service managing native OS Picture-in-Picture mode on Android, iOS, Windows, and macOS.

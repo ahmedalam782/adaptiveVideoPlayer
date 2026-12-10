@@ -1,4 +1,5 @@
 import 'package:cached_video_player_plus/cached_video_player_plus.dart';
+
 import 'video_player_web_safe.dart';
 
 /// Creates an initialized VideoPlayerController backed by CachedVideoPlayerPlus.

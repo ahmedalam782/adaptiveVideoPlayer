@@ -3,16 +3,19 @@
 // found in the LICENSE file.
 
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart'
     as platform_interface;
+
 import 'hls_web_helper.dart';
 import 'playback_error_utils.dart';
 import 'web/web_video_player_models.dart';
 
 export 'package:video_player_platform_interface/video_player_platform_interface.dart'
     show VideoFormat, DataSourceType, DurationRange, VideoPlayerOptions;
+
 export 'web/web_video_player_models.dart';
 export 'web/web_video_player_view.dart';
 

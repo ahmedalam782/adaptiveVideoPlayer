@@ -4,6 +4,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+
 import '../../youtube_player/models/player_style_config.dart';
 import '../../youtube_player/models/player_text_config.dart';
 import '../utils/player_chrome_utils.dart';

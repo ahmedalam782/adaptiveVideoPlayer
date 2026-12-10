@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'video_player_web_safe.dart';
 
 /// Checks if a file exists locally.

@@ -1,4 +1,5 @@
 import 'dart:ui' show Rect;
+
 typedef FullscreenChangeCallback = void Function(bool isFullscreen);
 
 void enterBrowserFullscreen() {}

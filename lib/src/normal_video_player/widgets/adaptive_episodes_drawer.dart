@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'episodes_done_count.dart';
 import '../../youtube_player/models/player_style_config.dart';
 import '../../youtube_player/models/player_text_config.dart';

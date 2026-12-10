@@ -1,4 +1,5 @@
 import '../../core/utils/fullscreen_system_ui.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/fullscreen_utils_export.dart';

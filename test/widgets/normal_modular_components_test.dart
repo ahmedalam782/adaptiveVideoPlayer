@@ -192,20 +192,17 @@ void main() {
       expect(find.byIcon(Icons.settings), findsOneWidget);
     });
 
-    test(
-      'NormalFullscreenCoordinator handles initial state and close when not open',
-      () {
-        final coordinator = NormalFullscreenCoordinator();
-        expect(coordinator.isInFullscreen, isFalse);
+    test('NormalFullscreenCoordinator handles initial state and close when not open', () {
+      final coordinator = NormalFullscreenCoordinator();
+      expect(coordinator.isInFullscreen, isFalse);
 
-        // Should not throw when closing or disposing uninitialized
-        coordinator.closeFullscreen();
-        expect(coordinator.isInFullscreen, isFalse);
+      // Should not throw when closing or disposing uninitialized
+      coordinator.closeFullscreen();
+      expect(coordinator.isInFullscreen, isFalse);
 
-        coordinator.dispose();
-        expect(coordinator.isInFullscreen, isFalse);
-      },
-    );
+      coordinator.dispose();
+      expect(coordinator.isInFullscreen, isFalse);
+    });
 
     testWidgets(
       'NormalFullscreenCoordinator opens overlay and rebuildOverlay updates content',

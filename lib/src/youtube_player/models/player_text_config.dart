@@ -385,8 +385,7 @@ class PlayerTextConfig {
     this.previousText = 'Previous',
     this.nextText = 'Next',
     this.minimizeText = 'Minimize',
-    this.webViewRequiredText =
-        'Microsoft Edge WebView2 Runtime is required for YouTube playback on Windows.',
+    this.webViewRequiredText = 'Microsoft Edge WebView2 Runtime is required for YouTube playback on Windows.',
     this.downloadWebViewText = 'Download WebView2 Runtime',
   });
 
@@ -792,8 +791,7 @@ class PlayerTextConfig {
     String videoLoadFailedText = 'Échec du chargement de la vidéo',
     String videoUnavailableText = 'Vidéo non disponible',
     String videoNotCompatibleText = 'Format vidéo non compatible',
-    String videoCannotBeLoadedSecurityPolicyText =
-        'La vidéo ne peut pas être chargée en raison de la politique de sécurité',
+    String videoCannotBeLoadedSecurityPolicyText = 'La vidéo ne peut pas être chargée en raison de la politique de sécurité',
     String playerSettingsText = 'Paramètres',
     String autoPlayText = 'Lecture automatique',
     String loopVideoText = 'Boucle',
@@ -1423,8 +1421,7 @@ class PlayerTextConfig {
     'previous': 'Previous',
     'next': 'Next',
     'minimize': 'Minimize',
-    'webview_required':
-        'Microsoft Edge WebView2 Runtime is required for YouTube playback on Windows.',
+    'webview_required': 'Microsoft Edge WebView2 Runtime is required for YouTube playback on Windows.',
     'download_webview': 'Download WebView2 Runtime',
   };
 

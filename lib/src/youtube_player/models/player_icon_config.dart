@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/widgets/player_glyphs.dart';
 
 /// Callback signature for dynamic icon builders giving context, color, and size.
-typedef PlayerIconBuilder =
-    Widget Function(BuildContext context, Color color, double size);
+typedef PlayerIconBuilder = Widget Function(
+  BuildContext context,
+  Color color,
+  double size,
+);
 
 /// A versatile icon definition for the video player that supports:
 /// - Standard Flutter [IconData]

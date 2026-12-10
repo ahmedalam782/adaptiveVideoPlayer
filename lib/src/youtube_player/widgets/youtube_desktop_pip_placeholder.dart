@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../normal_video_player/widgets/normal_mini_player_placeholder.dart';
 
 /// Restore button placeholder UI shown in desktop views when player is docked in PiP mode.

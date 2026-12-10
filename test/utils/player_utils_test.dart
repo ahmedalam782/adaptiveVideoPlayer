@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:adaptive_video_player/src/youtube_player/utils/player_utils.dart';
+
 import 'fake_webview_platform.dart';
 
 void main() {

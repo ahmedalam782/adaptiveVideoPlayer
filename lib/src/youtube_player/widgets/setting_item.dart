@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/widgets/player_glyphs.dart';
 
 /// Individual setting item widget for YouTube player settings

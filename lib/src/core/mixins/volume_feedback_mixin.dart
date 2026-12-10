@@ -1,11 +1,15 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+
 import '../widgets/player_glyphs.dart';
 import '../widgets/player_tokens.dart';
 
 /// Builder callback for customizable volume feedback indicator UI
-typedef VolumeFeedbackBuilder =
-    Widget Function(BuildContext context, double volume);
+typedef VolumeFeedbackBuilder = Widget Function(
+  BuildContext context,
+  double volume,
+);
 
 /// Reusable mixin for handling temporary volume HUD feedback overlays with full customization.
 mixin VolumeFeedbackMixin<T extends StatefulWidget> on State<T> {

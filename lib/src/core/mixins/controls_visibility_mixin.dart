@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 /// Reusable mixin for Widgets managing autohiding video player controls overlays (SRP).

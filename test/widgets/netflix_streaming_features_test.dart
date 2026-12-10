@@ -258,67 +258,64 @@ void main() {
       expect(find.text('The Witcher حلقة 6 صديقتي العزيزة...'), findsOneWidget);
     });
 
-    test(
-      'PlayerTextConfig dynamically handles Netflix streaming keys in all modes',
-      () {
-        // 1. fromMap and toMap
-        final customMap = {
-          'episodes': 'Lista de Episodios',
-          'next_episode': 'Próximo',
-          'audio': 'Áudio',
-          'now_playing': 'Tocando agora',
-          'audio_description': 'Descrição de Áudio',
-          'audio_and_subtitles': 'Áudio e Legendas',
-        };
-        final textConfig = PlayerTextConfig.fromMap(customMap);
-        expect(textConfig.episodesText, equals('Lista de Episodios'));
-        expect(textConfig.nextEpisodeText, equals('Próximo'));
-        expect(textConfig.audioText, equals('Áudio'));
-        expect(textConfig.nowPlayingText, equals('Tocando agora'));
-        expect(textConfig.audioDescriptionText, equals('Descrição de Áudio'));
-        expect(textConfig.audioAndSubtitlesText, equals('Áudio e Legendas'));
+    test('PlayerTextConfig dynamically handles Netflix streaming keys in all modes', () {
+      // 1. fromMap and toMap
+      final customMap = {
+        'episodes': 'Lista de Episodios',
+        'next_episode': 'Próximo',
+        'audio': 'Áudio',
+        'now_playing': 'Tocando agora',
+        'audio_description': 'Descrição de Áudio',
+        'audio_and_subtitles': 'Áudio e Legendas',
+      };
+      final textConfig = PlayerTextConfig.fromMap(customMap);
+      expect(textConfig.episodesText, equals('Lista de Episodios'));
+      expect(textConfig.nextEpisodeText, equals('Próximo'));
+      expect(textConfig.audioText, equals('Áudio'));
+      expect(textConfig.nowPlayingText, equals('Tocando agora'));
+      expect(textConfig.audioDescriptionText, equals('Descrição de Áudio'));
+      expect(textConfig.audioAndSubtitlesText, equals('Áudio e Legendas'));
 
-        final exportedMap = textConfig.toMap();
-        expect(exportedMap['episodes'], equals('Lista de Episodios'));
-        expect(exportedMap['next_episode'], equals('Próximo'));
-        expect(exportedMap['audio'], equals('Áudio'));
+      final exportedMap = textConfig.toMap();
+      expect(exportedMap['episodes'], equals('Lista de Episodios'));
+      expect(exportedMap['next_episode'], equals('Próximo'));
+      expect(exportedMap['audio'], equals('Áudio'));
 
-        // 2. Dynamic translator
-        final dynamicConfig = PlayerTextConfig.dynamic(
-          translate: (key, fallback) => 'DYN_$key',
-        );
-        expect(dynamicConfig.episodesText, equals('DYN_episodes'));
-        expect(dynamicConfig.nextEpisodeText, equals('DYN_next_episode'));
-        expect(dynamicConfig.audioText, equals('DYN_audio'));
-        expect(dynamicConfig.nowPlayingText, equals('DYN_now_playing'));
-        expect(
-          dynamicConfig.audioDescriptionText,
-          equals('DYN_audio_description'),
-        );
-        expect(
-          dynamicConfig.audioAndSubtitlesText,
-          equals('DYN_audio_and_subtitles'),
-        );
+      // 2. Dynamic translator
+      final dynamicConfig = PlayerTextConfig.dynamic(
+        translate: (key, fallback) => 'DYN_$key',
+      );
+      expect(dynamicConfig.episodesText, equals('DYN_episodes'));
+      expect(dynamicConfig.nextEpisodeText, equals('DYN_next_episode'));
+      expect(dynamicConfig.audioText, equals('DYN_audio'));
+      expect(dynamicConfig.nowPlayingText, equals('DYN_now_playing'));
+      expect(
+        dynamicConfig.audioDescriptionText,
+        equals('DYN_audio_description'),
+      );
+      expect(
+        dynamicConfig.audioAndSubtitlesText,
+        equals('DYN_audio_and_subtitles'),
+      );
 
-        // 3. Convenience arabic constructor
-        const arabicConfig = PlayerTextConfig.arabic();
-        expect(arabicConfig.episodesText, equals('الحلقات'));
-        expect(arabicConfig.nextEpisodeText, equals('الحلقة التالية'));
-        expect(arabicConfig.audioText, equals('الصوت'));
-        expect(arabicConfig.nowPlayingText, equals('يعرض الآن'));
-        expect(arabicConfig.audioDescriptionText, equals('الوصف الصوتي'));
-        expect(arabicConfig.audioAndSubtitlesText, equals('الصوت والترجمة'));
+      // 3. Convenience arabic constructor
+      const arabicConfig = PlayerTextConfig.arabic();
+      expect(arabicConfig.episodesText, equals('الحلقات'));
+      expect(arabicConfig.nextEpisodeText, equals('الحلقة التالية'));
+      expect(arabicConfig.audioText, equals('الصوت'));
+      expect(arabicConfig.nowPlayingText, equals('يعرض الآن'));
+      expect(arabicConfig.audioDescriptionText, equals('الوصف الصوتي'));
+      expect(arabicConfig.audioAndSubtitlesText, equals('الصوت والترجمة'));
 
-        // 4. Default English keys
-        const defConfig = PlayerTextConfig();
-        expect(defConfig.episodesText, equals('Episodes'));
-        expect(defConfig.nextEpisodeText, equals('Next Episode'));
-        expect(defConfig.audioText, equals('Audio'));
-        expect(defConfig.nowPlayingText, equals('Now Playing'));
-        expect(defConfig.audioDescriptionText, equals('Audio Description'));
-        expect(defConfig.audioAndSubtitlesText, equals('Audio & Subtitles'));
-      },
-    );
+      // 4. Default English keys
+      const defConfig = PlayerTextConfig();
+      expect(defConfig.episodesText, equals('Episodes'));
+      expect(defConfig.nextEpisodeText, equals('Next Episode'));
+      expect(defConfig.audioText, equals('Audio'));
+      expect(defConfig.nowPlayingText, equals('Now Playing'));
+      expect(defConfig.audioDescriptionText, equals('Audio Description'));
+      expect(defConfig.audioAndSubtitlesText, equals('Audio & Subtitles'));
+    });
 
     testWidgets(
       'AdaptiveInlineBottomBar renders streaming buttons and triggers callbacks',

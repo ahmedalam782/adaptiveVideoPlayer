@@ -1,8 +1,10 @@
 import 'dart:ffi';
 import 'dart:io';
+
 import 'package:ffi/ffi.dart';
 import 'package:flutter/widgets.dart';
 import 'package:video_player_media_kit/video_player_media_kit.dart';
+
 import 'core/services/native_pip_service.dart';
 import 'normal_video_player/utils/fullscreen_utils_export.dart';
 
@@ -73,8 +75,7 @@ class AdaptiveVideoPlayerPlatform {
       android: false, // Natively supported by video_player
       iOS: false, // Natively supported by video_player
       macOS: false, // Natively supported by video_player
-      windows:
-          windowsUseMediaKit, // Uses media_kit (libmpv) to prevent WMF buffering loops
+      windows: windowsUseMediaKit, // Uses media_kit (libmpv) to prevent WMF buffering loops
       linux: true, // Use media_kit backend
     );
   }

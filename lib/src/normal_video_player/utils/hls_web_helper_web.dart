@@ -1,4 +1,5 @@
 import 'dart:js_interop';
+
 import 'package:web/web.dart' as web;
 
 import '../../core/constants/hls_js_constants.dart';

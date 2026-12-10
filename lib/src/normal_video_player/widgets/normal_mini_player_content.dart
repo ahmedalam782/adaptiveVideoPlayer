@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../utils/video_player_web_safe.dart';
 
 import '../../core/constants/player_strings.dart';
