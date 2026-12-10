@@ -18,7 +18,7 @@ abstract final class Samples {
   static const hlsMultiQuality =
       'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
   static const bunnyPicture =
-      'https://peach.blender.org/wp-content/uploads/title_anouncement.jpg';
+      'https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg';
   static const oceansPicture = 'https://vjs.zencdn.net/v/oceans.png';
   static const broken = 'https://example.com/missing-video.mp4';
   static const youtube = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';

@@ -166,6 +166,12 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 |:---:|:---:|
 | ![Android screenshot: only the video is black](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-protection.jpg) | ![Windows screenshot: only the video is black](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-protection.jpg) |
 
+| Episodes with pictures (Android) | Qualities read from an HLS playlist (Windows) |
+|:---:|:---:|
+| ![Android episode list with a picture for each episode](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes.jpg) | ![Windows quality list with Auto first, read from the HLS playlist](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-hls-quality.jpg) |
+
+An episode shows its `thumbnailUrl` (a link or an `assets/` path). With none, or if it fails to load, it shows a block with the episode number. To show one banner or logo on every episode, send the same `thumbnailUrl`. On the web the picture's server must allow CORS.
+
 The two screen capture pictures are real screenshots taken with `preventScreenCapture: true`: the video is black and the rest of the screen is normal.
 
 ### Your own look
