@@ -77,6 +77,12 @@ class PlayerTextConfig {
   /// Text for off subtitle
   final String offText;
 
+  /// Value of the loop row when it is on.
+  final String loopOnText;
+
+  /// Value of the loop row when it is off.
+  final String loopOffText;
+
   /// Tooltip / label for skip backward button
   final String skipBackwardText;
 
@@ -146,6 +152,126 @@ class PlayerTextConfig {
   /// Button that keeps the credits playing
   final String watchCreditsText;
 
+  /// Asks to resume; the saved time follows it
+  final String stoppedAtText;
+
+  /// Button that continues from the saved time
+  final String resumeText;
+
+  /// Button that plays from the beginning
+  final String startOverText;
+
+  /// Button that jumps over the intro
+  final String skipIntroText;
+
+  /// Lock screen after the free preview
+  final String previewEndedText;
+
+  /// Button on the lock screen
+  final String subscribeText;
+
+  /// Button on the end screen
+  final String replayText;
+
+  /// Button that closes a sheet or screen
+  final String closeText;
+
+  /// Search button of a feed
+  final String searchText;
+
+  /// Like button of a feed
+  final String likeText;
+
+  /// Save button of a feed
+  final String saveText;
+
+  /// Save button once saved
+  final String savedText;
+
+  /// Share button of a feed
+  final String shareText;
+
+  /// Message button of a feed
+  final String messageText;
+
+  /// Follow button of a channel
+  final String followText;
+
+  /// Follow button once following
+  final String followingText;
+
+  /// Title and button of the comments
+  final String commentsText;
+
+  /// Shown for a video with no comments
+  final String noCommentsText;
+
+  /// Hint of the comment field
+  final String writeCommentText;
+
+  /// Send button
+  final String sendText;
+
+  /// Over a comment on its way
+  final String sendingText;
+
+  /// Hint of the story reply field
+  final String replyStoryText;
+
+  /// "{done} of {total} done".
+  final String completedCountText;
+
+  /// "Ad".
+  final String adText;
+
+  /// "Skip ad".
+  final String skipAdText;
+
+  /// "Skip in {seconds}".
+  final String skipAdInText;
+
+  /// "Download".
+  final String downloadText;
+
+  /// "Downloading {percent}%".
+  final String downloadingText;
+
+  /// "Downloaded".
+  final String downloadedText;
+
+  /// "Download failed".
+  final String downloadFailedText;
+
+  /// "Delete download".
+  final String removeDownloadText;
+
+  /// "Play on TV".
+  final String castText;
+
+  /// "Playing on {device}".
+  final String castingToText;
+
+  /// "Stop casting".
+  final String stopCastingText;
+
+  /// "No devices found".
+  final String noDevicesText;
+
+  /// "This device is not allowed to play this video".
+  final String deviceNotAllowedText;
+
+  /// "Lock screen".
+  final String lockScreenText;
+
+  /// "Screen locked".
+  final String screenLockedText;
+
+  /// "Tap to unlock".
+  final String tapToUnlockText;
+
+  /// "Default".
+  final String defaultTrackText;
+
   /// Word shown before a season number
   final String seasonText;
 
@@ -184,12 +310,14 @@ class PlayerTextConfig {
     this.unmuteAudioText = PlayerStrings.unmuteAudio,
     this.noQualitiesAvailableText = PlayerStrings.noQualitiesAvailable,
     this.noSubtitlesAvailableText = PlayerStrings.noSubtitlesAvailable,
-    this.qualityText = 'Quality (Resolution)',
+    this.qualityText = 'Quality',
     this.subtitlesText = PlayerStrings.subtitles,
     this.playbackSpeedText = PlayerStrings.playbackSpeed,
     this.normalSpeedText = PlayerStrings.normal,
     this.autoText = PlayerStrings.auto,
     this.offText = PlayerStrings.off,
+    this.loopOnText = 'On',
+    this.loopOffText = 'Off',
     this.skipBackwardText = 'Rewind 10s',
     this.skipForwardText = 'Forward 10s',
     this.miniPlayerText = PlayerStrings.miniPlayer,
@@ -213,6 +341,46 @@ class PlayerTextConfig {
     this.audioDescriptionText = 'Audio Description',
     this.audioAndSubtitlesText = 'Audio & Subtitles',
     this.watchCreditsText = 'Watch credits',
+    this.stoppedAtText = 'Stopped at',
+    this.resumeText = 'Resume',
+    this.startOverText = 'Start over',
+    this.skipIntroText = 'Skip intro',
+    this.previewEndedText = 'The free preview has ended',
+    this.subscribeText = 'Subscribe to continue',
+    this.replayText = 'Replay',
+    this.closeText = 'Close',
+    this.searchText = 'Search',
+    this.likeText = 'Like',
+    this.saveText = 'Save',
+    this.savedText = 'Saved',
+    this.shareText = 'Share',
+    this.messageText = 'Message',
+    this.followText = 'Follow',
+    this.followingText = 'Following',
+    this.commentsText = 'Comments',
+    this.noCommentsText = 'No comments yet',
+    this.writeCommentText = 'Write a comment',
+    this.sendText = 'Send',
+    this.sendingText = 'Sending…',
+    this.replyStoryText = 'Reply to the story',
+    this.completedCountText = '{done} of {total} done',
+    this.adText = 'Ad',
+    this.skipAdText = 'Skip ad',
+    this.skipAdInText = 'Skip in {seconds}',
+    this.downloadText = 'Download',
+    this.downloadingText = 'Downloading {percent}%',
+    this.downloadedText = 'Downloaded',
+    this.downloadFailedText = 'Download failed',
+    this.removeDownloadText = 'Delete download',
+    this.castText = 'Play on TV',
+    this.castingToText = 'Playing on {device}',
+    this.stopCastingText = 'Stop casting',
+    this.noDevicesText = 'No devices found',
+    this.deviceNotAllowedText = 'This device is not allowed to play this video',
+    this.lockScreenText = 'Lock screen',
+    this.screenLockedText = 'Screen locked',
+    this.tapToUnlockText = 'Tap to unlock',
+    this.defaultTrackText = 'Default',
     this.seasonText = 'Season',
     this.previousText = 'Previous',
     this.nextText = 'Next',
@@ -233,21 +401,23 @@ class PlayerTextConfig {
     String videoNotCompatibleText = 'Video format not compatible',
     String videoCannotBeLoadedSecurityPolicyText =
         'Video cannot be loaded due to security policy',
-    String playerSettingsText = 'Player Settings',
+    String playerSettingsText = 'Settings',
     String autoPlayText = 'Auto Play',
-    String loopVideoText = 'Loop Video',
+    String loopVideoText = 'Loop',
     String forceHdQualityText = 'Force HD Quality',
     String enableCaptionsText = 'Enable Captions',
     String muteAudioText = 'Mute Audio',
     String unmuteAudioText = 'Unmute Audio',
     String noQualitiesAvailableText = 'No qualities available',
     String noSubtitlesAvailableText = 'No subtitles available',
-    String qualityText = 'Quality (Resolution)',
+    String qualityText = 'Quality',
     String subtitlesText = 'Subtitles',
-    String playbackSpeedText = 'Playback Speed',
+    String playbackSpeedText = 'Speed',
     String normalSpeedText = 'Normal',
     String autoText = 'Auto',
     String offText = 'Off',
+    String loopOnText = 'On',
+    String loopOffText = 'Off',
     String skipBackwardText = 'Rewind 10s',
     String skipForwardText = 'Forward 10s',
     String miniPlayerText = 'Miniplayer',
@@ -289,6 +459,8 @@ class PlayerTextConfig {
          normalSpeedText: normalSpeedText,
          autoText: autoText,
          offText: offText,
+         loopOnText: loopOnText,
+         loopOffText: loopOffText,
          skipBackwardText: skipBackwardText,
          skipForwardText: skipForwardText,
          miniPlayerText: miniPlayerText,
@@ -319,21 +491,23 @@ class PlayerTextConfig {
     String videoNotCompatibleText = 'صيغة الفيديو غير مدعومة',
     String videoCannotBeLoadedSecurityPolicyText =
         'تعذر تحميل الفيديو بسبب سياسة الأمان',
-    String playerSettingsText = 'إعدادات المشغل',
+    String playerSettingsText = 'الإعدادات',
     String autoPlayText = 'التشغيل التلقائي',
-    String loopVideoText = 'تكرار الفيديو',
+    String loopVideoText = 'التكرار',
     String forceHdQualityText = 'فرض جودة عالية HD',
     String enableCaptionsText = 'تفعيل الترجمة',
     String muteAudioText = 'كتم الصوت',
     String unmuteAudioText = 'إلغاء كتم الصوت',
     String noQualitiesAvailableText = 'لا توجد جودات متاحة',
     String noSubtitlesAvailableText = 'لا توجد ترجمات متاحة',
-    String qualityText = 'الجودة (الدقة)',
+    String qualityText = 'الجودة',
     String subtitlesText = 'الترجمة',
-    String playbackSpeedText = 'سرعة التشغيل',
+    String playbackSpeedText = 'السرعة',
     String normalSpeedText = 'عادي',
     String autoText = 'تلقائي',
-    String offText = 'إيقاف',
+    String offText = 'بدون',
+    String loopOnText = 'نعم',
+    String loopOffText = 'لا',
     String skipBackwardText = 'تأخير 10 ثواني',
     String skipForwardText = 'تقديم 10 ثواني',
     String miniPlayerText = 'المشغل المصغر',
@@ -357,6 +531,46 @@ class PlayerTextConfig {
     String audioDescriptionText = 'الوصف الصوتي',
     String audioAndSubtitlesText = 'الصوت والترجمة',
     String watchCreditsText = 'مشاهدة الشارة',
+    String stoppedAtText = 'توقفت عند',
+    String resumeText = 'متابعة',
+    String startOverText = 'من البداية',
+    String skipIntroText = 'تخطي المقدمة',
+    String previewEndedText = 'انتهى المقطع المجاني',
+    String subscribeText = 'اشترك للمتابعة',
+    String replayText = 'إعادة',
+    String closeText = 'إغلاق',
+    String searchText = 'بحث',
+    String likeText = 'إعجاب',
+    String saveText = 'حفظ',
+    String savedText = 'محفوظ',
+    String shareText = 'مشاركة',
+    String messageText = 'رسالة',
+    String followText = 'متابعة',
+    String followingText = 'تتابعه',
+    String commentsText = 'التعليقات',
+    String noCommentsText = 'لا توجد تعليقات بعد',
+    String writeCommentText = 'اكتب تعليقاً',
+    String sendText = 'إرسال',
+    String sendingText = 'جارٍ الإرسال…',
+    String replyStoryText = 'رد على القصة',
+    String completedCountText = '{done} من {total} مكتملة',
+    String adText = 'إعلان',
+    String skipAdText = 'تخطي الإعلان',
+    String skipAdInText = 'تخطي بعد {seconds}',
+    String downloadText = 'تنزيل',
+    String downloadingText = 'جارٍ التنزيل {percent}%',
+    String downloadedText = 'تم التنزيل',
+    String downloadFailedText = 'فشل التنزيل',
+    String removeDownloadText = 'حذف التنزيل',
+    String castText = 'العرض على التلفزيون',
+    String castingToText = 'يُعرض على {device}',
+    String stopCastingText = 'إيقاف العرض',
+    String noDevicesText = 'لا توجد أجهزة',
+    String deviceNotAllowedText = 'هذا الجهاز غير مسموح له بتشغيل الفيديو',
+    String lockScreenText = 'قفل الشاشة',
+    String screenLockedText = 'الشاشة مقفلة',
+    String tapToUnlockText = 'اضغط لفك القفل',
+    String defaultTrackText = 'افتراضي',
     String seasonText = 'موسم',
     String previousText = 'السابق',
     String nextText = 'التالي',
@@ -389,6 +603,8 @@ class PlayerTextConfig {
          normalSpeedText: normalSpeedText,
          autoText: autoText,
          offText: offText,
+         loopOnText: loopOnText,
+         loopOffText: loopOffText,
          skipBackwardText: skipBackwardText,
          skipForwardText: skipForwardText,
          miniPlayerText: miniPlayerText,
@@ -412,6 +628,46 @@ class PlayerTextConfig {
          audioDescriptionText: audioDescriptionText,
          audioAndSubtitlesText: audioAndSubtitlesText,
          watchCreditsText: watchCreditsText,
+         stoppedAtText: stoppedAtText,
+         resumeText: resumeText,
+         startOverText: startOverText,
+         skipIntroText: skipIntroText,
+         previewEndedText: previewEndedText,
+         subscribeText: subscribeText,
+         replayText: replayText,
+         closeText: closeText,
+         searchText: searchText,
+         likeText: likeText,
+         saveText: saveText,
+         savedText: savedText,
+         shareText: shareText,
+         messageText: messageText,
+         followText: followText,
+         followingText: followingText,
+         commentsText: commentsText,
+         noCommentsText: noCommentsText,
+         writeCommentText: writeCommentText,
+         sendText: sendText,
+         sendingText: sendingText,
+         replyStoryText: replyStoryText,
+         completedCountText: completedCountText,
+         adText: adText,
+         skipAdText: skipAdText,
+         skipAdInText: skipAdInText,
+         downloadText: downloadText,
+         downloadingText: downloadingText,
+         downloadedText: downloadedText,
+         downloadFailedText: downloadFailedText,
+         removeDownloadText: removeDownloadText,
+         castText: castText,
+         castingToText: castingToText,
+         stopCastingText: stopCastingText,
+         noDevicesText: noDevicesText,
+         deviceNotAllowedText: deviceNotAllowedText,
+         lockScreenText: lockScreenText,
+         screenLockedText: screenLockedText,
+         tapToUnlockText: tapToUnlockText,
+         defaultTrackText: defaultTrackText,
          seasonText: seasonText,
          previousText: previousText,
          nextText: nextText,
@@ -435,21 +691,23 @@ class PlayerTextConfig {
     String videoNotCompatibleText = 'Formato de vídeo no compatible',
     String videoCannotBeLoadedSecurityPolicyText =
         'No se puede cargar el vídeo debido a la política de seguridad',
-    String playerSettingsText = 'Ajustes del reproductor',
+    String playerSettingsText = 'Ajustes',
     String autoPlayText = 'Reproducción automática',
-    String loopVideoText = 'Repetir vídeo',
+    String loopVideoText = 'Repetir',
     String forceHdQualityText = 'Forzar calidad HD',
     String enableCaptionsText = 'Activar subtítulos',
     String muteAudioText = 'Silenciar audio',
     String unmuteAudioText = 'Activar audio',
     String noQualitiesAvailableText = 'No hay calidades disponibles',
     String noSubtitlesAvailableText = 'No hay subtítulos disponibles',
-    String qualityText = 'Calidad (Resolución)',
+    String qualityText = 'Calidad',
     String subtitlesText = 'Subtítulos',
-    String playbackSpeedText = 'Velocidad de reproducción',
+    String playbackSpeedText = 'Velocidad',
     String normalSpeedText = 'Normal',
     String autoText = 'Automático',
     String offText = 'Desactivado',
+    String loopOnText = 'Activado',
+    String loopOffText = 'Desactivado',
     String skipBackwardText = 'Retroceder 10s',
     String skipForwardText = 'Avanzar 10s',
     String miniPlayerText = 'Minirreproductor',
@@ -496,6 +754,8 @@ class PlayerTextConfig {
          normalSpeedText: normalSpeedText,
          autoText: autoText,
          offText: offText,
+         loopOnText: loopOnText,
+         loopOffText: loopOffText,
          skipBackwardText: skipBackwardText,
          skipForwardText: skipForwardText,
          miniPlayerText: miniPlayerText,
@@ -534,21 +794,23 @@ class PlayerTextConfig {
     String videoNotCompatibleText = 'Format vidéo non compatible',
     String videoCannotBeLoadedSecurityPolicyText =
         'La vidéo ne peut pas être chargée en raison de la politique de sécurité',
-    String playerSettingsText = 'Paramètres du lecteur',
+    String playerSettingsText = 'Paramètres',
     String autoPlayText = 'Lecture automatique',
-    String loopVideoText = 'Répéter la vidéo',
+    String loopVideoText = 'Boucle',
     String forceHdQualityText = 'Forcer la qualité HD',
     String enableCaptionsText = 'Activer les sous-titres',
     String muteAudioText = 'Couper le son',
     String unmuteAudioText = 'Rétablir le son',
     String noQualitiesAvailableText = 'Aucune qualité disponible',
     String noSubtitlesAvailableText = 'Aucun sous-titre disponible',
-    String qualityText = 'Qualité (Résolution)',
+    String qualityText = 'Qualité',
     String subtitlesText = 'Sous-titres',
-    String playbackSpeedText = 'Vitesse de lecture',
+    String playbackSpeedText = 'Vitesse',
     String normalSpeedText = 'Normal',
     String autoText = 'Automatique',
     String offText = 'Désactivé',
+    String loopOnText = 'Activé',
+    String loopOffText = 'Désactivé',
     String skipBackwardText = 'Reculer de 10s',
     String skipForwardText = 'Avancer de 10s',
     String miniPlayerText = 'Mini-lecteur',
@@ -595,6 +857,8 @@ class PlayerTextConfig {
          normalSpeedText: normalSpeedText,
          autoText: autoText,
          offText: offText,
+         loopOnText: loopOnText,
+         loopOffText: loopOffText,
          skipBackwardText: skipBackwardText,
          skipForwardText: skipForwardText,
          miniPlayerText: miniPlayerText,
@@ -633,21 +897,23 @@ class PlayerTextConfig {
     String videoNotCompatibleText = 'Videoformat nicht kompatibel',
     String videoCannotBeLoadedSecurityPolicyText =
         'Video kann aufgrund von Sicherheitsrichtlinien nicht geladen werden',
-    String playerSettingsText = 'Player-Einstellungen',
+    String playerSettingsText = 'Einstellungen',
     String autoPlayText = 'Automatische Wiedergabe',
-    String loopVideoText = 'Video wiederholen',
+    String loopVideoText = 'Wiederholen',
     String forceHdQualityText = 'HD-Qualität erzwingen',
     String enableCaptionsText = 'Untertitel aktivieren',
     String muteAudioText = 'Stummschalten',
     String unmuteAudioText = 'Stummschaltung aufheben',
     String noQualitiesAvailableText = 'Keine Qualitäten verfügbar',
     String noSubtitlesAvailableText = 'Keine Untertitel verfügbar',
-    String qualityText = 'Qualität (Auflösung)',
+    String qualityText = 'Qualität',
     String subtitlesText = 'Untertitel',
-    String playbackSpeedText = 'Wiedergabegeschwindigkeit',
+    String playbackSpeedText = 'Tempo',
     String normalSpeedText = 'Normal',
     String autoText = 'Automatisch',
     String offText = 'Aus',
+    String loopOnText = 'An',
+    String loopOffText = 'Aus',
     String skipBackwardText = '10s zurück',
     String skipForwardText = '10s vor',
     String miniPlayerText = 'Miniplayer',
@@ -694,6 +960,8 @@ class PlayerTextConfig {
          normalSpeedText: normalSpeedText,
          autoText: autoText,
          offText: offText,
+         loopOnText: loopOnText,
+         loopOffText: loopOffText,
          skipBackwardText: skipBackwardText,
          skipForwardText: skipForwardText,
          miniPlayerText: miniPlayerText,
@@ -732,21 +1000,23 @@ class PlayerTextConfig {
     String videoNotCompatibleText = 'Video formatı uyumlu değil',
     String videoCannotBeLoadedSecurityPolicyText =
         'Güvenlik politikası nedeniyle video yüklenemiyor',
-    String playerSettingsText = 'Oynatıcı Ayarları',
+    String playerSettingsText = 'Ayarlar',
     String autoPlayText = 'Otomatik Oynat',
-    String loopVideoText = 'Videoyu Döngüye Al',
+    String loopVideoText = 'Döngü',
     String forceHdQualityText = 'HD Kaliteye Zorla',
     String enableCaptionsText = 'Altyazıları Aç',
     String muteAudioText = 'Sesi Kapat',
     String unmuteAudioText = 'Sesi Aç',
     String noQualitiesAvailableText = 'Kullanılabilir kalite yok',
     String noSubtitlesAvailableText = 'Kullanılabilir altyazı yok',
-    String qualityText = 'Kalite (Çözünürlük)',
+    String qualityText = 'Kalite',
     String subtitlesText = 'Altyazılar',
-    String playbackSpeedText = 'Oynatma Hızı',
+    String playbackSpeedText = 'Hız',
     String normalSpeedText = 'Normal',
     String autoText = 'Otomatik',
     String offText = 'Kapalı',
+    String loopOnText = 'Açık',
+    String loopOffText = 'Kapalı',
     String skipBackwardText = '10 sn geri sar',
     String skipForwardText = '10 sn ileri sar',
     String miniPlayerText = 'Mini Oynatıcı',
@@ -793,6 +1063,8 @@ class PlayerTextConfig {
          normalSpeedText: normalSpeedText,
          autoText: autoText,
          offText: offText,
+         loopOnText: loopOnText,
+         loopOffText: loopOffText,
          skipBackwardText: skipBackwardText,
          skipForwardText: skipForwardText,
          miniPlayerText: miniPlayerText,
@@ -882,6 +1154,8 @@ class PlayerTextConfig {
       normalSpeedText: map['normal_speed'] ?? def.normalSpeedText,
       autoText: map['auto'] ?? def.autoText,
       offText: map['off'] ?? def.offText,
+      loopOnText: map['loop_on'] ?? def.loopOnText,
+      loopOffText: map['loop_off'] ?? def.loopOffText,
       skipBackwardText: map['skip_backward'] ?? def.skipBackwardText,
       skipForwardText: map['skip_forward'] ?? def.skipForwardText,
       miniPlayerText: map['mini_player'] ?? def.miniPlayerText,
@@ -907,6 +1181,47 @@ class PlayerTextConfig {
           map['audio_and_subtitles'] ?? def.audioAndSubtitlesText,
       stopVideoText: map['stop_video'] ?? def.stopVideoText,
       watchCreditsText: map['watch_credits'] ?? def.watchCreditsText,
+      stoppedAtText: map['stopped_at'] ?? def.stoppedAtText,
+      resumeText: map['resume'] ?? def.resumeText,
+      startOverText: map['start_over'] ?? def.startOverText,
+      skipIntroText: map['skip_intro'] ?? def.skipIntroText,
+      previewEndedText: map['preview_ended'] ?? def.previewEndedText,
+      subscribeText: map['subscribe'] ?? def.subscribeText,
+      replayText: map['replay'] ?? def.replayText,
+      closeText: map['close'] ?? def.closeText,
+      searchText: map['search'] ?? def.searchText,
+      likeText: map['like'] ?? def.likeText,
+      saveText: map['save'] ?? def.saveText,
+      savedText: map['saved'] ?? def.savedText,
+      shareText: map['share'] ?? def.shareText,
+      messageText: map['message'] ?? def.messageText,
+      followText: map['follow'] ?? def.followText,
+      followingText: map['following'] ?? def.followingText,
+      commentsText: map['comments'] ?? def.commentsText,
+      noCommentsText: map['no_comments'] ?? def.noCommentsText,
+      writeCommentText: map['write_comment'] ?? def.writeCommentText,
+      sendText: map['send'] ?? def.sendText,
+      sendingText: map['sending'] ?? def.sendingText,
+      replyStoryText: map['reply_story'] ?? def.replyStoryText,
+      completedCountText: map['completed_count'] ?? def.completedCountText,
+      adText: map['ad'] ?? def.adText,
+      skipAdText: map['skip_ad'] ?? def.skipAdText,
+      skipAdInText: map['skip_ad_in'] ?? def.skipAdInText,
+      downloadText: map['download'] ?? def.downloadText,
+      downloadingText: map['downloading'] ?? def.downloadingText,
+      downloadedText: map['downloaded'] ?? def.downloadedText,
+      downloadFailedText: map['download_failed'] ?? def.downloadFailedText,
+      removeDownloadText: map['remove_download'] ?? def.removeDownloadText,
+      castText: map['cast'] ?? def.castText,
+      castingToText: map['casting_to'] ?? def.castingToText,
+      stopCastingText: map['stop_casting'] ?? def.stopCastingText,
+      noDevicesText: map['no_devices'] ?? def.noDevicesText,
+      deviceNotAllowedText:
+          map['device_not_allowed'] ?? def.deviceNotAllowedText,
+      lockScreenText: map['lock_screen'] ?? def.lockScreenText,
+      screenLockedText: map['screen_locked'] ?? def.screenLockedText,
+      tapToUnlockText: map['tap_to_unlock'] ?? def.tapToUnlockText,
+      defaultTrackText: map['default_track'] ?? def.defaultTrackText,
       seasonText: map['season'] ?? def.seasonText,
       previousText: map['previous'] ?? def.previousText,
       nextText: map['next'] ?? def.nextText,
@@ -940,6 +1255,8 @@ class PlayerTextConfig {
       'normal_speed': normalSpeedText,
       'auto': autoText,
       'off': offText,
+      'loop_on': loopOnText,
+      'loop_off': loopOffText,
       'skip_backward': skipBackwardText,
       'skip_forward': skipForwardText,
       'mini_player': miniPlayerText,
@@ -963,6 +1280,46 @@ class PlayerTextConfig {
       'audio_and_subtitles': audioAndSubtitlesText,
       'stop_video': stopVideoText,
       'watch_credits': watchCreditsText,
+      'stopped_at': stoppedAtText,
+      'resume': resumeText,
+      'start_over': startOverText,
+      'skip_intro': skipIntroText,
+      'preview_ended': previewEndedText,
+      'subscribe': subscribeText,
+      'replay': replayText,
+      'close': closeText,
+      'search': searchText,
+      'like': likeText,
+      'save': saveText,
+      'saved': savedText,
+      'share': shareText,
+      'message': messageText,
+      'follow': followText,
+      'following': followingText,
+      'comments': commentsText,
+      'no_comments': noCommentsText,
+      'write_comment': writeCommentText,
+      'send': sendText,
+      'sending': sendingText,
+      'reply_story': replyStoryText,
+      'completed_count': completedCountText,
+      'ad': adText,
+      'skip_ad': skipAdText,
+      'skip_ad_in': skipAdInText,
+      'download': downloadText,
+      'downloading': downloadingText,
+      'downloaded': downloadedText,
+      'download_failed': downloadFailedText,
+      'remove_download': removeDownloadText,
+      'cast': castText,
+      'casting_to': castingToText,
+      'stop_casting': stopCastingText,
+      'no_devices': noDevicesText,
+      'device_not_allowed': deviceNotAllowedText,
+      'lock_screen': lockScreenText,
+      'screen_locked': screenLockedText,
+      'tap_to_unlock': tapToUnlockText,
+      'default_track': defaultTrackText,
       'season': seasonText,
       'previous': previousText,
       'next': nextText,
@@ -981,21 +1338,23 @@ class PlayerTextConfig {
     'video_not_compatible': 'Video format not compatible',
     'video_security_policy_error':
         'Video cannot be loaded due to security policy',
-    'player_settings': 'Player Settings',
+    'player_settings': 'Settings',
     'auto_play': 'Auto Play',
-    'loop_video': 'Loop Video',
+    'loop_video': 'Loop',
     'force_hd_quality': 'Force HD Quality',
     'enable_captions': 'Enable Captions',
     'mute_audio': 'Mute Audio',
     'unmute_audio': 'Unmute Audio',
     'no_qualities_available': 'No qualities available',
     'no_subtitles_available': 'No subtitles available',
-    'quality': 'Quality (Resolution)',
+    'quality': 'Quality',
     'subtitles': 'Subtitles',
-    'playback_speed': 'Playback Speed',
+    'playback_speed': 'Speed',
     'normal_speed': 'Normal',
     'auto': 'Auto',
     'off': 'Off',
+    'loop_on': 'On',
+    'loop_off': 'Off',
     'skip_backward': 'Rewind 10s',
     'skip_forward': 'Forward 10s',
     'mini_player': 'Miniplayer',
@@ -1020,6 +1379,46 @@ class PlayerTextConfig {
     'stop_video': 'Stop',
     'retry': 'Retry',
     'watch_credits': 'Watch credits',
+    'stopped_at': 'Stopped at',
+    'resume': 'Resume',
+    'start_over': 'Start over',
+    'skip_intro': 'Skip intro',
+    'preview_ended': 'The free preview has ended',
+    'subscribe': 'Subscribe to continue',
+    'replay': 'Replay',
+    'close': 'Close',
+    'search': 'Search',
+    'like': 'Like',
+    'save': 'Save',
+    'saved': 'Saved',
+    'share': 'Share',
+    'message': 'Message',
+    'follow': 'Follow',
+    'following': 'Following',
+    'comments': 'Comments',
+    'no_comments': 'No comments yet',
+    'write_comment': 'Write a comment',
+    'send': 'Send',
+    'sending': 'Sending…',
+    'reply_story': 'Reply to the story',
+    'completed_count': '{done} of {total} done',
+    'ad': 'Ad',
+    'skip_ad': 'Skip ad',
+    'skip_ad_in': 'Skip in {seconds}',
+    'download': 'Download',
+    'downloading': 'Downloading {percent}%',
+    'downloaded': 'Downloaded',
+    'download_failed': 'Download failed',
+    'remove_download': 'Delete download',
+    'cast': 'Play on TV',
+    'casting_to': 'Playing on {device}',
+    'stop_casting': 'Stop casting',
+    'no_devices': 'No devices found',
+    'device_not_allowed': 'This device is not allowed to play this video',
+    'lock_screen': 'Lock screen',
+    'screen_locked': 'Screen locked',
+    'tap_to_unlock': 'Tap to unlock',
+    'default_track': 'Default',
     'season': 'Season',
     'previous': 'Previous',
     'next': 'Next',
@@ -1103,6 +1502,8 @@ class PlayerTextConfig {
       normalSpeedText: resolveKey('normal_speed', def.normalSpeedText),
       autoText: resolveKey('auto', def.autoText),
       offText: resolveKey('off', def.offText),
+      loopOnText: resolveKey('loop_on', def.loopOnText),
+      loopOffText: resolveKey('loop_off', def.loopOffText),
       skipBackwardText: resolveKey('skip_backward', def.skipBackwardText),
       skipForwardText: resolveKey('skip_forward', def.skipForwardText),
       miniPlayerText: resolveKey('mini_player', def.miniPlayerText),
@@ -1135,6 +1536,49 @@ class PlayerTextConfig {
         def.audioAndSubtitlesText,
       ),
       watchCreditsText: resolveKey('watch_credits', def.watchCreditsText),
+      stoppedAtText: resolveKey('stopped_at', def.stoppedAtText),
+      resumeText: resolveKey('resume', def.resumeText),
+      startOverText: resolveKey('start_over', def.startOverText),
+      skipIntroText: resolveKey('skip_intro', def.skipIntroText),
+      previewEndedText: resolveKey('preview_ended', def.previewEndedText),
+      subscribeText: resolveKey('subscribe', def.subscribeText),
+      replayText: resolveKey('replay', def.replayText),
+      closeText: resolveKey('close', def.closeText),
+      searchText: resolveKey('search', def.searchText),
+      likeText: resolveKey('like', def.likeText),
+      saveText: resolveKey('save', def.saveText),
+      savedText: resolveKey('saved', def.savedText),
+      shareText: resolveKey('share', def.shareText),
+      messageText: resolveKey('message', def.messageText),
+      followText: resolveKey('follow', def.followText),
+      followingText: resolveKey('following', def.followingText),
+      commentsText: resolveKey('comments', def.commentsText),
+      noCommentsText: resolveKey('no_comments', def.noCommentsText),
+      writeCommentText: resolveKey('write_comment', def.writeCommentText),
+      sendText: resolveKey('send', def.sendText),
+      sendingText: resolveKey('sending', def.sendingText),
+      replyStoryText: resolveKey('reply_story', def.replyStoryText),
+      completedCountText: resolveKey('completed_count', def.completedCountText),
+      adText: resolveKey('ad', def.adText),
+      skipAdText: resolveKey('skip_ad', def.skipAdText),
+      skipAdInText: resolveKey('skip_ad_in', def.skipAdInText),
+      downloadText: resolveKey('download', def.downloadText),
+      downloadingText: resolveKey('downloading', def.downloadingText),
+      downloadedText: resolveKey('downloaded', def.downloadedText),
+      downloadFailedText: resolveKey('download_failed', def.downloadFailedText),
+      removeDownloadText: resolveKey('remove_download', def.removeDownloadText),
+      castText: resolveKey('cast', def.castText),
+      castingToText: resolveKey('casting_to', def.castingToText),
+      stopCastingText: resolveKey('stop_casting', def.stopCastingText),
+      noDevicesText: resolveKey('no_devices', def.noDevicesText),
+      deviceNotAllowedText: resolveKey(
+        'device_not_allowed',
+        def.deviceNotAllowedText,
+      ),
+      lockScreenText: resolveKey('lock_screen', def.lockScreenText),
+      screenLockedText: resolveKey('screen_locked', def.screenLockedText),
+      tapToUnlockText: resolveKey('tap_to_unlock', def.tapToUnlockText),
+      defaultTrackText: resolveKey('default_track', def.defaultTrackText),
       seasonText: resolveKey('season', def.seasonText),
       previousText: resolveKey('previous', def.previousText),
       nextText: resolveKey('next', def.nextText),
@@ -1211,6 +1655,8 @@ class PlayerTextConfig {
       normalSpeedText: translate('normal_speed', def.normalSpeedText),
       autoText: translate('auto', def.autoText),
       offText: translate('off', def.offText),
+      loopOnText: translate('loop_on', def.loopOnText),
+      loopOffText: translate('loop_off', def.loopOffText),
       skipBackwardText: translate('skip_backward', def.skipBackwardText),
       skipForwardText: translate('skip_forward', def.skipForwardText),
       miniPlayerText: translate('mini_player', def.miniPlayerText),
@@ -1243,6 +1689,49 @@ class PlayerTextConfig {
         def.audioAndSubtitlesText,
       ),
       watchCreditsText: translate('watch_credits', def.watchCreditsText),
+      stoppedAtText: translate('stopped_at', def.stoppedAtText),
+      resumeText: translate('resume', def.resumeText),
+      startOverText: translate('start_over', def.startOverText),
+      skipIntroText: translate('skip_intro', def.skipIntroText),
+      previewEndedText: translate('preview_ended', def.previewEndedText),
+      subscribeText: translate('subscribe', def.subscribeText),
+      replayText: translate('replay', def.replayText),
+      closeText: translate('close', def.closeText),
+      searchText: translate('search', def.searchText),
+      likeText: translate('like', def.likeText),
+      saveText: translate('save', def.saveText),
+      savedText: translate('saved', def.savedText),
+      shareText: translate('share', def.shareText),
+      messageText: translate('message', def.messageText),
+      followText: translate('follow', def.followText),
+      followingText: translate('following', def.followingText),
+      commentsText: translate('comments', def.commentsText),
+      noCommentsText: translate('no_comments', def.noCommentsText),
+      writeCommentText: translate('write_comment', def.writeCommentText),
+      sendText: translate('send', def.sendText),
+      sendingText: translate('sending', def.sendingText),
+      replyStoryText: translate('reply_story', def.replyStoryText),
+      completedCountText: translate('completed_count', def.completedCountText),
+      adText: translate('ad', def.adText),
+      skipAdText: translate('skip_ad', def.skipAdText),
+      skipAdInText: translate('skip_ad_in', def.skipAdInText),
+      downloadText: translate('download', def.downloadText),
+      downloadingText: translate('downloading', def.downloadingText),
+      downloadedText: translate('downloaded', def.downloadedText),
+      downloadFailedText: translate('download_failed', def.downloadFailedText),
+      removeDownloadText: translate('remove_download', def.removeDownloadText),
+      castText: translate('cast', def.castText),
+      castingToText: translate('casting_to', def.castingToText),
+      stopCastingText: translate('stop_casting', def.stopCastingText),
+      noDevicesText: translate('no_devices', def.noDevicesText),
+      deviceNotAllowedText: translate(
+        'device_not_allowed',
+        def.deviceNotAllowedText,
+      ),
+      lockScreenText: translate('lock_screen', def.lockScreenText),
+      screenLockedText: translate('screen_locked', def.screenLockedText),
+      tapToUnlockText: translate('tap_to_unlock', def.tapToUnlockText),
+      defaultTrackText: translate('default_track', def.defaultTrackText),
       seasonText: translate('season', def.seasonText),
       previousText: translate('previous', def.previousText),
       nextText: translate('next', def.nextText),
@@ -1341,6 +1830,14 @@ class PlayerTextConfig {
         : 'en';
   }
 
+  /// [texts], or the built-in wording for a widget used without any.
+  static PlayerTextConfig orBuiltIn(
+    PlayerTextConfig? texts, {
+    required bool rtl,
+  }) =>
+      texts ??
+      (rtl ? const PlayerTextConfig.arabic() : const PlayerTextConfig());
+
   /// This configuration with the built-in Arabic wording for every text still at
   /// its English default, when [code] is Arabic. Texts you set are kept.
   PlayerTextConfig withBuiltInLanguage(String? code) {
@@ -1387,6 +1884,8 @@ class PlayerTextConfig {
         subtitlesText == def.subtitlesText &&
         autoText == def.autoText &&
         offText == def.offText &&
+        loopOnText == def.loopOnText &&
+        loopOffText == def.loopOffText &&
         skipBackwardText == def.skipBackwardText &&
         skipForwardText == def.skipForwardText &&
         miniPlayerText == def.miniPlayerText &&
@@ -1419,6 +1918,8 @@ class PlayerTextConfig {
     String? normalSpeedText,
     String? autoText,
     String? offText,
+    String? loopOnText,
+    String? loopOffText,
     String? skipBackwardText,
     String? skipForwardText,
     String? miniPlayerText,
@@ -1442,6 +1943,46 @@ class PlayerTextConfig {
     String? audioDescriptionText,
     String? audioAndSubtitlesText,
     String? watchCreditsText,
+    String? stoppedAtText,
+    String? resumeText,
+    String? startOverText,
+    String? skipIntroText,
+    String? previewEndedText,
+    String? subscribeText,
+    String? replayText,
+    String? closeText,
+    String? searchText,
+    String? likeText,
+    String? saveText,
+    String? savedText,
+    String? shareText,
+    String? messageText,
+    String? followText,
+    String? followingText,
+    String? commentsText,
+    String? noCommentsText,
+    String? writeCommentText,
+    String? sendText,
+    String? sendingText,
+    String? replyStoryText,
+    String? completedCountText,
+    String? adText,
+    String? skipAdText,
+    String? skipAdInText,
+    String? downloadText,
+    String? downloadingText,
+    String? downloadedText,
+    String? downloadFailedText,
+    String? removeDownloadText,
+    String? castText,
+    String? castingToText,
+    String? stopCastingText,
+    String? noDevicesText,
+    String? deviceNotAllowedText,
+    String? lockScreenText,
+    String? screenLockedText,
+    String? tapToUnlockText,
+    String? defaultTrackText,
     String? seasonText,
     String? previousText,
     String? nextText,
@@ -1479,6 +2020,8 @@ class PlayerTextConfig {
       normalSpeedText: normalSpeedText ?? this.normalSpeedText,
       autoText: autoText ?? this.autoText,
       offText: offText ?? this.offText,
+      loopOnText: loopOnText ?? this.loopOnText,
+      loopOffText: loopOffText ?? this.loopOffText,
       skipBackwardText: skipBackwardText ?? this.skipBackwardText,
       skipForwardText: skipForwardText ?? this.skipForwardText,
       miniPlayerText: miniPlayerText ?? this.miniPlayerText,
@@ -1503,6 +2046,46 @@ class PlayerTextConfig {
       audioAndSubtitlesText:
           audioAndSubtitlesText ?? this.audioAndSubtitlesText,
       watchCreditsText: watchCreditsText ?? this.watchCreditsText,
+      stoppedAtText: stoppedAtText ?? this.stoppedAtText,
+      resumeText: resumeText ?? this.resumeText,
+      startOverText: startOverText ?? this.startOverText,
+      skipIntroText: skipIntroText ?? this.skipIntroText,
+      previewEndedText: previewEndedText ?? this.previewEndedText,
+      subscribeText: subscribeText ?? this.subscribeText,
+      replayText: replayText ?? this.replayText,
+      closeText: closeText ?? this.closeText,
+      searchText: searchText ?? this.searchText,
+      likeText: likeText ?? this.likeText,
+      saveText: saveText ?? this.saveText,
+      savedText: savedText ?? this.savedText,
+      shareText: shareText ?? this.shareText,
+      messageText: messageText ?? this.messageText,
+      followText: followText ?? this.followText,
+      followingText: followingText ?? this.followingText,
+      commentsText: commentsText ?? this.commentsText,
+      noCommentsText: noCommentsText ?? this.noCommentsText,
+      writeCommentText: writeCommentText ?? this.writeCommentText,
+      sendText: sendText ?? this.sendText,
+      sendingText: sendingText ?? this.sendingText,
+      replyStoryText: replyStoryText ?? this.replyStoryText,
+      completedCountText: completedCountText ?? this.completedCountText,
+      adText: adText ?? this.adText,
+      skipAdText: skipAdText ?? this.skipAdText,
+      skipAdInText: skipAdInText ?? this.skipAdInText,
+      downloadText: downloadText ?? this.downloadText,
+      downloadingText: downloadingText ?? this.downloadingText,
+      downloadedText: downloadedText ?? this.downloadedText,
+      downloadFailedText: downloadFailedText ?? this.downloadFailedText,
+      removeDownloadText: removeDownloadText ?? this.removeDownloadText,
+      castText: castText ?? this.castText,
+      castingToText: castingToText ?? this.castingToText,
+      stopCastingText: stopCastingText ?? this.stopCastingText,
+      noDevicesText: noDevicesText ?? this.noDevicesText,
+      deviceNotAllowedText: deviceNotAllowedText ?? this.deviceNotAllowedText,
+      lockScreenText: lockScreenText ?? this.lockScreenText,
+      screenLockedText: screenLockedText ?? this.screenLockedText,
+      tapToUnlockText: tapToUnlockText ?? this.tapToUnlockText,
+      defaultTrackText: defaultTrackText ?? this.defaultTrackText,
       seasonText: seasonText ?? this.seasonText,
       previousText: previousText ?? this.previousText,
       nextText: nextText ?? this.nextText,

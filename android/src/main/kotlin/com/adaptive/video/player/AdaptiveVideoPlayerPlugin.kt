@@ -143,6 +143,49 @@ class AdaptiveVideoPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandle
         activityBinding = null
     }
 
+    private val secureViews = mutableListOf<android.view.SurfaceView>()
+
+    /**
+     * A secure SurfaceView with a (nearly transparent) buffer is shown as black
+     * in screenshots and recordings, while the rest of the window stays normal.
+     */
+    private fun applySecureRegions(act: Activity, rects: List<List<Int>>) {
+        val root = act.window?.decorView as? android.view.ViewGroup ?: return
+        while (secureViews.size > rects.size) {
+            root.removeView(secureViews.removeAt(secureViews.size - 1))
+        }
+        while (secureViews.size < rects.size) {
+            val view = android.view.SurfaceView(act)
+            view.setSecure(true)
+            view.setZOrderOnTop(true)
+            view.holder.setFormat(android.graphics.PixelFormat.TRANSPARENT)
+            view.holder.addCallback(object : android.view.SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: android.view.SurfaceHolder) {
+                    val canvas = holder.lockCanvas()
+                    if (canvas != null) {
+                        canvas.drawColor(0x01000000, android.graphics.PorterDuff.Mode.SRC)
+                        holder.unlockCanvasAndPost(canvas)
+                    }
+                }
+                override fun surfaceChanged(holder: android.view.SurfaceHolder, format: Int, w: Int, h: Int) {}
+                override fun surfaceDestroyed(holder: android.view.SurfaceHolder) {}
+            })
+            // Touches go to the player underneath.
+            view.setOnTouchListener { _, _ -> false }
+            view.isClickable = false
+            view.isFocusable = false
+            root.addView(view, android.widget.FrameLayout.LayoutParams(1, 1))
+            secureViews.add(view)
+        }
+        for (i in rects.indices) {
+            val (l, t, w, h) = rects[i]
+            val lp = android.widget.FrameLayout.LayoutParams(maxOf(w, 1), maxOf(h, 1))
+            lp.leftMargin = l
+            lp.topMargin = t
+            secureViews[i].layoutParams = lp
+        }
+    }
+
     override fun onMethodCall(call: MethodCall, result: Result) {
         when (call.method) {
             // Screen Protection / Anti-Capture Shield
@@ -156,6 +199,20 @@ class AdaptiveVideoPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandle
                         } else {
                             act.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         }
+                        result.success(true)
+                    }
+                } else {
+                    result.success(false)
+                }
+            }
+            // Only the given rectangles (device pixels) are blanked in captures.
+            "setSecureRegions" -> {
+                val act = activity
+                @Suppress("UNCHECKED_CAST")
+                val rects = (call.argument<List<List<Number>>>("rects") ?: emptyList())
+                if (act != null) {
+                    act.runOnUiThread {
+                        applySecureRegions(act, rects.map { r -> r.map { it.toInt() } })
                         result.success(true)
                     }
                 } else {
@@ -243,9 +300,9 @@ class AdaptiveVideoPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandle
         val ctx = context ?: activity ?: return null
 
         val playPauseIcon = if (isPlaying) {
-            android.R.drawable.ic_media_pause
+            R.drawable.ic_pip_pause
         } else {
-            android.R.drawable.ic_media_play
+            R.drawable.ic_pip_play
         }
         val playPauseTitle = if (isPlaying) "Pause" else "Play"
 
@@ -271,7 +328,7 @@ class AdaptiveVideoPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandle
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val rewAction = RemoteAction(
-            Icon.createWithResource(ctx, android.R.drawable.ic_media_rew),
+            Icon.createWithResource(ctx, R.drawable.ic_pip_back10),
             "Rewind 10s",
             "Rewind 10s",
             rewPendingIntent
@@ -285,7 +342,7 @@ class AdaptiveVideoPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandle
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val ffAction = RemoteAction(
-            Icon.createWithResource(ctx, android.R.drawable.ic_media_ff),
+            Icon.createWithResource(ctx, R.drawable.ic_pip_forward10),
             "Forward 10s",
             "Forward 10s",
             ffPendingIntent

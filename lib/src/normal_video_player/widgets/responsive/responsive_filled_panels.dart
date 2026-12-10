@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../youtube_player/models/youtube_player_config.dart';
@@ -9,11 +7,11 @@ import '../adaptive_audio_subtitles_popup.dart';
 import '../adaptive_episodes_drawer.dart';
 import '../adaptive_player_settings_sheet.dart';
 import '../adaptive_speed_stepper_popup.dart';
-import '../../../core/widgets/player_tokens.dart';
+import '../player_menu.dart';
 
-/// Edge-to-edge panels shared by the phone design and a tablet-sized window.
+/// The phone design's panels: menus at the bottom, episodes edge to edge.
 ///
-/// Wide desktop keeps the floating popups in the controls layer.
+/// A window, of any size, keeps the floating menus in the controls layer.
 class ResponsiveFilledPanels extends StatelessWidget {
   final bool showAudioSubtitles;
   final bool showEpisodes;
@@ -42,8 +40,18 @@ class ResponsiveFilledPanels extends StatelessWidget {
   final VoidCallback? onCloseSpeed;
   final VoidCallback? onCloseSettings;
 
+  /// The list the settings menu opens on.
+  final SettingsPage settingsPage;
+  final bool isLive;
+
+  /// A phone has no room on the bar, so your buttons sit in the settings menu.
+  final bool showCustomButtons;
+
   const ResponsiveFilledPanels({
     super.key,
+    this.showCustomButtons = false,
+    this.settingsPage = SettingsPage.main,
+    this.isLive = false,
     this.showAudioSubtitles = false,
     this.showEpisodes = false,
     this.showSpeed = false,
@@ -79,21 +87,6 @@ class ResponsiveFilledPanels extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (showAudioSubtitles) {
-      return ResponsiveAudioSubtitlesPanel(
-        immersive: true,
-        audioTracks: audioTracks,
-        currentAudioTrack: currentAudioTrack,
-        onAudioTrackSelected: onAudioTrackSelected,
-        subtitles: subtitles,
-        currentSubtitleTrack: currentSubtitleTrack,
-        onSubtitleSelected: onSubtitleSelected,
-        styling: styling,
-        messages: messages,
-        onClose: onCloseAudioSubtitles,
-      );
-    }
-
     if (showEpisodes && episodes != null) {
       return ResponsiveEpisodesPanel(
         horizontal: true,
@@ -106,76 +99,96 @@ class ResponsiveFilledPanels extends StatelessWidget {
       );
     }
 
+    if (showAudioSubtitles) {
+      return _BottomSheetHost(
+        onClose: onCloseAudioSubtitles,
+        child: ResponsiveAudioSubtitlesPanel(
+          immersive: true,
+          audioTracks:
+              (visibility?.showSettingsButton ?? true) &&
+                  (subtitles?.isNotEmpty ?? false)
+              ? null
+              : audioTracks,
+          currentAudioTrack: currentAudioTrack,
+          onAudioTrackSelected: (track) {
+            onAudioTrackSelected?.call(track);
+            onCloseAudioSubtitles?.call();
+          },
+          subtitles: subtitles,
+          currentSubtitleTrack: currentSubtitleTrack,
+          onSubtitleSelected: (track) {
+            onSubtitleSelected?.call(track);
+            onCloseAudioSubtitles?.call();
+          },
+          styling: styling,
+          messages: messages,
+        ),
+      );
+    }
+
     if (showSpeed && controller != null) {
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onCloseSpeed,
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: GestureDetector(
-            onTap: () {},
-            child: ResponsiveSpeedPanel(
-              asSheet: true,
-              controller: controller!,
-              styling: styling,
-              messages: messages,
-              onClose: onCloseSpeed,
-            ),
-          ),
+      return _BottomSheetHost(
+        onClose: onCloseSpeed,
+        child: ResponsiveSpeedPanel(
+          asSheet: true,
+          controller: controller!,
+          styling: styling,
+          messages: messages,
+          onClose: onCloseSpeed,
         ),
       );
     }
 
     if (showSettings) {
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final maxHeight = math.min(320.0, constraints.maxHeight * 0.62);
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onCloseSettings,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: GestureDetector(
-                onTap: () {},
-                child: Material(
-                  color: styling?.settingsBackgroundColor ?? PlayerTokens.menu,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(22),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: constraints.maxWidth,
-                      maxHeight: maxHeight,
-                    ),
-                    child: AdaptivePlayerSettingsSheet(
-                      styling: styling,
-                      messages: messages,
-                      visibility: visibility,
-                      qualities: qualities,
-                      currentQuality: currentQuality,
-                      onQualitySelected: (quality) {
-                        onQualitySelected?.call(quality);
-                        onCloseSettings?.call();
-                      },
-                      subtitles: subtitles,
-                      currentSubtitleTrack: currentSubtitleTrack,
-                      onSubtitleSelected: (track) {
-                        onSubtitleSelected?.call(track);
-                        onCloseSettings?.call();
-                      },
-                      onDismiss: onCloseSettings,
-                      onAnalyticsEvent: onAnalyticsEvent,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+      return _BottomSheetHost(
+        onClose: onCloseSettings,
+        child: PlayerMenuSheet(
+          styling: styling,
+          child: AdaptivePlayerSettingsSheet(
+            key: ValueKey(settingsPage),
+            initialPage: settingsPage,
+            showCustomButtons: showCustomButtons,
+            controller: controller,
+            isLive: isLive,
+            styling: styling,
+            messages: messages,
+            visibility: visibility,
+            qualities: qualities,
+            currentQuality: currentQuality,
+            onQualitySelected: onQualitySelected,
+            subtitles: subtitles,
+            currentSubtitleTrack: currentSubtitleTrack,
+            onSubtitleSelected: onSubtitleSelected,
+            audioTracks: audioTracks,
+            currentAudioTrack: currentAudioTrack,
+            onAudioTrackSelected: onAudioTrackSelected,
+            onDismiss: onCloseSettings,
+            onAnalyticsEvent: onAnalyticsEvent,
+          ),
+        ),
       );
     }
 
     return const SizedBox.shrink();
+  }
+}
+
+/// Holds a menu at the bottom. Tapping around it closes it.
+class _BottomSheetHost extends StatelessWidget {
+  final VoidCallback? onClose;
+  final Widget child;
+
+  const _BottomSheetHost({required this.onClose, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onClose,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: GestureDetector(onTap: () {}, child: child),
+      ),
+    );
   }
 }

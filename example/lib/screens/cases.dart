@@ -3,8 +3,12 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/samples.dart';
+import '../data/save_path.dart';
 import '../widgets/language_picker_sheet.dart';
 import 'case_page.dart';
+
+part 'extras_cases.dart';
+part 'feed_cases.dart';
 
 /// The player's texts and direction for the current app language.
 PlayerTextConfig _playerText(BuildContext context) {
@@ -22,20 +26,45 @@ PlayerTextConfig _playerText(BuildContext context) {
 String _say(BuildContext context, String en, String ar) =>
     context.locale.languageCode == 'ar' ? ar : en;
 
-Widget _choice(String label, bool selected, VoidCallback onTap) => ChoiceChip(
-  // "2. First project" would read as "First project .2" in Arabic.
-  label: Text(
-    label,
-    textDirection: label.startsWith(RegExp(r'\d[^\u0600-\u06FF]*$'))
-        ? TextDirection.ltr
-        : null,
-  ),
-  selected: selected,
-  onSelected: (_) => onTap(),
-);
+class _Choice extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
-Widget _toggle(String label, bool value, ValueChanged<bool> onChanged) =>
-    FilterChip(label: Text(label), selected: value, onSelected: onChanged);
+  const _Choice(this.label, this.selected, this.onTap);
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      // "2. First project" would read as "First project .2" in Arabic.
+      label: Text(
+        label,
+        textDirection: label.startsWith(RegExp(r'\d[^\u0600-\u06FF]*$'))
+            ? TextDirection.ltr
+            : null,
+      ),
+      selected: selected,
+      onSelected: (_) => onTap(),
+    );
+  }
+}
+
+class _Toggle extends StatelessWidget {
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _Toggle(this.label, this.value, this.onChanged);
+
+  @override
+  Widget build(BuildContext context) {
+    return FilterChip(
+      label: Text(label),
+      selected: value,
+      onSelected: onChanged,
+    );
+  }
+}
 
 /// Nothing but a link.
 class PlainVideoCase extends StatelessWidget {
@@ -115,7 +144,7 @@ class _CourseCaseState extends State<CourseCase> {
       text: _playerText(context),
       controls: [
         for (var i = 0; i < lessons.length; i++)
-          _choice(
+          _Choice(
             '${i + 1}. ${lessons[i].title}',
             i == _lesson,
             () => setState(() => _lesson = i),
@@ -139,7 +168,12 @@ class _CourseCaseState extends State<CourseCase> {
             ? () => kit.log('onNextEpisode')
             : null,
         onAnalyticsEvent: kit.log,
-        playerConfig: YouTubePlayerConfig(text: kit.text),
+        playerConfig: YouTubePlayerConfig(
+          text: kit.text,
+          playback: const PlayerPlaybackConfig(
+            nextEpisodeCountdown: Duration(seconds: 10),
+          ),
+        ),
       ),
     );
   }
@@ -192,7 +226,12 @@ class _SeriesCaseState extends State<SeriesCase> {
         },
         subtitles: Samples.subtitles,
         onAnalyticsEvent: kit.log,
-        playerConfig: YouTubePlayerConfig(text: kit.text),
+        playerConfig: YouTubePlayerConfig(
+          text: kit.text,
+          playback: const PlayerPlaybackConfig(
+            nextEpisodeCountdown: Duration(seconds: 10),
+          ),
+        ),
       ),
     );
   }
@@ -252,12 +291,12 @@ class _StatesCaseState extends State<StatesCase> {
       text: _playerText(context),
       playerKey: (_broken, _attempt),
       controls: [
-        _choice(
+        _Choice(
           _say(context, 'Broken link', 'رابط بايظ'),
           _broken,
           () => setState(() => _broken = true),
         ),
-        _choice(
+        _Choice(
           _say(context, 'Working link', 'رابط شغال'),
           !_broken,
           () => setState(() => _broken = false),
@@ -324,13 +363,13 @@ class _LanguageCaseState extends State<LanguageCase> {
       ),
       text: _playerText(context),
       controls: [
-        _choice('العربية', code == 'ar', () {
+        _Choice('العربية', code == 'ar', () {
           context.setLocale(const Locale('ar'));
         }),
-        _choice('English', code == 'en', () {
+        _Choice('English', code == 'en', () {
           context.setLocale(const Locale('en'));
         }),
-        _toggle(
+        _Toggle(
           _say(context, 'Mirror the timeline', 'اعكس شريط التقدم'),
           _mirror,
           (value) => setState(() => _mirror = value),
@@ -393,37 +432,37 @@ class _CustomizeCaseState extends State<CustomizeCase> {
         _ownControls,
       ),
       controls: [
-        _choice(
+        _Choice(
           _say(context, 'One bar', 'شريط واحد'),
           _layout == BottomBarLayout.inline,
           () => setState(() => _layout = BottomBarLayout.inline),
         ),
-        _choice(
+        _Choice(
           _say(context, 'Separate pills', 'أزرار منفصلة'),
           _layout == BottomBarLayout.youtubePills,
           () => setState(() => _layout = BottomBarLayout.youtubePills),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'My color', 'لوني'),
           _ownColor,
           (v) => setState(() => _ownColor = v),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'My icons', 'أيقوناتي'),
           _ownIcons,
           (v) => setState(() => _ownIcons = v),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'Actions on top', 'الأزرار فوق'),
           _topActions,
           (v) => setState(() => _topActions = v),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'Fill the frame', 'املا الإطار'),
           _fill,
           (v) => setState(() => _fill = v),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'My controls', 'أزراري أنا'),
           _ownControls,
           (v) => setState(() => _ownControls = v),
@@ -498,12 +537,12 @@ class _ProtectionCaseState extends State<ProtectionCase> {
       text: _playerText(context),
       playerKey: (_protect, _cache),
       controls: [
-        _toggle(
+        _Toggle(
           _say(context, 'Block screen capture', 'امنع تصوير الشاشة'),
           _protect,
           (v) => setState(() => _protect = v),
         ),
-        _toggle(
+        _Toggle(
           _say(context, 'Cache the video', 'خزّن الفيديو'),
           _cache,
           (v) => setState(() => _cache = v),
@@ -606,6 +645,255 @@ class YouTubeCase extends StatelessWidget {
         isLive: live,
         viewerCount: live ? '48.2K' : null,
         aspectRatio: 16 / 9,
+        onAnalyticsEvent: kit.log,
+        playerConfig: YouTubePlayerConfig(text: kit.text),
+      ),
+    );
+  }
+}
+
+/// Everything around watching: resume, skip intro, a question, a free preview,
+/// a watermark and your own buttons.
+class WatchFeaturesCase extends StatefulWidget {
+  const WatchFeaturesCase({super.key});
+
+  @override
+  State<WatchFeaturesCase> createState() => _WatchFeaturesCaseState();
+}
+
+class _WatchFeaturesCaseState extends State<WatchFeaturesCase> {
+  static const _poster = NetworkImage('https://vjs.zencdn.net/v/oceans.png');
+
+  bool _resume = false;
+  bool _intro = true;
+  bool _question = false;
+  bool _preview = false;
+  bool _watermark = true;
+  bool _buttons = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return CasePage(
+      title: _say(context, 'Watching features', 'مميزات المشاهدة'),
+      note: _say(
+        context,
+        'Turn each value on or off. "Resume" starts the player again, as when a viewer comes back.',
+        'شغّل واقفل كل قيمة. "استكمال" بيبدأ المشغل من جديد، كإن المشاهد رجع تاني.',
+      ),
+      text: _playerText(context),
+      playerKey: _resume,
+      controls: [
+        _Toggle(
+          _say(context, 'Resume', 'استكمال'),
+          _resume,
+          (on) => setState(() => _resume = on),
+        ),
+        _Toggle(
+          _say(context, 'Skip intro', 'تخطي المقدمة'),
+          _intro,
+          (on) => setState(() => _intro = on),
+        ),
+        _Toggle(
+          _say(context, 'Question at 0:15', 'سؤال عند 0:15'),
+          _question,
+          (on) => setState(() => _question = on),
+        ),
+        _Toggle(
+          _say(context, 'Free preview 0:20', 'معاينة مجانية 0:20'),
+          _preview,
+          (on) => setState(() => _preview = on),
+        ),
+        _Toggle(
+          _say(context, 'Watermark', 'علامة مائية'),
+          _watermark,
+          (on) => setState(() => _watermark = on),
+        ),
+        _Toggle(
+          _say(context, 'My buttons', 'أزراري'),
+          _buttons,
+          (on) => setState(() => _buttons = on),
+        ),
+      ],
+      config: (kit) => VideoConfig(
+        videoUrl: Samples.oceans,
+        title: _say(context, 'The ocean', 'المحيط'),
+        poster: _poster,
+        startAt: _resume ? const Duration(seconds: 24) : null,
+        onProgress: (position, total) {
+          if (position.inSeconds % 5 == 0) {
+            kit.log('onProgress', {
+              'at': position.inSeconds,
+              'of': total.inSeconds,
+            });
+          }
+        },
+        onCompleted: () => kit.log('onCompleted'),
+        skipIntro: _intro
+            ? const SkipRange(Duration(seconds: 2), Duration(seconds: 12))
+            : null,
+        cues: _question
+            ? [
+                VideoCue(
+                  at: const Duration(seconds: 15),
+                  builder: (context, resume) => _Question(
+                    onAnswer: (answer) {
+                      kit.log('answer', {'picked': answer});
+                      resume();
+                    },
+                  ),
+                ),
+              ]
+            : null,
+        preview: _preview
+            ? FreePreview(
+                until: const Duration(seconds: 20),
+                // Stands for your payment screen: here it just unlocks.
+                onLocked: () {
+                  kit.log('onLocked');
+                  setState(() => _preview = false);
+                },
+              )
+            : null,
+        watermark: _watermark
+            ? const VideoWatermark('user@example.com · ID 4821')
+            : null,
+        seekThumbnail: (position) => _poster,
+        buttons: _buttons
+            ? [
+                PlayerButton(
+                  icon: Icons.download_rounded,
+                  label: _say(context, 'Download', 'تحميل'),
+                  onTap: () => kit.log('download'),
+                ),
+                PlayerButton(
+                  icon: Icons.share_rounded,
+                  label: _say(context, 'Share', 'مشاركة'),
+                  onTap: () => kit.log('share'),
+                ),
+              ]
+            : null,
+        onAnalyticsEvent: kit.log,
+        // preview: null and the like must really clear, so the case builds a
+        // whole config each time instead of copying one.
+        playerConfig: YouTubePlayerConfig(text: kit.text),
+      ),
+    );
+  }
+}
+
+/// A sample question. The content of a cue is entirely yours.
+class _Question extends StatelessWidget {
+  final ValueChanged<String> onAnswer;
+
+  const _Question({required this.onAnswer});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: SizedBox(
+          width: 240,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Text(
+                _say(
+                  context,
+                  'Which widget stacks children vertically?',
+                  'أنهي Widget بيرتب تحت بعض؟',
+                ),
+                textAlign: TextAlign.center,
+              ),
+              for (final answer in const ['Row', 'Column', 'Stack'])
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.tonal(
+                    onPressed: () => onAnswer(answer),
+                    child: Text(answer),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Buttons of the app that drive the player.
+class ControllerCase extends StatefulWidget {
+  const ControllerCase({super.key});
+
+  @override
+  State<ControllerCase> createState() => _ControllerCaseState();
+}
+
+class _ControllerCaseState extends State<ControllerCase> {
+  final _player = AdaptivePlayerController();
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CasePage(
+      title: _say(context, 'Control from outside', 'تحكم من برة'),
+      note: _say(
+        context,
+        'These buttons belong to the app, not to the player.',
+        'الأزرار دي بتاعة التطبيق مش بتاعة المشغل.',
+      ),
+      text: _playerText(context),
+      controls: [
+        ListenableBuilder(
+          listenable: _player,
+          builder: (context, _) => Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton(
+                onPressed: _player.isPlaying ? _player.pause : _player.play,
+                child: Text(
+                  _player.isPlaying
+                      ? _say(context, 'Pause', 'إيقاف')
+                      : _say(context, 'Play', 'تشغيل'),
+                ),
+              ),
+              OutlinedButton(
+                onPressed: _player.toggleMute,
+                child: Text(
+                  _player.isMuted
+                      ? _say(context, 'Unmute', 'تشغيل الصوت')
+                      : _say(context, 'Mute', 'كتم'),
+                ),
+              ),
+              OutlinedButton(
+                onPressed: () => _player.seekTo(
+                  _player.position + const Duration(seconds: 10),
+                ),
+                child: Text(_say(context, '+10 seconds', '+10 ثواني')),
+              ),
+              OutlinedButton(
+                onPressed: () => _player.setSpeed(_player.speed == 1 ? 1.5 : 1),
+                child: Text('${_player.speed}x'),
+              ),
+              Text(
+                '${_player.position.inSeconds} / ${_player.duration.inSeconds}',
+                textDirection: TextDirection.ltr,
+              ),
+            ],
+          ),
+        ),
+      ],
+      config: (kit) => VideoConfig(
+        videoUrl: Samples.bunny720,
+        controller: _player,
         onAnalyticsEvent: kit.log,
         playerConfig: YouTubePlayerConfig(text: kit.text),
       ),

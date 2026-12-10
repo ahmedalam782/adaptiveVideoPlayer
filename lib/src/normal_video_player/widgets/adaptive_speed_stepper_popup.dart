@@ -1,3 +1,8 @@
+// The stepper widgets below are kept for apps that use them directly.
+// ignore_for_file: deprecated_member_use_from_same_package
+
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import '../../youtube_player/models/player_style_config.dart';
 import '../../youtube_player/models/player_text_config.dart';
@@ -5,23 +10,25 @@ import '../utils/player_chrome_utils.dart';
 import '../utils/video_player_web_safe.dart';
 import '../../core/widgets/player_glyphs.dart';
 import '../../core/widgets/player_tokens.dart';
+import 'adaptive_player_settings_sheet.dart';
+import 'player_menu.dart';
 
-/// Playback speed control for Windows, web, and tablet.
+/// Playback speed list for Windows, web, tablet and phone.
 ///
-/// [asSheet] is the full-width slider. Otherwise the card uses [maxWidth].
+/// [asSheet] sits at the bottom of the player. Otherwise it is a small card.
 class ResponsiveSpeedPanel extends StatelessWidget {
   final VideoPlayerController controller;
   final PlayerStyleConfig? styling;
   final PlayerTextConfig? messages;
   final VoidCallback? onClose;
 
-  /// Full-width bottom sheet used on phone and tablet surfaces.
+  /// Bottom sheet used on phone and tablet surfaces.
   final bool asSheet;
 
-  /// Caps the card width on smaller desktop and web players.
+  /// Narrows the card on a very small player.
   final double? maxWidth;
 
-  static const List<double> defaultSpeeds = [0.5, 0.75, 1.0, 1.25, 1.5];
+  static const List<double> defaultSpeeds = [0.75, 1.0, 1.25, 1.5, 2.0];
 
   const ResponsiveSpeedPanel({
     super.key,
@@ -33,188 +40,22 @@ class ResponsiveSpeedPanel extends StatelessWidget {
     this.maxWidth,
   });
 
-  String _formatSpeedLabel(double speed, BuildContext context) {
-    final normalWord = messages?.normalSpeedText ?? 'Normal';
-    if (speed == 1.0) {
-      return '1x ($normalWord)';
-    }
-    return '${speed}x';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final textDirection =
-        messages?.resolveTextDirection(context) ??
-        Directionality.maybeOf(context) ??
-        TextDirection.ltr;
-    final isRtl = textDirection == TextDirection.rtl;
-
-    if (asSheet) {
-      return Directionality(
-        textDirection: textDirection,
-        child: ResponsiveSpeedSheet(
-          controller: controller,
-          onClose: onClose,
-          formatLabel: (speed) => speed == 1.0 ? '1x' : '${speed}x',
-          normalLabel: messages?.normalSpeedText ?? (isRtl ? 'عادي' : 'Normal'),
-        ),
-      );
-    }
-
-    return Directionality(
-      textDirection: textDirection,
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
-          width: maxWidth ?? 420,
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-          decoration: BoxDecoration(
-            color: styling?.settingsBackgroundColor ?? PlayerTokens.menu,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.6),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-            border: Border.all(color: PlayerTokens.menuBorder),
-          ),
-          child: ValueListenableBuilder(
-            valueListenable: controller,
-            builder: (context, VideoPlayerValue value, _) {
-              final currentSpeed = value.playbackSpeed;
-
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Header
-                  Text(
-                    messages?.playbackSpeedText ??
-                        (isRtl ? 'سرعة العرض' : 'Playback Speed'),
-                    textAlign: isRtl ? TextAlign.right : TextAlign.left,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-
-                  // Horizontal Stepper Bar
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final stepCount = defaultSpeeds.length;
-
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.center,
-                        children: [
-                          // Base horizontal connecting track line
-                          Container(
-                            height: 2.5,
-                            margin: const EdgeInsets.symmetric(horizontal: 14),
-                            color: Colors.white.withValues(alpha: 0.28),
-                          ),
-
-                          // Discrete step nodes
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: List.generate(stepCount, (index) {
-                              final speed = defaultSpeeds[index];
-                              final isSelected =
-                                  (currentSpeed - speed).abs() < 0.05;
-
-                              return GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
-                                  controller.setPlaybackSpeed(speed);
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.all(8),
-                                  child: isSelected
-                                      ? Container(
-                                          width: 18,
-                                          height: 18,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: Colors.white,
-                                              width: 2.5,
-                                            ),
-                                          ),
-                                          child: Center(
-                                            child: Container(
-                                              width: 8,
-                                              height: 8,
-                                              decoration: const BoxDecoration(
-                                                color: Colors.white,
-                                                shape: BoxShape.circle,
-                                              ),
-                                            ),
-                                          ),
-                                        )
-                                      : Container(
-                                          width: 8,
-                                          height: 8,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.8,
-                                            ),
-                                            shape: BoxShape.circle,
-                                          ),
-                                        ),
-                                ),
-                              );
-                            }),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Labels Row
-                  Row(
-                    children: List.generate(defaultSpeeds.length, (index) {
-                      final speed = defaultSpeeds[index];
-                      final isSelected = (currentSpeed - speed).abs() < 0.05;
-
-                      return Expanded(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            controller.setPlaybackSpeed(speed);
-                          },
-                          child: Text(
-                            _formatSpeedLabel(speed, context),
-                            textAlign: index == 0
-                                ? TextAlign.start
-                                : (index == defaultSpeeds.length - 1
-                                      ? TextAlign.end
-                                      : TextAlign.center),
-                            style: TextStyle(
-                              color: isSelected
-                                  ? Colors.white
-                                  : Colors.white.withValues(alpha: 0.65),
-                              fontSize: isSelected ? 13 : 11.5,
-                              fontWeight: isSelected
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
+    final list = AdaptivePlayerSettingsSheet(
+      initialPage: SettingsPage.speed,
+      controller: controller,
+      styling: styling,
+      messages: messages,
+      onDismiss: onClose ?? () {},
     );
+    return asSheet
+        ? PlayerMenuSheet(styling: styling, child: list)
+        : PlayerMenuCard(
+            styling: styling,
+            width: math.min(playerMenuWidth, maxWidth ?? playerMenuWidth),
+            child: list,
+          );
   }
 }
 
@@ -222,6 +63,7 @@ class ResponsiveSpeedPanel extends StatelessWidget {
 typedef AdaptiveSpeedStepperPopup = ResponsiveSpeedPanel;
 
 /// Full-width speed stepper used on a phone or tablet.
+@Deprecated('The player shows a list now. This will be removed in 3.0.0.')
 class ResponsiveSpeedSheet extends StatelessWidget {
   final VideoPlayerController controller;
   final VoidCallback? onClose;
@@ -289,6 +131,7 @@ class ResponsiveSpeedSheet extends StatelessWidget {
 }
 
 /// Discrete speed stops. Each number sits under its own step.
+@Deprecated('The player shows a list now. This will be removed in 3.0.0.')
 class ResponsiveSpeedStepper extends StatelessWidget {
   final List<double> speeds;
   final double current;
@@ -391,6 +234,7 @@ class ResponsiveSpeedStepper extends StatelessWidget {
 }
 
 /// Line that runs through the speed steps, filled up to the selected stop.
+@Deprecated('The player shows a list now. This will be removed in 3.0.0.')
 class ResponsiveSpeedTrack extends StatelessWidget {
   final int count;
   final int fromIndex;
@@ -445,6 +289,7 @@ class ResponsiveSpeedTrack extends StatelessWidget {
 }
 
 /// The marker drawn on a speed number.
+@Deprecated('The player shows a list now. This will be removed in 3.0.0.')
 class ResponsiveSpeedStepDot extends StatelessWidget {
   final bool selected;
 
@@ -465,6 +310,7 @@ class ResponsiveSpeedStepDot extends StatelessWidget {
 }
 
 /// One speed label, centered on its slider stop.
+@Deprecated('The player shows a list now. This will be removed in 3.0.0.')
 class ResponsiveSpeedStop extends StatelessWidget {
   final String label;
   final String? caption;

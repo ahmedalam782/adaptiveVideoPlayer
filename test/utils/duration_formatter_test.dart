@@ -51,5 +51,14 @@ void main() {
       // 1 minute 30 seconds 500 milliseconds
       expect(durationFormatter(90500), '01:30');
     });
+
+    test('reads a negative length (a stream with no end) as zero', () {
+      expect(durationFormatter(-9007199254740990), '00:00');
+    });
+
+    test('drops the leading zero when asked', () {
+      expect(durationFormatter(65000, padMinutes: false), '1:05');
+      expect(durationFormatter(8130000, padHours: false), '2:15:30');
+    });
   });
 }

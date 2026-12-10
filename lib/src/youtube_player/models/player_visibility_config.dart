@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Configuration model for player control visibility and timeout settings (SRP)
 class PlayerVisibilityConfig {
   /// Whether to show video controls
@@ -20,7 +22,9 @@ class PlayerVisibilityConfig {
     if (_showMiniPlayerButton != null) {
       return _showMiniPlayerButton;
     }
-    return true;
+    if (kIsWeb) return true;
+    return defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS;
   }
 
   /// Whether to show volume / mute control button
@@ -123,6 +127,9 @@ class PlayerVisibilityConfig {
   /// Whether the end-of-episode prompt is shown on a phone.
   final bool showNextEpisodePrompt;
 
+  /// Whether replay and next are offered when the video ends.
+  final bool showEndScreen;
+
   /// Whether "Watch credits" is shown inside the end-of-episode prompt.
   final bool showWatchCreditsButton;
 
@@ -170,6 +177,7 @@ class PlayerVisibilityConfig {
     this.showScreenLockButton = true,
     this.showBrightnessSlider = true,
     this.showNextEpisodePrompt = true,
+    this.showEndScreen = true,
     this.showWatchCreditsButton = true,
     this.showSeekFeedback = true,
     this.showHoldToSpeed = true,
@@ -215,6 +223,7 @@ class PlayerVisibilityConfig {
     bool? showScreenLockButton,
     bool? showBrightnessSlider,
     bool? showNextEpisodePrompt,
+    bool? showEndScreen,
     bool? showWatchCreditsButton,
     bool? showSeekFeedback,
     bool? showHoldToSpeed,
@@ -264,6 +273,7 @@ class PlayerVisibilityConfig {
       showBrightnessSlider: showBrightnessSlider ?? this.showBrightnessSlider,
       showNextEpisodePrompt:
           showNextEpisodePrompt ?? this.showNextEpisodePrompt,
+      showEndScreen: showEndScreen ?? this.showEndScreen,
       showWatchCreditsButton:
           showWatchCreditsButton ?? this.showWatchCreditsButton,
       showSeekFeedback: showSeekFeedback ?? this.showSeekFeedback,

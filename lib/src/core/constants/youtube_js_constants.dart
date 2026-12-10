@@ -278,11 +278,18 @@ class YouTubeJsScripts {
       }
       return true;
     }
+    var lastSeenActivity = Date.now();
     function controlsAreShown() {
       try {
         var player = document.querySelector('.html5-video-player') || document.getElementById('movie_player');
         if (!player) return false;
         if (player.classList.contains('ytp-autohide') || player.classList.contains('ytp-hide-controls')) return false;
+        // YouTube hides its bar a few seconds after the last move while the
+        // video plays, and some versions of its page keep the bar in the
+        // layout while they do. Hide the picture-in-picture button with it.
+        var video = document.querySelector('video');
+        if (video && !video.paused && !video.ended &&
+            Date.now() - lastSeenActivity > 3500) return false;
         var chrome = player.querySelector('.ytp-chrome-bottom');
         if (chrome) {
           var style = window.getComputedStyle(chrome);
@@ -438,6 +445,7 @@ class YouTubeJsScripts {
       return false;
     }
     function onUserTouchActivity() {
+      lastSeenActivity = Date.now();
       sendToFlutter({ 'event': 'onTouchActivity' });
     }
     function onUserMoveActivity() {

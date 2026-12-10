@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../watch/watch_scope.dart';
 import '../../../core/constants/player_events.dart';
 import '../../../youtube_player/models/youtube_player_config.dart';
 import '../../models/video_config.dart';
@@ -43,6 +44,7 @@ class MobilePlayerChrome extends StatelessWidget {
   final VoidCallback? onAudioSubtitlesPressed;
   final VoidCallback? onSpeedPressed;
   final VoidCallback? onSettingsPressed;
+  final VoidCallback? onQualityPressed;
   final VoidCallback? onLockPressed;
   final ValueNotifier<double>? brightnessListenable;
 
@@ -76,6 +78,7 @@ class MobilePlayerChrome extends StatelessWidget {
     this.onAudioSubtitlesPressed,
     this.onSpeedPressed,
     this.onSettingsPressed,
+    this.onQualityPressed,
     this.onLockPressed,
     this.brightnessListenable,
   });
@@ -190,6 +193,7 @@ class MobilePlayerChrome extends StatelessWidget {
                         onAnalyticsEvent: onAnalyticsEvent,
                         onSpeedPressed: onSpeedPressed,
                         onSettingsPressed: onSettingsPressed,
+                        onQualityPressed: onQualityPressed,
                         onMiniPlayerPressed: onMiniPlayerPressed,
                         onEnterFullscreen: onEnterFullscreen,
                         onExitFullscreen: onExitFullscreen,
@@ -278,9 +282,10 @@ class MobileTopBar extends StatelessWidget {
           icon: Icons.skip_next_rounded,
           playerIcon: styling?.icons.nextEpisodeIcon,
           color: color,
-          tooltip:
-              messages?.nextEpisodeText ??
-              (isRtl ? 'الحلقة التالية' : 'Next Episode'),
+          tooltip: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).nextEpisodeText,
           onTap: onNextEpisode!,
         ),
       if (visibility.showEpisodesButton &&
@@ -290,7 +295,10 @@ class MobileTopBar extends StatelessWidget {
           icon: Icons.video_library_outlined,
           playerIcon: styling?.icons.episodesIcon,
           color: color,
-          tooltip: messages?.episodesText ?? (isRtl ? 'الحلقات' : 'Episodes'),
+          tooltip: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).episodesText,
           onTap: onEpisodesPressed!,
         ),
       if (visibility.showAudioSubtitlesButton &&
@@ -300,26 +308,40 @@ class MobileTopBar extends StatelessWidget {
           icon: Icons.closed_caption_outlined,
           playerIcon: styling?.icons.audioSubtitlesIcon,
           color: color,
-          tooltip:
-              messages?.audioAndSubtitlesText ??
-              (isRtl ? 'الصوت والترجمة' : 'Audio & Subtitles'),
+          tooltip: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).audioAndSubtitlesText,
           onTap: onAudioSubtitlesPressed!,
+        ),
+      // Casting is wanted at a glance, so it is not only inside the settings.
+      if (WatchScope.maybeOf(context) case final session?
+          when session.config.cast != null)
+        MobileRoundIconButton(
+          icon: Icons.cast_rounded,
+          color: color,
+          tooltip: session.config.messages.resolveFor(context).castText,
+          onTap: session.openCastPicker,
         ),
       if (visibility.showSettingsButton && onSettingsPressed != null)
         MobileRoundIconButton(
           icon: Icons.settings_outlined,
           playerIcon: styling?.icons.settingsIcon,
           color: color,
-          tooltip:
-              messages?.playerSettingsText ??
-              (isRtl ? 'الإعدادات' : 'Settings'),
+          tooltip: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).playerSettingsText,
           onTap: onSettingsPressed!,
         ),
       if (visibility.showScreenLockButton && onLockPressed != null)
         MobileRoundIconButton(
           icon: Icons.lock_outline_rounded,
           color: color,
-          tooltip: isRtl ? 'قفل الشاشة' : 'Lock screen',
+          tooltip: PlayerTextConfig.orBuiltIn(
+            messages,
+            rtl: isRtl,
+          ).lockScreenText,
           onTap: onLockPressed!,
         ),
     ];
@@ -332,7 +354,7 @@ class MobileTopBar extends StatelessWidget {
             icon: Icons.arrow_back_rounded,
             playerIcon: styling?.icons.backIcon,
             color: color,
-            tooltip: messages?.backText ?? (isRtl ? 'رجوع' : 'Back'),
+            tooltip: PlayerTextConfig.orBuiltIn(messages, rtl: isRtl).backText,
             onTap: onExitFullscreen!,
           ),
         if (isLive && visibility.showLiveBadge)
@@ -625,6 +647,7 @@ class MobileBottomBar extends StatelessWidget {
   onAnalyticsEvent;
   final VoidCallback? onSpeedPressed;
   final VoidCallback? onSettingsPressed;
+  final VoidCallback? onQualityPressed;
   final VoidCallback? onMiniPlayerPressed;
   final VoidCallback? onEnterFullscreen;
   final VoidCallback? onExitFullscreen;
@@ -648,6 +671,7 @@ class MobileBottomBar extends StatelessWidget {
     this.onAnalyticsEvent,
     this.onSpeedPressed,
     this.onSettingsPressed,
+    this.onQualityPressed,
     this.onMiniPlayerPressed,
     this.onEnterFullscreen,
     this.onExitFullscreen,
@@ -766,9 +790,7 @@ class MobileBottomBar extends StatelessWidget {
                               label: PlayerChromeUtils.playbackRateLabel(
                                 value.playbackSpeed,
                               ),
-                              tooltip:
-                                  messages?.playbackSpeedText ??
-                                  'Playback Speed',
+                              tooltip: messages?.playbackSpeedText ?? 'Speed',
                               color: color,
                               onTap: onSpeedPressed,
                             ),
@@ -777,7 +799,7 @@ class MobileBottomBar extends StatelessWidget {
                               label: quality.title,
                               tooltip: messages?.qualityText ?? 'Quality',
                               color: color,
-                              onTap: onSettingsPressed,
+                              onTap: onQualityPressed ?? onSettingsPressed,
                             ),
                           if (showMiniPlayer)
                             PlayerBarButton(

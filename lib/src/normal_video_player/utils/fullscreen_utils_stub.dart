@@ -1,3 +1,4 @@
+import 'dart:ui' show Rect;
 typedef FullscreenChangeCallback = void Function(bool isFullscreen);
 
 void enterBrowserFullscreen() {}
@@ -15,3 +16,6 @@ void applyDesktopScreenProtection(
   bool enabled, {
   void Function()? onScreenshot,
 }) {}
+
+/// No-op here: only Windows protects single regions.
+void applyDesktopProtectionRegions(List<Rect> regions) {}

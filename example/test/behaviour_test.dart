@@ -70,16 +70,76 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   }
 
+  testWidgets('a window shows a menu as a card above its button', (
+    tester,
+  ) async {
+    await open(tester);
+    final button = tester.getRect(find.byTooltip('Speed').first);
+    await tester.tap(find.byTooltip('Speed').first);
+    await settle(tester);
+
+    final menu = tester.getRect(find.text('1.25x'));
+    expect(menu.bottom, lessThan(button.top));
+    expect((menu.left - button.center.dx).abs(), lessThan(220));
+    await close(tester);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('the countdown after the end plays the next episode', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const second = 'https://example.com/second.mp4';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AdaptiveVideoPlayer(
+            config: VideoConfig(
+              videoUrl: _url,
+              episodes: [
+                VideoEpisode(id: '1', number: 1, title: 'One', videoUrl: _url),
+                VideoEpisode(
+                  id: '2',
+                  number: 2,
+                  title: 'Two',
+                  videoUrl: second,
+                ),
+              ],
+              playerConfig: YouTubePlayerConfig(
+                playback: PlayerPlaybackConfig(
+                  nextEpisodeCountdown: Duration(seconds: 2),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    platform.end();
+    await settle(tester);
+    expect(platform.calls, isNot(contains('create $second')));
+
+    await tester.pump(const Duration(seconds: 3));
+    await settle(tester);
+
+    expect(platform.calls, contains('create $second'));
+    expect(platform.calls, contains('play 1'));
+    await close(tester);
+  });
+
   testWidgets('Escape closes an open menu', (tester) async {
     await open(tester);
-    await tester.tap(find.byTooltip('Player Settings').first);
+    await tester.tap(find.byTooltip('Settings').first);
     await settle(tester);
-    expect(find.text('Quality (Resolution)'), findsOneWidget);
+    expect(find.text('Quality'), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await settle(tester);
 
-    expect(find.text('Quality (Resolution)'), findsNothing);
+    expect(find.text('Quality'), findsNothing);
     await close(tester);
   });
 
@@ -158,9 +218,9 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await settle(tester);
 
-    await tester.tap(find.byTooltip('Player Settings').first);
+    await tester.tap(find.byTooltip('Settings').first);
     await settle(tester);
-    await tester.tap(find.text('Quality (Resolution)'));
+    await tester.tap(find.text('Quality'));
     await settle(tester);
     await tester.tap(find.text('360p').last);
     await settle(tester);
@@ -206,14 +266,14 @@ void main() {
     );
     await settle(tester);
     await settle(tester);
-    await tester.tap(find.byTooltip('Player Settings').first);
+    await tester.tap(find.byTooltip('Settings').first);
     await settle(tester);
-    expect(find.text('Quality (Resolution)'), findsOneWidget);
+    expect(find.text('Quality'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await settle(tester);
 
-    expect(find.text('Quality (Resolution)'), findsNothing);
+    expect(find.text('Quality'), findsNothing);
     expect(find.byType(AdaptiveVideoPlayer), findsOneWidget);
 
     await tester.binding.handlePopRoute();
@@ -243,14 +303,14 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
     await settle(tester);
     expect(find.byType(NormalFullscreenOverlay), findsOneWidget);
-    await tester.tap(find.byTooltip('Player Settings').first);
+    await tester.tap(find.byTooltip('Settings').first);
     await settle(tester);
-    expect(find.text('Quality (Resolution)'), findsOneWidget);
+    expect(find.text('Quality'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await settle(tester);
 
-    expect(find.text('Quality (Resolution)'), findsNothing);
+    expect(find.text('Quality'), findsNothing);
     expect(find.byType(NormalFullscreenOverlay), findsOneWidget);
 
     await tester.binding.handlePopRoute();

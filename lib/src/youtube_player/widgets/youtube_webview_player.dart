@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:developer';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -290,6 +291,32 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
       return const Center(child: CircularProgressIndicator(color: Colors.red));
     }
 
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerHover: (_) => _reportPointerActivity(),
+      onPointerMove: (_) => _reportPointerActivity(),
+      onPointerDown: (_) => _reportPointerActivity(),
+      child: _buildWebView(),
+    );
+  }
+
+  DateTime _lastPointerReport = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// Tells the page the user is active, so the PiP button can follow
+  /// YouTube's controls where the frame itself cannot report that.
+  void _reportPointerActivity() {
+    final now = DateTime.now();
+    if (now.difference(_lastPointerReport) <
+        const Duration(milliseconds: 400)) {
+      return;
+    }
+    _lastPointerReport = now;
+    _webViewController?.evaluateJavascript(
+      source: 'if (typeof adaptiveOuterActivity === "function") adaptiveOuterActivity();',
+    );
+  }
+
+  Widget _buildWebView() {
     return InAppWebView(
       key: _inAppWebViewKey,
       webViewEnvironment: _sharedWebViewEnvironment,
@@ -315,8 +342,7 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
         userAgent: _usesDesktopUserAgent
             ? YouTubeJsScripts.desktopUserAgent
             : null,
-        supportMultipleWindows:
-            true, // Need this TRUE for onCreateWindow to fire on target="_blank"
+        supportMultipleWindows: true, // Need this TRUE for onCreateWindow to fire on target="_blank"
         useShouldOverrideUrlLoading: true,
         useHybridComposition: true,
       ),

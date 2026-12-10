@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/utils/player_rules.dart';
@@ -8,6 +9,7 @@ import '../core/services/screen_protection_service.dart';
 import '../youtube_player/models/youtube_player_config.dart';
 import 'adaptive_controls.dart';
 import 'mixins/normal_player_controller_mixin.dart';
+import 'mixins/normal_player_live_reconnect_mixin.dart';
 import 'mixins/normal_player_fullscreen_mixin.dart';
 import 'mixins/normal_player_pip_mixin.dart';
 import '../core/constants/player_events.dart';
@@ -19,6 +21,8 @@ import 'models/video_config.dart';
 import 'utils/player_surface_tier.dart';
 import 'utils/video_player_web_safe.dart';
 import 'views/normal_player_view.dart';
+import 'watch/watch_scope.dart';
+import 'watch/watch_session.dart';
 import 'widgets/normal_fullscreen_overlay.dart';
 import 'widgets/normal_mini_player_placeholder.dart';
 import 'widgets/normal_native_pip_view.dart';
@@ -145,6 +149,7 @@ class NormalVideoPlayer extends StatefulWidget {
 class NormalVideoPlayerState extends State<NormalVideoPlayer>
     with
         WidgetsBindingObserver,
+        NormalPlayerLiveReconnectMixin,
         NormalPlayerControllerMixin,
         NormalPlayerSubtitlesMixin,
         NormalPlayerPlaybackResilienceMixin,
@@ -155,6 +160,22 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   String? currentTitle;
   final OverlayPortalController _fullscreenPortal = OverlayPortalController();
   PlayerSurfaceTier? _fullscreenTier;
+  late final WatchSession _watch;
+
+  @override
+  bool get holdsPlayback => _watch.holding;
+
+  /// Where a video opens without asking, if the app chose not to ask.
+  Duration? get _jumpTo =>
+      widget.config.askBeforeResume ? null : widget.config.startAt;
+
+  void _watchController() {
+    final controller = videoPlayerController;
+    if (controller == null) return;
+    _watch.isLive = effectiveIsLive;
+    _watch.watch(controller);
+    widget.config.controller?.attach(controller, pause: () async => pause());
+  }
 
   /// `hide()` asserts when called twice after the error view took the portal's
   /// place.
@@ -194,13 +215,16 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     initPipListeners();
     initControllerState();
     _initStreamingState();
+    _watch = WatchSession(widget.config);
     initializeVideo(
+      startAt: _jumpTo,
       onPlaybackUpdate: _handlePlayerControllerUpdate,
       onEnsurePlayback: ensurePlaybackContinues,
     );
     initSubtitles();
     initFullscreenCoordinator(
       onFullscreenChanged: () {
+        ScreenProtectionService.setFullWindow(this, isInFullscreen);
         if (!isInFullscreen) _hidePortal();
       },
     );
@@ -240,6 +264,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     if (episode.videoUrl != null &&
         episode.videoUrl!.isNotEmpty &&
         episode.videoUrl != effectiveSource) {
+      _watch.reset();
       openVideo(
         episode.videoUrl!,
         quality: currentQuality == null
@@ -260,6 +285,11 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   }
 
   void _handleNextEpisode() {
+    final value = videoPlayerController?.value;
+    playNextOpened =
+        value != null &&
+        value.duration > Duration.zero &&
+        value.position >= value.duration;
     widget.onNextEpisode?.call();
 
     final next = nextEpisodeAfter(widget.episodes, currentEpisode);
@@ -302,7 +332,17 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     if (!newVideo) syncQualityOnUpdate(oldWidget);
     syncSubtitlesOnUpdate(oldWidget);
     _syncStreamingStateOnUpdate(oldWidget);
-    if (newVideo) _openNewVideo();
+    _watch.config = widget.config;
+    if (oldWidget.config.controller != widget.config.controller) {
+      oldWidget.config.controller?.detach();
+    }
+    if (newVideo) {
+      _openNewVideo();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _watch.configChanged();
+      });
+    }
     if (oldWidget.config.preventScreenCapture !=
             widget.config.preventScreenCapture ||
         oldWidget.config.onScreenshot != widget.config.onScreenshot) {
@@ -344,9 +384,11 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     if (url == effectiveSource || widget.videoSource == effectiveSource) {
       return;
     }
+    _watch.reset(startAt: widget.config.startAt);
     openVideo(
       url,
       quality: quality,
+      startAt: _jumpTo,
       onPlaybackUpdate: _handlePlayerControllerUpdate,
       onEnsurePlayback: ensurePlaybackContinues,
     );
@@ -370,6 +412,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   }
 
   void _handlePlayerControllerUpdate() {
+    _watchController();
     _pauseLeftoverMiniPlayer();
     handleControllerPlaybackUpdate(
       handlePipControllerUpdate,
@@ -384,13 +427,27 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   }
 
   @override
+  void liveReconnected() {
+    super.liveReconnected();
+    // The mini player must move to the new controller too.
+    if (isInMiniPlayer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) miniPlayerOverlayEntry?.markNeedsBuild();
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    widget.config.controller?.detach();
     ScreenProtectionService.setScreenshotAction(null);
     ScreenProtectionService.unregisterOwner(this);
+    ScreenProtectionService.setFullWindow(this, false);
     disposeFullscreenCoordinator();
     handlePipDisposal(() {
       videoPlayerController?.removeListener(_handlePlayerControllerUpdate);
       videoPlayerController?.dispose();
+      _watch.dispose();
     });
     super.dispose();
   }
@@ -461,10 +518,18 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     }
 
     if (!isInitialized) {
-      return NormalPlayerLoadingWidget(
+      final loading = NormalPlayerLoadingWidget(
         styling: widget.styling,
         customBuilder: widget.loadingBuilder,
         controller: videoPlayerController,
+      );
+      final poster = widget.config.poster;
+      if (poster == null) return loading;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          image: DecorationImage(image: poster, fit: BoxFit.cover),
+        ),
+        child: loading,
       );
     }
 
@@ -472,7 +537,8 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     final inNativePip = NativePipService.isInPip.value;
     final showControls = !inNativePip && widget.visibility.showControls;
 
-    final playerView = NormalPlayerView(
+    _watchController();
+    final view = NormalPlayerView(
       controller: videoPlayerController!,
       showControls: showControls,
       isFullScreen: isInFullscreen,
@@ -522,6 +588,25 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
       audioTracks: widget.audioTracks,
       currentAudioTrack: currentAudioTrack,
       onAudioTrackSelected: _handleAudioTrackSelected,
+    );
+    // The picture stays under the loader, so the controls keep working.
+    final playerView = WatchScope(
+      session: _watch,
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          view,
+          if (reconnecting)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: NormalPlayerReconnectingLoader(
+                  styling: widget.styling,
+                  customBuilder: widget.loadingBuilder,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
 
     final resolvedAspectRatio =
@@ -636,8 +721,13 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   }
 
   // Public playback API
-  void play() => videoPlayerController?.play();
+  void play() {
+    playAfterReconnect = true;
+    videoPlayerController?.play();
+  }
+
   void pause() {
+    playAfterReconnect = false;
     cancelPlaybackResilience();
     videoPlayerController?.pause();
   }

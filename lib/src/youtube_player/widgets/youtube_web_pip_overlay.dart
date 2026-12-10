@@ -6,6 +6,7 @@ import '../models/player_text_config.dart';
 import '../utils/youtube_web_export.dart';
 import 'youtube_web_iframe_view.dart';
 import '../../core/widgets/player_glyphs.dart';
+import '../utils/duration_formatter.dart';
 
 /// Chrome / YouTube styled Picture-in-Picture floating window for Flutter Web.
 ///
@@ -186,12 +187,11 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
     _onUserActivity();
   }
 
-  String _formatTime(double seconds) {
-    final totalSec = seconds.toInt();
-    final m = (totalSec ~/ 60).toString();
-    final s = (totalSec % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
+  String _formatTime(double seconds) => durationFormatter(
+    (seconds * 1000).toInt(),
+    padHours: false,
+    padMinutes: false,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +227,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
             ),
             child: Row(
               children: [
-                _buildYoutubeBadge(),
+                const _YoutubeBadge(),
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
@@ -371,7 +371,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                     ),
                     child: Row(
                       children: [
-                        _buildYoutubeBadge(),
+                        const _YoutubeBadge(),
                         const SizedBox(width: 8),
                         const Text(
                           'youtube.com',
@@ -384,7 +384,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                         ),
                         const Spacer(),
                         // Minimize (_)
-                        _buildHeaderButton(
+                        _RoundButton.header(
                           icon: Icons.remove_rounded,
                           size: 18,
                           tooltip: widget.text.minimizeText,
@@ -392,7 +392,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                         ),
                         const SizedBox(width: 4),
                         // Back to Tab / Restore (⧉)
-                        _buildHeaderButton(
+                        _RoundButton.header(
                           icon: Icons.open_in_new_rounded,
                           size: 16,
                           tooltip: widget.expandTooltip,
@@ -400,7 +400,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                         ),
                         const SizedBox(width: 4),
                         // Close (X)
-                        _buildHeaderButton(
+                        _RoundButton.header(
                           icon: Icons.close_rounded,
                           size: 18,
                           tooltip: widget.closeTooltip,
@@ -431,7 +431,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           // Replay 10s
-                          _buildCircleActionButton(
+                          _RoundButton.action(
                             icon: Icons.replay_10_rounded,
                             size: 26,
                             tooltip: widget.text.skipBackwardText,
@@ -460,7 +460,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                           ),
                           const SizedBox(width: 24),
                           // Forward 10s
-                          _buildCircleActionButton(
+                          _RoundButton.action(
                             icon: Icons.forward_10_rounded,
                             size: 26,
                             tooltip: widget.text.skipForwardText,
@@ -506,7 +506,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                           // Scrubber row with Previous | Slider | Next
                           Row(
                             children: [
-                              _buildBottomIconButton(
+                              _PlainButton(
                                 icon: Icons.skip_previous_rounded,
                                 size: 20,
                                 tooltip: widget.text.previousText,
@@ -542,7 +542,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                                   ),
                                 ),
                               ),
-                              _buildBottomIconButton(
+                              _PlainButton(
                                 icon: Icons.skip_next_rounded,
                                 size: 20,
                                 tooltip: widget.text.nextText,
@@ -565,7 +565,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                                   ),
                                 ),
                                 const Spacer(),
-                                _buildBottomIconButton(
+                                _PlainButton(
                                   icon: _isMuted
                                       ? Icons.volume_off_rounded
                                       : Icons.volume_up_rounded,
@@ -574,7 +574,7 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
                                   onTap: _toggleMute,
                                 ),
                                 const SizedBox(width: 4),
-                                _buildBottomIconButton(
+                                _PlainButton(
                                   icon: Icons.closed_caption_rounded,
                                   size: 19,
                                   color: _isCaptionEnabled
@@ -598,8 +598,13 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
       ),
     );
   }
+}
 
-  Widget _buildYoutubeBadge() {
+class _YoutubeBadge extends StatelessWidget {
+  const _YoutubeBadge();
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       width: 22,
       height: 16,
@@ -616,25 +621,45 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
       ),
     );
   }
+}
 
-  Widget _buildHeaderButton({
-    required IconData icon,
-    required double size,
-    required String tooltip,
-    required VoidCallback onTap,
-  }) {
+class _RoundButton extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final String tooltip;
+  final VoidCallback onTap;
+  final double diameter;
+  final Color background;
+
+  /// A small light button in the title bar.
+  _RoundButton.header({
+    required this.icon,
+    required this.size,
+    required this.tooltip,
+    required this.onTap,
+  }) : diameter = 26,
+       background = Colors.white.withValues(alpha: 0.1);
+
+  /// A larger dark button over the picture.
+  _RoundButton.action({
+    required this.icon,
+    required this.size,
+    required this.tooltip,
+    required this.onTap,
+  }) : diameter = 38,
+       background = Colors.black.withValues(alpha: 0.45);
+
+  @override
+  Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
+          width: diameter,
+          height: diameter,
+          decoration: BoxDecoration(color: background, shape: BoxShape.circle),
           child: Center(
             child: PlayerGlyphIcon(icon, color: Colors.white, size: size),
           ),
@@ -642,40 +667,25 @@ class _YouTubeWebPipOverlayState extends State<YouTubeWebPipOverlay> {
       ),
     );
   }
+}
 
-  Widget _buildCircleActionButton({
-    required IconData icon,
-    required double size,
-    required String tooltip,
-    required VoidCallback onTap,
-  }) {
-    return Tooltip(
-      message: tooltip,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.45),
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: PlayerGlyphIcon(icon, color: Colors.white, size: size),
-          ),
-        ),
-      ),
-    );
-  }
+class _PlainButton extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final String tooltip;
+  final VoidCallback onTap;
+  final Color color;
 
-  Widget _buildBottomIconButton({
-    required IconData icon,
-    required double size,
-    required String tooltip,
-    required VoidCallback onTap,
-    Color color = Colors.white,
-  }) {
+  const _PlainButton({
+    required this.icon,
+    required this.size,
+    required this.tooltip,
+    required this.onTap,
+    this.color = Colors.white,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip,
       child: GestureDetector(

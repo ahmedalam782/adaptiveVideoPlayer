@@ -49,20 +49,7 @@ class Win32DesktopPipService {
       calloc.free(rectPtr);
 
       if (w > 0 && w <= 440 && h > 0 && h <= 280) {
-        final monitorFromWindow = user32
-            .lookupFunction<
-              IntPtr Function(IntPtr, Uint32),
-              int Function(int, int)
-            >('MonitorFromWindow');
-        final hMonitor = monitorFromWindow(hwnd, monitorDefaultToPrimary);
-        final getMonitorInfo = user32
-            .lookupFunction<
-              Int32 Function(IntPtr, Pointer<MONITORINFO>),
-              int Function(int, Pointer<MONITORINFO>)
-            >('GetMonitorInfoW');
-        final miPtr = calloc<MONITORINFO>();
-        miPtr.ref.cbSize = sizeOf<MONITORINFO>();
-        getMonitorInfo(hMonitor, miPtr);
+        final miPtr = monitorInfoOf(user32, hwnd);
         final workLeft = miPtr.ref.rcWork.left;
         final workTop = miPtr.ref.rcWork.top;
         final workW = miPtr.ref.rcWork.right - workLeft;
@@ -183,22 +170,7 @@ class Win32DesktopPipService {
         }
       }
 
-      final monitorFromWindow = user32
-          .lookupFunction<
-            IntPtr Function(IntPtr, Uint32),
-            int Function(int, int)
-          >('MonitorFromWindow');
-      final hMonitor = monitorFromWindow(hwnd, monitorDefaultToPrimary);
-
-      final getMonitorInfo = user32
-          .lookupFunction<
-            Int32 Function(IntPtr, Pointer<MONITORINFO>),
-            int Function(int, Pointer<MONITORINFO>)
-          >('GetMonitorInfoW');
-
-      final miPtr = calloc<MONITORINFO>();
-      miPtr.ref.cbSize = sizeOf<MONITORINFO>();
-      getMonitorInfo(hMonitor, miPtr);
+      final miPtr = monitorInfoOf(user32, hwnd);
 
       final workRight = miPtr.ref.rcWork.right;
       final workBottom = miPtr.ref.rcWork.bottom;

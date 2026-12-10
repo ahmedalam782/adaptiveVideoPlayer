@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
+import '../models/watch_options.dart';
 import '../utils/fullscreen_utils_export.dart';
 import '../utils/video_player_web_safe.dart';
+import 'normal_mini_player_bar.dart';
 import 'normal_mini_player_content.dart';
 
 /// Floating draggable Picture-in-Picture (Mini-Player) overlay for NormalVideoPlayer.
@@ -14,6 +16,11 @@ class NormalMiniPlayerOverlay extends StatefulWidget {
   final PlayerTextConfig? messages;
   final PlayerStyleConfig? styling;
   final bool mirrorTimeline;
+  final VideoWatermark? watermark;
+
+  /// Shown on the phone bar. The title is the lesson, the subtitle the course.
+  final String? title;
+  final String? subtitle;
 
   const NormalMiniPlayerOverlay({
     super.key,
@@ -23,6 +30,9 @@ class NormalMiniPlayerOverlay extends StatefulWidget {
     this.messages,
     this.styling,
     this.mirrorTimeline = false,
+    this.watermark,
+    this.title,
+    this.subtitle,
   });
 
   @override
@@ -70,6 +80,7 @@ class _NormalMiniPlayerOverlayState extends State<NormalMiniPlayerOverlay> {
           backgroundColor: Colors.black,
           body: SizedBox.expand(
             child: NormalMiniPlayerContent(
+              watermark: widget.watermark,
               controller: widget.controller,
               isOsPipWindow: true,
               mirrorTimeline: widget.mirrorTimeline,
@@ -85,6 +96,32 @@ class _NormalMiniPlayerOverlayState extends State<NormalMiniPlayerOverlay> {
       );
     }
 
+    final phone = (MediaQuery.maybeSizeOf(context)?.width ?? 360) < 600;
+    final headline = widget.title ?? '';
+    if (phone && headline.isNotEmpty) {
+      return Directionality(
+        textDirection: textDirection,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              left: 10,
+              right: 10,
+              bottom: 10 + MediaQuery.paddingOf(context).bottom,
+              child: NormalMiniPlayerBar(
+                controller: widget.controller,
+                title: headline,
+                subtitle: widget.subtitle,
+                messages: widget.messages,
+                onClose: widget.onClose,
+                onExpand: widget.onExpand,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Directionality(
       textDirection: textDirection,
       child: Stack(
@@ -95,6 +132,7 @@ class _NormalMiniPlayerOverlayState extends State<NormalMiniPlayerOverlay> {
             right: isRtl ? null : (16 - _offset.dx),
             bottom: 24 - _offset.dy,
             child: NormalMiniPlayerContent(
+              watermark: widget.watermark,
               controller: widget.controller,
               isOsPipWindow: false,
               mirrorTimeline: widget.mirrorTimeline,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'episodes_done_count.dart';
 import '../../youtube_player/models/player_style_config.dart';
 import '../../youtube_player/models/player_text_config.dart';
 import '../models/video_episode.dart';
@@ -133,12 +134,24 @@ class _ResponsiveEpisodesPanelState extends State<ResponsiveEpisodesPanel>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      widget.messages?.episodesText ??
-                          (isRtl ? 'الحلقات' : 'Episodes'),
+                      PlayerTextConfig.orBuiltIn(
+                        widget.messages,
+                        rtl: isRtl,
+                      ).episodesText,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: EpisodesDoneCount(
+                        episodes: widget.episodes,
+                        messages: PlayerTextConfig.orBuiltIn(
+                          widget.messages,
+                          rtl: isRtl,
+                        ),
                       ),
                     ),
                     if (widget.onClose != null)
@@ -179,9 +192,10 @@ class _ResponsiveEpisodesPanelState extends State<ResponsiveEpisodesPanel>
                       playedColor:
                           widget.styling?.progressBarPlayedColor ??
                           PlayerTokens.accent,
-                      nowPlayingText:
-                          widget.messages?.nowPlayingText ??
-                          (isRtl ? 'يعرض الآن' : 'Now Playing'),
+                      nowPlayingText: PlayerTextConfig.orBuiltIn(
+                        widget.messages,
+                        rtl: isRtl,
+                      ).nowPlayingText,
                       wave: _waveController,
                       onTap: () {
                         setState(() => _selectedEpisode = ep);

@@ -29,6 +29,12 @@ class PlayerPlaybackConfig {
   /// Off by default, so media controls run left to right in every language.
   final bool mirrorProgressBarInRtl;
 
+  /// How long the "next episode" button takes to fill before the player moves
+  /// on by itself. The card shows in the last 20 seconds; "Watch credits"
+  /// cancels it. `null`, the default, never moves on by itself. Direct videos
+  /// only; YouTube links have no card.
+  final Duration? nextEpisodeCountdown;
+
   const PlayerPlaybackConfig({
     this.autoPlay = false,
     this.loop = false,
@@ -39,6 +45,7 @@ class PlayerPlaybackConfig {
     this.allowExternalLinks = true,
     this.playbackSpeed,
     this.mirrorProgressBarInRtl = false,
+    this.nextEpisodeCountdown,
   });
 
   /// Convenience getter for mute state
@@ -55,6 +62,7 @@ class PlayerPlaybackConfig {
     bool? allowExternalLinks,
     double? playbackSpeed,
     bool? mirrorProgressBarInRtl,
+    Duration? nextEpisodeCountdown,
   }) {
     return PlayerPlaybackConfig(
       autoPlay: autoPlay ?? this.autoPlay,
@@ -67,6 +75,7 @@ class PlayerPlaybackConfig {
       playbackSpeed: playbackSpeed ?? this.playbackSpeed,
       mirrorProgressBarInRtl:
           mirrorProgressBarInRtl ?? this.mirrorProgressBarInRtl,
+      nextEpisodeCountdown: nextEpisodeCountdown ?? this.nextEpisodeCountdown,
     );
   }
 }

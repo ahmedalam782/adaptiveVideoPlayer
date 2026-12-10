@@ -30,7 +30,7 @@ void registerYoutubeWebIframe(
       ..style.width = '100%'
       ..style.height = '100%'
       ..src =
-          'https://www.youtube.com/embed/$videoId?enablejsapi=1&autoplay=${autoPlay ? 1 : 0}&mute=${mute ? 1 : 0}&playsinline=1&rel=0&iv_load_policy=3&vq=medium&hl=$languageCode&fs=1$loopParams$ccParams$controlsParam'
+          'https://www.youtube.com/embed/$videoId?enablejsapi=1&autoplay=${autoPlay ? 1 : 0}&mute=${mute ? 1 : 0}&playsinline=1&rel=0&hl=$languageCode&fs=1$loopParams$ccParams$controlsParam'
       ..allowFullscreen = true
       ..allow = YouTubeJsScripts.iframeAllowPermissions;
     return iframe;

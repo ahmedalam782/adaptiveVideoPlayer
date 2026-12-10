@@ -1,6 +1,24 @@
 ## 2.1.0
 
+- **Added (watching):** `headers`, `startAt` with a resume question, `onProgress`, `onCompleted`, `poster`, `skipIntro`, `cues`, `preview`, `watermark`, `seekThumbnail`, your own `buttons` and an end screen with replay.
+- **Changed (compatibility):** The minimum is now Flutter 3.50.2 and Dart 3.14.2.
+- **Added:** `AdaptivePlayerController`.
+- **Changed (mini player on phones):** On a phone the mini player is a bar along the bottom with a small picture, the lesson title, the course name, play or pause, close and a progress line, as designed. Without a title it stays a floating window.
+- **Changed (reels icons):** The like, comment, share and send icons and the comment sheet's send button follow the design's icon family instead of the Material ones.
+- **Changed (Android picture-in-picture):** The three buttons use the design's back 10, pause or play, and forward 10 icons instead of the system ones.
+- **Fixed (YouTube):** The extra picture-in-picture button now hides with YouTube's own controls, also on Windows, where it comes back when the mouse moves.
+- **Changed (screen capture):** On Android and Windows `preventScreenCapture` turns only the video black in screenshots and recordings, not the whole screen. Full screen and YouTube still protect the whole window.
+- **Changed (YouTube):** The player is YouTube's own on every platform. It no longer forces medium quality, hides cards, or asks for reduced branding. The extra mini player button is off by default on Android and iOS, which go to picture-in-picture when you leave the app. Set `showMiniPlayerButton: true` to bring it back.
+- **Added:** `AdaptiveReelsPlayer`, `AdaptiveStoriesPlayer`, `AdaptiveAudioPlayer`, `AdaptiveVideoPreview` and `AdaptiveVideoSlider`.
+- **Added:** `ads`, `banners`, `download` (`VideoDownload`, `AdaptiveDownloadList`), and `cast` and `drm` screens that call your own libraries. The package does not cast or decrypt.
+- **Added:** `VideoQuality.note`, a loop switch in the phone settings and a done count in the lesson list.
+- **Fixed:** A custom `analyticsService` now receives the events of direct videos, not only YouTube ones.
 - **New look:** One glass control bar on desktop and tablet, a matching phone layout, and restyled menus, error, lock, double-tap and mini player states.
+- **Added:** `PlayerPlaybackConfig.nextEpisodeCountdown`. A fill crosses the **Next episode** button and the player moves on; **Watch credits** cancels it. Off by default.
+- **Fixed:** "Next" after a video has ended starts the next one playing.
+- **Menus:** Quality, speed, subtitles, audio, loop and settings are short lists with a check on the current choice. On desktop, web and tablet each opens as a card above its own button; on phones as a bottom sheet. The quality and CC buttons open their own list, audio and loop are rows in Settings, and the settings menu can no longer be dragged.
+- **Changed (speed):** The speeds are 0.75, 1, 1.25, 1.5 and 2. `ResponsiveSpeedSheet` and the other speed stepper classes are deprecated.
+- **Changed defaults (texts):** `playerSettingsText` is "Settings", `qualityText` "Quality", `playbackSpeedText` "Speed" and `loopVideoText` "Loop", in every built-in language. Added `loopOnText` and `loopOffText`. In Arabic, subtitles off now reads "بدون".
 - **New icons:** A rounded icon family replaces the Material defaults. Your own `PlayerIcon` overrides are used as before.
 - **Changed defaults:** `bottomBarLayout` is now `BottomBarLayout.inline`; the accent is `#4D8DFF` with a white thumb; loading and error colors are white.
 - **Changed defaults:** `mirrorProgressBarInRtl` is now `false`, so media controls stay left to right in Arabic. Set it to `true` to mirror them.
@@ -9,10 +27,15 @@
 - **Added:** `PlayerTextConfig` fields `watchCreditsText`, `seasonText`, `previousText`, `nextText`, `minimizeText`, `webViewRequiredText` and `downloadWebViewText`. `PlayerTextConfig.arabic()` is no longer deprecated.
 - **Fixed (Arabic):** Web mini player tooltips, the WebView2 message, the season label and the speed menu were English.
 - **Fixed (Example):** Picking a language without a translation file no longer stops the app on an error screen, and its sample titles are Arabic in Arabic.
+- **Added:** `PlayerTextConfig` fields `lockScreenText`, `screenLockedText`, `tapToUnlockText` and `defaultTrackText`.
+- **Fixed (Web):** A stream with no end showed a broken time such as `-59:-0.0`. It now shows as live.
+- **Changed (YouTube web mini player):** Times from one hour up read `1:15:00`, not `75:00`.
+- **Internal:** Helper methods that built widgets became widget classes, and there is less repeated code. Time formatting is shared.
 - **Phone:** The labelled action row is replaced by icons in the top row and chips in the bottom bar.
 - **Example:** Rewritten as a list of cases. Each page sends only the data for its case and lists the events the player calls back.
 - **Fixed:** The next button shows only when there is a next episode in `episodes` or you pass `onNextEpisode`.
 - **Fixed:** The title is drawn once. The bottom bar shows it only when the top row does not, such as in fullscreen.
+- **Smaller download:** Old design images and unused fonts are left out of the published package, which goes from about 15 MB to under 1 MB.
 - **Fixed:** Live videos no longer show the speed control.
 - **Fixed:** A `qualities` list no longer turns a live video off. The player is live when `VideoConfig.isLive` or the selected `VideoQuality.isLive` is `true`.
 - **Changed:** In `video_initialized`, `duration` can now be `null`, for live and unknown lengths, where it used to be a number. Read it as `int?`.
@@ -35,6 +58,7 @@
 - **Fixed:** If a video fails while in fullscreen, the player leaves fullscreen to show the error.
 - **Fixed:** The Back button closes an open menu first, then fullscreen, then the page.
 - **Fixed:** A dropped connection reloads the video once where it stopped, and Retry continues from there.
+- **Fixed (Live):** A direct live stream that drops now comes back by itself at the newest moment of the broadcast. The player keeps trying for 10 minutes, then shows the error with Retry. Before, it could freeze or stay on the error.
 - **Fixed (Windows, Linux):** A link that cannot be opened shows the error after 30 seconds instead of loading forever.
 - **Fixed (Android):** A missing file reads as "failed to load", not "format not compatible".
 - **Fixed (Arabic):** Skip buttons and times in the mini player and separate-buttons layout stay left to right, and subtitles and episode texts read in their own language's direction.

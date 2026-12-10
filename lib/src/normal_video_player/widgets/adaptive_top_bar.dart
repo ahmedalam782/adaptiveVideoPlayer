@@ -4,6 +4,7 @@ import '../../core/widgets/player_tokens.dart';
 import '../../core/constants/player_strings.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
+import '../watch/player_custom_buttons.dart';
 import 'adaptive_circle_pill_button.dart';
 import 'adaptive_live_indicator.dart';
 
@@ -116,7 +117,10 @@ class AdaptiveTopBar extends StatelessWidget {
                   onLockPressed != null
               ? AdaptiveCirclePillButton(
                   icon: Icons.lock_outline_rounded,
-                  tooltip: isRtl ? 'قفل الشاشة' : 'Lock screen',
+                  tooltip: PlayerTextConfig.orBuiltIn(
+                    messages,
+                    rtl: isRtl,
+                  ).lockScreenText,
                   onTap: onLockPressed!,
                   color: iconColor,
                 )
@@ -152,9 +156,15 @@ class AdaptiveTopBar extends StatelessWidget {
               AdaptiveCirclePillButton(
                 playerIcon: styling?.icons.speedIcon,
                 icon: Icons.speed_rounded,
-                tooltip: messages?.playbackSpeedText ?? 'Playback Speed',
+                tooltip: messages?.playbackSpeedText ?? 'Speed',
                 onTap: onSpeedPressed!,
                 color: iconColor,
+              ),
+            for (final button in PlayerCustomButtons.of(context))
+              AdaptiveCirclePillButton(
+                icon: button.icon,
+                tooltip: button.label,
+                onTap: button.onTap,
               ),
             if ((visibility?.showSettingsButton ?? true) &&
                 onSettingsPressed != null)

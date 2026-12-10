@@ -1,4 +1,6 @@
+import 'dart:ui' show Rect;
 import 'dart:js_interop';
+
 import 'package:web/web.dart' as web;
 
 typedef FullscreenChangeCallback = void Function(bool isFullscreen);
@@ -377,3 +379,6 @@ void applyDesktopScreenProtection(
     }
   } catch (_) {}
 }
+
+/// No-op here: only Windows protects single regions.
+void applyDesktopProtectionRegions(List<Rect> regions) {}

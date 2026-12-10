@@ -163,6 +163,24 @@ int findFlutterWindow(DynamicLibrary user32) {
   return 0;
 }
 
+/// The screen and work area of the monitor that holds [hwnd].
+/// The caller frees the result with `calloc.free`.
+Pointer<MONITORINFO> monitorInfoOf(DynamicLibrary user32, int hwnd) {
+  final monitorFromWindow = user32
+      .lookupFunction<IntPtr Function(IntPtr, Uint32), int Function(int, int)>(
+        'MonitorFromWindow',
+      );
+  final getMonitorInfo = user32
+      .lookupFunction<
+        Int32 Function(IntPtr, Pointer<MONITORINFO>),
+        int Function(int, Pointer<MONITORINFO>)
+      >('GetMonitorInfoW');
+  final info = calloc<MONITORINFO>();
+  info.ref.cbSize = sizeOf<MONITORINFO>();
+  getMonitorInfo(monitorFromWindow(hwnd, monitorDefaultToPrimary), info);
+  return info;
+}
+
 int getWindowLong(DynamicLibrary user32, int hwnd, int index) {
   try {
     final fn = user32

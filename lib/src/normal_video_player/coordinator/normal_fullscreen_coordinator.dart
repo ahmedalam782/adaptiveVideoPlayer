@@ -1,6 +1,5 @@
-import 'package:flutter/foundation.dart';
+import '../../core/utils/fullscreen_system_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import '../utils/fullscreen_utils_export.dart';
 import '../utils/player_surface_tier.dart';
@@ -74,24 +73,7 @@ class NormalFullscreenCoordinator extends ChangeNotifier {
     _onFullscreenChanged?.call();
 
     enterBrowserFullscreen();
-    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    final isMobile =
-        !kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS);
-    if (isMobile) {
-      // One landscape direction. Listing both makes iOS rotate, then rotate again.
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.landscapeLeft,
-      ]);
-    } else {
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-      ]);
-    }
+    await applyFullscreenSystemUi();
   }
 
   /// Drop the fullscreen surface without a second native window resize.
@@ -120,27 +102,7 @@ class NormalFullscreenCoordinator extends ChangeNotifier {
 
     exitBrowserFullscreen();
 
-    final isMobile =
-        !kIsWeb &&
-        (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS);
-    if (isMobile) {
-      // One restore. A portrait lock followed by every orientation turns the phone twice.
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ]);
-    } else {
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-      ]);
-    }
-    await SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: SystemUiOverlay.values,
-    );
+    await restoreSystemUi();
   }
 
   /// Disposes active overlay on widget dispose

@@ -7,6 +7,7 @@ import '../../core/mixins/volume_feedback_mixin.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../../youtube_player/utils/player_utils.dart';
 import '../adaptive_controls.dart';
+import '../watch/adaptive_player_controller.dart';
 import 'audio_track.dart';
 import 'subtitle_track.dart';
 import 'video_chapter.dart';
@@ -14,8 +15,12 @@ import 'video_episode.dart';
 import 'video_file_extension.dart';
 import 'video_quality.dart';
 import 'video_source_type.dart';
+import '../download/video_download.dart';
+import 'extra_options.dart';
+import 'watch_options.dart';
 import '../utils/video_player_web_safe.dart';
 
+export '../watch/adaptive_player_controller.dart';
 export 'audio_track.dart';
 export 'subtitle_track.dart';
 export 'video_chapter.dart';
@@ -23,6 +28,9 @@ export 'video_episode.dart';
 export 'video_file_extension.dart';
 export 'video_quality.dart';
 export 'video_source_type.dart';
+export '../download/video_download.dart';
+export 'extra_options.dart';
+export 'watch_options.dart';
 
 /// Configuration model for the adaptive video player
 class VideoConfig {
@@ -143,6 +151,62 @@ class VideoConfig {
   /// while playing. Defaults to `true`.
   final bool autoPipOnBackground;
 
+  /// Sent with every request for the video, such as an `Authorization` token.
+  /// A browser cannot add them, so use a signed link on the web.
+  final Map<String, String>? headers;
+
+  /// Where the viewer stopped last time. Direct videos only, not YouTube.
+  final Duration? startAt;
+
+  /// Whether [startAt] asks "resume or start over" or just jumps there.
+  final bool askBeforeResume;
+
+  /// Runs about once a second while the video moves, so you can save the place.
+  final void Function(Duration position, Duration total)? onProgress;
+
+  /// Runs when the video reaches its end.
+  final VoidCallback? onCompleted;
+
+  /// Picture shown until the video first plays.
+  final ImageProvider? poster;
+
+  /// Faint text over the video, usually the viewer's name.
+  final VideoWatermark? watermark;
+
+  /// Locks the video after the free part.
+  final FreePreview? preview;
+
+  /// Offers "Skip intro" while the video is inside this range.
+  final SkipRange? skipIntro;
+
+  /// Your own content, such as a question, at set times.
+  final List<VideoCue>? cues;
+
+  /// Your picture for a time, shown while the viewer moves the progress bar.
+  /// Without it the player draws the frame itself for network videos.
+  final ImageProvider? Function(Duration position)? seekThumbnail;
+
+  /// Your own buttons, such as download or share.
+  final List<PlayerButton>? buttons;
+
+  /// Video ads before and during the video. Direct videos only.
+  final List<VideoAd>? ads;
+
+  /// Your banners over the video at set times.
+  final List<VideoBanner>? banners;
+
+  /// Adds a download button for this video.
+  final VideoDownload? download;
+
+  /// Adds a button to play on a TV, using your casting library.
+  final CastConfig? cast;
+
+  /// Asks you whether this device may play, before it does.
+  final DrmConfig? drm;
+
+  /// Drives the player from outside it.
+  final AdaptivePlayerController? controller;
+
   /// Complete player configuration using YouTube models
   final YouTubePlayerConfig playerConfig;
 
@@ -181,6 +245,24 @@ class VideoConfig {
     this.preventScreenCapture = false,
     this.onScreenshot,
     this.autoPipOnBackground = true,
+    this.headers,
+    this.startAt,
+    this.askBeforeResume = true,
+    this.onProgress,
+    this.onCompleted,
+    this.poster,
+    this.watermark,
+    this.preview,
+    this.skipIntro,
+    this.cues,
+    this.seekThumbnail,
+    this.buttons,
+    this.ads,
+    this.banners,
+    this.download,
+    this.cast,
+    this.drm,
+    this.controller,
     this.playerConfig = const YouTubePlayerConfig(),
   });
 
@@ -229,6 +311,24 @@ class VideoConfig {
     bool? preventScreenCapture,
     VoidCallback? onScreenshot,
     bool? autoPipOnBackground,
+    Map<String, String>? headers,
+    Duration? startAt,
+    bool? askBeforeResume,
+    void Function(Duration position, Duration total)? onProgress,
+    VoidCallback? onCompleted,
+    ImageProvider? poster,
+    VideoWatermark? watermark,
+    FreePreview? preview,
+    SkipRange? skipIntro,
+    List<VideoCue>? cues,
+    ImageProvider? Function(Duration position)? seekThumbnail,
+    List<PlayerButton>? buttons,
+    List<VideoAd>? ads,
+    List<VideoBanner>? banners,
+    VideoDownload? download,
+    CastConfig? cast,
+    DrmConfig? drm,
+    AdaptivePlayerController? controller,
     YouTubePlayerConfig? playerConfig,
   }) {
     return VideoConfig(
@@ -267,6 +367,24 @@ class VideoConfig {
       preventScreenCapture: preventScreenCapture ?? this.preventScreenCapture,
       onScreenshot: onScreenshot ?? this.onScreenshot,
       autoPipOnBackground: autoPipOnBackground ?? this.autoPipOnBackground,
+      headers: headers ?? this.headers,
+      startAt: startAt ?? this.startAt,
+      askBeforeResume: askBeforeResume ?? this.askBeforeResume,
+      onProgress: onProgress ?? this.onProgress,
+      onCompleted: onCompleted ?? this.onCompleted,
+      poster: poster ?? this.poster,
+      watermark: watermark ?? this.watermark,
+      preview: preview ?? this.preview,
+      skipIntro: skipIntro ?? this.skipIntro,
+      cues: cues ?? this.cues,
+      seekThumbnail: seekThumbnail ?? this.seekThumbnail,
+      buttons: buttons ?? this.buttons,
+      ads: ads ?? this.ads,
+      banners: banners ?? this.banners,
+      download: download ?? this.download,
+      cast: cast ?? this.cast,
+      drm: drm ?? this.drm,
+      controller: controller ?? this.controller,
       playerConfig: playerConfig ?? this.playerConfig,
     );
   }

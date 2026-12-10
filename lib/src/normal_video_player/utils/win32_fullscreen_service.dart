@@ -60,22 +60,7 @@ class Win32FullscreenService {
       getWindowPlacement(hwnd, _savedPlacement!);
 
       // 3. Get monitor rect
-      final monitorFromWindow = user32
-          .lookupFunction<
-            IntPtr Function(IntPtr, Uint32),
-            int Function(int, int)
-          >('MonitorFromWindow');
-      final hMonitor = monitorFromWindow(hwnd, monitorDefaultToPrimary);
-
-      final getMonitorInfo = user32
-          .lookupFunction<
-            Int32 Function(IntPtr, Pointer<MONITORINFO>),
-            int Function(int, Pointer<MONITORINFO>)
-          >('GetMonitorInfoW');
-
-      final miPtr = calloc<MONITORINFO>();
-      miPtr.ref.cbSize = sizeOf<MONITORINFO>();
-      getMonitorInfo(hMonitor, miPtr);
+      final miPtr = monitorInfoOf(user32, hwnd);
 
       final left = miPtr.ref.rcMonitor.left;
       final top = miPtr.ref.rcMonitor.top;

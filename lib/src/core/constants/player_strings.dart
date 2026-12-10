@@ -10,7 +10,7 @@ class PlayerStrings {
   static const String pause = 'Pause';
   static const String stop = 'Stop';
   static const String replay = 'Replay';
-  static const String loopVideo = 'Loop Video';
+  static const String loopVideo = 'Loop';
 
   // Seeking & Navigation
   static const String seekBackward = 'Seek backward';
@@ -39,10 +39,10 @@ class PlayerStrings {
 
   // Settings & Options
   static const String settings = 'Settings';
-  static const String playerSettings = 'Player Settings';
+  static const String playerSettings = 'Settings';
   static const String quality = 'Quality';
   static const String subtitles = 'Subtitles';
-  static const String playbackSpeed = 'Playback Speed';
+  static const String playbackSpeed = 'Speed';
   static const String autoPlay = 'Auto Play';
   static const String forceHdQuality = 'Force HD Quality';
   static const String enableCaptions = 'Enable Captions';

@@ -3,9 +3,12 @@ import '../../core/widgets/player_tokens.dart';
 import '../../core/constants/player_events.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_chapter.dart';
+import '../models/extra_options.dart';
 import '../utils/video_player_web_safe.dart';
+import '../watch/watch_scope.dart';
 import 'adaptive_video_surface.dart';
 import 'buffer_slider.dart';
+import 'adaptive_duration_display.dart';
 
 /// Progress bar slider for video scrubbing with gradient track, buffered progress, chapters, and YouTube-style hover timestamp tooltip.
 class AdaptiveProgressBar extends StatefulWidget {
@@ -117,6 +120,9 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
   }
 
   void _requestPreviewSeek(Duration target, {bool force = false}) {
+    // The developer's own pictures need no second video.
+    final scope = context.getInheritedWidgetOfExactType<WatchScope>();
+    if (scope?.notifier?.config.seekThumbnail != null) return;
     _pendingSeekDuration = target;
     if (_previewController == null) {
       _ensurePreviewController(target);
@@ -154,16 +160,6 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
     } finally {
       _isSeekingPreview = false;
     }
-  }
-
-  String _formatPreviewTime(Duration d) {
-    final hours = d.inHours;
-    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    if (hours > 0) {
-      return '$hours:$minutes:$seconds';
-    }
-    return '$minutes:$seconds';
   }
 
   void _updateHoverPosition(
@@ -222,6 +218,12 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                 _previewController!.value.isInitialized)
             ? _previewController
             : null;
+        final picture = previewDuration == null
+            ? null
+            : WatchScope.maybeOf(
+                context,
+              )?.config.seekThumbnail?.call(previewDuration);
+        final hasPicture = picture != null || activePreviewCtrl != null;
 
         final isRtlMode =
             (widget.playback?.mirrorProgressBarInRtl ?? false) &&
@@ -264,9 +266,9 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                     clipBehavior: Clip.none,
                     alignment: Alignment.center,
                     children: [
-                      if (previewDuration != null || activePreviewCtrl != null)
+                      if (previewDuration != null || hasPicture)
                         Positioned(
-                          top: activePreviewCtrl != null
+                          top: hasPicture
                               ? (previewChapter != null ? -118 : -102)
                               : (previewChapter != null ? -48 : -32),
                           left: tooltipLeft,
@@ -278,7 +280,7 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (activePreviewCtrl != null) ...[
+                                    if (hasPicture) ...[
                                       Container(
                                         width: thumbWidth,
                                         height: thumbHeight,
@@ -305,41 +307,16 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                                           borderRadius: BorderRadius.circular(
                                             6.4,
                                           ),
-                                          child: FittedBox(
-                                            fit: BoxFit.cover,
-                                            clipBehavior: Clip.hardEdge,
-                                            child: SizedBox(
-                                              width:
-                                                  activePreviewCtrl
-                                                          .value
-                                                          .size
-                                                          .width >
-                                                      0
-                                                  ? activePreviewCtrl
-                                                        .value
-                                                        .size
-                                                        .width
-                                                  : 320,
-                                              height:
-                                                  activePreviewCtrl
-                                                          .value
-                                                          .size
-                                                          .height >
-                                                      0
-                                                  ? activePreviewCtrl
-                                                        .value
-                                                        .size
-                                                        .height
-                                                  : 180,
-                                              child: VideoPlayer(
-                                                activePreviewCtrl,
-                                                key:
-                                                    AdaptiveVideoSurface.keyForController(
-                                                      activePreviewCtrl,
-                                                    ),
-                                              ),
-                                            ),
-                                          ),
+                                          child: picture != null
+                                              ? Image(
+                                                  image: picture,
+                                                  fit: BoxFit.cover,
+                                                  gaplessPlayback: true,
+                                                )
+                                              : _FramePreview(
+                                                  controller:
+                                                      activePreviewCtrl!,
+                                                ),
                                         ),
                                       ),
                                       const SizedBox(height: 5),
@@ -371,7 +348,7 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                                                 ),
                                               ),
                                             Text(
-                                              _formatPreviewTime(
+                                              AdaptiveDurationDisplay.formatDuration(
                                                 previewDuration,
                                               ),
                                               style: const TextStyle(
@@ -435,6 +412,12 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                             duration: value.duration,
                             hoverFraction: _isHovered ? _hoverFraction : null,
                             chapters: widget.chapters,
+                            ads: [
+                              for (final ad
+                                  in WatchScope.maybeOf(context)?.config.ads ??
+                                      const <VideoAd>[])
+                                if (ad.at > Duration.zero) ad.at,
+                            ],
                           ),
                         ),
                         child: Slider(
@@ -490,7 +473,7 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
                   final remainingMs = (duration - position)
                       .clamp(0.0, double.infinity)
                       .toInt();
-                  final remainingText = _formatPreviewTime(
+                  final remainingText = AdaptiveDurationDisplay.formatDuration(
                     Duration(milliseconds: remainingMs),
                   );
                   sliderContent = Row(
@@ -516,6 +499,30 @@ class _AdaptiveProgressBarState extends State<AdaptiveProgressBar> {
           ),
         );
       },
+    );
+  }
+}
+
+/// The frame of the second, silent video at the hovered time.
+class _FramePreview extends StatelessWidget {
+  final VideoPlayerController controller;
+
+  const _FramePreview({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = controller.value.size;
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: size.width > 0 ? size.width : 320,
+        height: size.height > 0 ? size.height : 180,
+        child: VideoPlayer(
+          controller,
+          key: AdaptiveVideoSurface.keyForController(controller),
+        ),
+      ),
     );
   }
 }

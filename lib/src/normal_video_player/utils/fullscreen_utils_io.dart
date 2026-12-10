@@ -1,3 +1,4 @@
+import 'dart:ui' show Rect;
 import 'dart:developer';
 import 'dart:io';
 
@@ -5,6 +6,7 @@ import 'macos_desktop_pip_service.dart';
 import 'macos_fullscreen_service.dart';
 import 'win32_desktop_pip_service.dart';
 import 'win32_fullscreen_service.dart';
+import 'win32_protection_overlay.dart';
 import 'win32_window_ffi.dart';
 
 export 'macos_desktop_pip_service.dart';
@@ -123,5 +125,16 @@ void applyDesktopScreenProtection(
     setDisplayAffinity(user32, hwnd, affinity);
   } catch (e) {
     log('applyDesktopScreenProtection error: $e');
+  }
+}
+
+/// Protects only [regions] (physical pixels, window client coordinates) on
+/// Windows. An empty list removes the overlays.
+void applyDesktopProtectionRegions(List<Rect> regions) {
+  if (!Platform.isWindows) return;
+  if (regions.isEmpty) {
+    Win32RegionProtection.clear();
+  } else {
+    Win32RegionProtection.setRegions(regions);
   }
 }

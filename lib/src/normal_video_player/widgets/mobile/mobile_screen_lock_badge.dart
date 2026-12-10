@@ -1,18 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/player_glyphs.dart';
 import '../../../core/widgets/player_tokens.dart';
+import '../../../youtube_player/models/player_text_config.dart';
 
 /// Phone lock confirmation. Shown only while the screen is locked.
 class MobileScreenLockBadge extends StatelessWidget {
   final bool isRtl;
   final VoidCallback onUnlock;
   final VoidCallback? onDismiss;
+  final PlayerTextConfig? messages;
 
   const MobileScreenLockBadge({
     super.key,
     required this.isRtl,
     required this.onUnlock,
     this.onDismiss,
+    this.messages,
   });
 
   @override
@@ -42,7 +45,10 @@ class MobileScreenLockBadge extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                isRtl ? 'الشاشة مقفلة' : 'Screen locked',
+                PlayerTextConfig.orBuiltIn(
+                  messages,
+                  rtl: isRtl,
+                ).screenLockedText,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
@@ -51,7 +57,10 @@ class MobileScreenLockBadge extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                isRtl ? 'اضغط لفك القفل' : 'Tap to unlock',
+                PlayerTextConfig.orBuiltIn(
+                  messages,
+                  rtl: isRtl,
+                ).tapToUnlockText,
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.85),
                   fontSize: 12,

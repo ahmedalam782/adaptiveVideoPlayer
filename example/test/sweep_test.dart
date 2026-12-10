@@ -57,7 +57,24 @@ final Map<String, Widget Function()> _cases = {
   'customize': () => const CustomizeCase(),
   'protection': () => const ProtectionCase(),
   'own link': () => const OwnLinkCase(),
+  'watching': () => const WatchFeaturesCase(),
+  'controller': () => const ControllerCase(),
+  'ads, tv, offline': () => const ExtrasCase(),
+  'reels': () => const ReelsCase(),
+  'stories': () => const StoriesCase(),
+  'sound only': () => const AudioCase(),
+  'list and slider': () => const ListCase(),
 };
+
+/// Any of the package's players, whichever the page uses.
+final Finder _anyPlayer = find.byWidgetPredicate(
+  (w) =>
+      w is AdaptiveVideoPlayer ||
+      w is AdaptiveReelsPlayer ||
+      w is AdaptiveStoriesPlayer ||
+      w is AdaptiveAudioPlayer ||
+      w is AdaptiveVideoPreview,
+);
 
 Widget _app(Widget home, String code, TargetPlatform platform) =>
     EasyLocalization(
@@ -163,6 +180,8 @@ void main() {
         var where = '';
         final previous = FlutterError.onError;
         FlutterError.onError = (details) {
+          // Tests have no network, so pictures cannot load.
+          if (details.exception is NetworkImageLoadException) return;
           var text = details.exceptionAsString().split('\n').first;
           final context = details.toString();
           final source = RegExp(
@@ -179,7 +198,7 @@ void main() {
             await tester.pumpWidget(_app(entry.value(), code, platform));
             await _settle(tester, 10);
 
-            final player = find.byType(AdaptiveVideoPlayer);
+            final player = _anyPlayer;
             if (player.evaluate().isEmpty) {
               problems.add('$where: the player did not appear');
               continue;

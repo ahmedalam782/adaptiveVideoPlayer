@@ -336,7 +336,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Quality (Resolution)'), findsNothing);
+        expect(find.text('Quality'), findsNothing);
         expect(find.text('Subtitles'), findsNothing);
 
         // Quality true, Subtitles false -> Quality shown, Subtitles hidden
@@ -360,7 +360,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Quality (Resolution)'), findsOneWidget);
+        expect(find.text('Quality'), findsOneWidget);
         expect(find.text('Subtitles'), findsNothing);
       },
     );

@@ -14,10 +14,10 @@ import 'adaptive_center_play_pause.dart';
 import 'adaptive_episodes_drawer.dart';
 import 'adaptive_inline_bottom_bar.dart';
 import 'adaptive_player_settings_sheet.dart';
+import 'player_menu.dart';
 import 'adaptive_circle_pill_button.dart';
 import 'mobile/mobile_controls_surface.dart';
 import 'mobile/mobile_screen_lock_badge.dart';
-import 'responsive/responsive_filled_panels.dart';
 import 'adaptive_progress_bar.dart';
 import 'adaptive_speed_stepper_popup.dart';
 import 'adaptive_top_bar.dart';
@@ -125,7 +125,10 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
   bool _showEpisodesDrawer = false;
   bool _showAudioSubtitlesPopup = false;
   bool _showSpeedStepperPopup = false;
-  Offset _settingsMenuOffset = Offset.zero;
+  SettingsPage _settingsPage = SettingsPage.main;
+
+  /// Where the last press landed, so a menu opens above its button.
+  Offset? _pressedAt;
   bool _lastPinned = false;
 
   bool get _panelsOpen =>
@@ -204,27 +207,46 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
       (widget.visibility?.showCenterPlayPause ?? true) &&
       widget.styling?.bottomBarLayout != BottomBarLayout.inline;
 
-  void _updateSettingsOffset(Offset delta, BoxConstraints constraints) {
-    final dialogWidth = widget.isFullScreen ? 330.0 : 300.0;
-    final dialogMaxHeight = widget.isFullScreen ? 380.0 : 220.0;
-    final isRtl =
-        (widget.messages ?? const PlayerTextConfig()).resolveTextDirection(
-          context,
-        ) ==
-        TextDirection.rtl;
-    final minX = isRtl ? -8.0 : -(constraints.maxWidth - dialogWidth - 32.0);
-    final maxX = isRtl ? (constraints.maxWidth - dialogWidth - 32.0) : 8.0;
-    final minY = -(constraints.maxHeight - dialogMaxHeight - 64.0);
-    const maxY = 16.0;
+  void _toggle(VoidCallback change) => setState(change);
 
-    setState(() {
-      final newX = (_settingsMenuOffset.dx + delta.dx).clamp(minX, maxX);
-      final newY = (_settingsMenuOffset.dy + delta.dy).clamp(minY, maxY);
-      _settingsMenuOffset = Offset(newX, newY);
-    });
+  /// Opens one menu and closes the others.
+  void _only({
+    bool episodes = false,
+    bool audioSubtitles = false,
+    bool speed = false,
+    bool settings = false,
+  }) {
+    _showEpisodesDrawer = episodes;
+    _showAudioSubtitlesPopup = audioSubtitles;
+    _showSpeedStepperPopup = speed;
+    _showSettingsMenu = settings;
   }
 
-  void _toggle(VoidCallback change) => setState(change);
+  void _toggleEpisodes() =>
+      setState(() => _only(episodes: !_showEpisodesDrawer));
+
+  void _toggleAudioSubtitles() =>
+      setState(() => _only(audioSubtitles: !_showAudioSubtitlesPopup));
+
+  void _toggleSpeed() => setState(() => _only(speed: !_showSpeedStepperPopup));
+
+  /// Opens the settings on [page], or closes them when already there.
+  void _toggleSettings(SettingsPage page) => setState(() {
+    final open = !_showSettingsMenu || _settingsPage != page;
+    _settingsPage = page;
+    _only(settings: open);
+  });
+
+  void _openSettings() => _toggleSettings(SettingsPage.main);
+
+  void _openQualities() => _toggleSettings(SettingsPage.qualities);
+
+  /// The audio tracks are listed in the settings, when those can be opened.
+  List<AudioTrack>? get _menuAudioTracks =>
+      (widget.visibility?.showSettingsButton ?? true) &&
+          (widget.subtitles?.isNotEmpty ?? false)
+      ? null
+      : widget.audioTracks;
 
   @override
   Widget build(BuildContext context) {
@@ -276,30 +298,15 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
             onExitFullscreen: widget.onExitFullscreen,
             onMiniPlayerPressed: widget.onMiniPlayerPressed,
             onNextEpisode: widget.onNextEpisode,
-            onEpisodesPressed: () => _toggle(() {
-              _showEpisodesDrawer = !_showEpisodesDrawer;
-              _showAudioSubtitlesPopup = false;
-              _showSpeedStepperPopup = false;
-              _showSettingsMenu = false;
-            }),
-            onAudioSubtitlesPressed: () => _toggle(() {
-              _showAudioSubtitlesPopup = !_showAudioSubtitlesPopup;
-              _showEpisodesDrawer = false;
-              _showSpeedStepperPopup = false;
-              _showSettingsMenu = false;
-            }),
-            onSpeedPressed: () => _toggle(() {
-              _showSpeedStepperPopup = !_showSpeedStepperPopup;
-              _showEpisodesDrawer = false;
-              _showAudioSubtitlesPopup = false;
-              _showSettingsMenu = false;
-            }),
-            onSettingsPressed: () => _toggle(() {
-              _showSettingsMenu = !_showSettingsMenu;
-              _showEpisodesDrawer = false;
-              _showAudioSubtitlesPopup = false;
-              _showSpeedStepperPopup = false;
-            }),
+            onEpisodesPressed: () =>
+                _toggle(() => _only(episodes: !_showEpisodesDrawer)),
+            onAudioSubtitlesPressed: () =>
+                _toggle(() => _only(audioSubtitles: !_showAudioSubtitlesPopup)),
+            onSpeedPressed: () =>
+                _toggle(() => _only(speed: !_showSpeedStepperPopup)),
+            onSettingsPressed: _openSettings,
+            onQualityPressed: _openQualities,
+            settingsPage: _settingsPage,
             onLockPressed: widget.onToggleScreenLock,
             onUnlock: widget.onToggleScreenLock,
             onHideControls: widget.onHideControls,
@@ -324,6 +331,7 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
               TextDirection.rtl;
           return MobileScreenLockBadge(
             isRtl: isRtl,
+            messages: widget.messages,
             onUnlock: widget.onToggleScreenLock ?? () {},
             onDismiss: widget.onHideControls,
           );
@@ -372,8 +380,8 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                         widget.visibility?.skipDuration ??
                         const Duration(seconds: 10),
                     playback: widget.playback,
-                    onSettingsPressed: () =>
-                        setState(() => _showSettingsMenu = !_showSettingsMenu),
+                    onSettingsPressed: _openSettings,
+                    onQualityPressed: _openQualities,
                     dragPosition: _dragPosition,
                     onDragChanged: (val) => setState(() => _dragPosition = val),
                     onDragEnd: (val) {
@@ -385,25 +393,10 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                     title: _barTitle,
                     episodes: widget.episodes,
                     onNextEpisode: widget.onNextEpisode,
-                    onEpisodesPressed: () => setState(() {
-                      _showEpisodesDrawer = !_showEpisodesDrawer;
-                      _showAudioSubtitlesPopup = false;
-                      _showSpeedStepperPopup = false;
-                      _showSettingsMenu = false;
-                    }),
+                    onEpisodesPressed: _toggleEpisodes,
                     audioTracks: widget.audioTracks,
-                    onAudioSubtitlesPressed: () => setState(() {
-                      _showAudioSubtitlesPopup = !_showAudioSubtitlesPopup;
-                      _showEpisodesDrawer = false;
-                      _showSpeedStepperPopup = false;
-                      _showSettingsMenu = false;
-                    }),
-                    onSpeedPressed: () => setState(() {
-                      _showSpeedStepperPopup = !_showSpeedStepperPopup;
-                      _showEpisodesDrawer = false;
-                      _showAudioSubtitlesPopup = false;
-                      _showSettingsMenu = false;
-                    }),
+                    onAudioSubtitlesPressed: _toggleAudioSubtitles,
+                    onSpeedPressed: _toggleSpeed,
                   )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
@@ -455,456 +448,337 @@ class _AdaptiveControlsLayerState extends State<AdaptiveControlsLayer> {
                         title: _barTitle,
                         episodes: widget.episodes,
                         onNextEpisode: widget.onNextEpisode,
-                        onEpisodesPressed: () => setState(() {
-                          _showEpisodesDrawer = !_showEpisodesDrawer;
-                          _showAudioSubtitlesPopup = false;
-                          _showSpeedStepperPopup = false;
-                          _showSettingsMenu = false;
-                        }),
+                        onEpisodesPressed: _toggleEpisodes,
                         audioTracks: widget.audioTracks,
-                        onAudioSubtitlesPressed: () => setState(() {
-                          _showAudioSubtitlesPopup = !_showAudioSubtitlesPopup;
-                          _showEpisodesDrawer = false;
-                          _showSpeedStepperPopup = false;
-                          _showSettingsMenu = false;
-                        }),
-                        onSpeedPressed: () => setState(() {
-                          _showSpeedStepperPopup = !_showSpeedStepperPopup;
-                          _showEpisodesDrawer = false;
-                          _showAudioSubtitlesPopup = false;
-                          _showSettingsMenu = false;
-                        }),
-                        onSettingsPressed: () => setState(
-                          () => _showSettingsMenu = !_showSettingsMenu,
-                        ),
+                        onAudioSubtitlesPressed: _toggleAudioSubtitles,
+                        onSpeedPressed: _toggleSpeed,
+                        onSettingsPressed: _openSettings,
+                        onQualityPressed: _openQualities,
                       ),
                     ],
                   ),
           ),
         );
 
-        return Stack(
-          children: [
-            if (!widget.isFullScreen)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: IgnorePointer(
-                  ignoring: !_hasTopBarContent,
-                  child: Container(
-                    padding: const EdgeInsets.only(
-                      top: 16,
-                      left: 20,
-                      right: 20,
-                      bottom: 24,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          widget.styling?.topBarColor ??
-                              const Color(0xCC000000),
-                          (widget.styling?.topBarColor ??
-                                  const Color(0xCC000000))
-                              .withValues(alpha: 0.4),
-                          Colors.transparent,
-                        ],
+        return Listener(
+          onPointerDown: (event) => _pressedAt = event.localPosition,
+          child: Stack(
+            children: [
+              if (!widget.isFullScreen)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    ignoring: !_hasTopBarContent,
+                    child: Container(
+                      padding: const EdgeInsets.only(
+                        top: 16,
+                        left: 20,
+                        right: 20,
+                        bottom: 24,
                       ),
-                    ),
-                    child: _hasTopBarContent
-                        ? SafeArea(
-                            bottom: false,
-                            top: widget.isFullScreen,
-                            left: widget.isFullScreen,
-                            right: widget.isFullScreen,
-                            child: AdaptiveTopBar(
-                              isFullScreen: widget.isFullScreen,
-                              onExitFullscreen: widget.onExitFullscreen,
-                              isLive: widget.isLive,
-                              viewerCount: widget.viewerCount,
-                              qualities: widget.qualities,
-                              onQualitySelected: widget.onQualitySelected,
-                              onAnalyticsEvent: widget.onAnalyticsEvent,
-                              messages: widget.messages,
-                              styling: widget.styling,
-                              visibility: widget.visibility,
-                              title: widget.title,
-                              subtitle: PlayerChromeUtils.episodeSubtitle(
-                                title: widget.title,
-                                episodeTitle: widget.currentEpisode?.title,
-                              ),
-                              episodes: widget.episodes,
-                              onEpisodesPressed: () => setState(() {
-                                _showEpisodesDrawer = !_showEpisodesDrawer;
-                                _showAudioSubtitlesPopup = false;
-                                _showSpeedStepperPopup = false;
-                                _showSettingsMenu = false;
-                              }),
-                              audioTracks: widget.audioTracks,
-                              subtitles: widget.subtitles,
-                              currentSubtitleTrack: widget.currentSubtitleTrack,
-                              onSubtitleSelected: widget.onSubtitleSelected,
-                              onAudioSubtitlesPressed: () => setState(() {
-                                _showAudioSubtitlesPopup =
-                                    !_showAudioSubtitlesPopup;
-                                _showEpisodesDrawer = false;
-                                _showSpeedStepperPopup = false;
-                                _showSettingsMenu = false;
-                              }),
-                              onSpeedPressed: () => setState(() {
-                                _showSpeedStepperPopup =
-                                    !_showSpeedStepperPopup;
-                                _showEpisodesDrawer = false;
-                                _showAudioSubtitlesPopup = false;
-                                _showSettingsMenu = false;
-                              }),
-                              onSettingsPressed: () => setState(
-                                () => _showSettingsMenu = !_showSettingsMenu,
-                              ),
-                              onMiniPlayerPressed: onMiniPlayer,
-                              onLockPressed: widget.onToggleScreenLock,
-                            ),
-                          )
-                        : const SizedBox(height: 28),
-                  ),
-                ),
-              ),
-
-            Positioned.fill(
-              child: Column(
-                children: [
-                  if (_showCenterPlayPause)
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: AdaptiveCenterPlayPause(
-                          controller: widget.controller,
-                          styling: widget.styling,
-                          onAnalyticsEvent: widget.onAnalyticsEvent,
-                          isFullScreen: widget.isFullScreen,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            widget.styling?.topBarColor ??
+                                const Color(0xCC000000),
+                            (widget.styling?.topBarColor ??
+                                    const Color(0xCC000000))
+                                .withValues(alpha: 0.4),
+                            Colors.transparent,
+                          ],
                         ),
                       ),
-                    )
-                  else
-                    const Spacer(),
-                  bottomControls,
-                ],
-              ),
-            ),
-
-            if (widget.isFullScreen &&
-                (widget.visibility?.showScreenLockButton ?? true) &&
-                widget.onToggleScreenLock != null)
-              PositionedDirectional(
-                top: 20,
-                end: 20,
-                child: SafeArea(
-                  child: AdaptiveCirclePillButton(
-                    icon: Icons.lock_outline_rounded,
-                    tooltip:
-                        (widget.messages ?? const PlayerTextConfig())
-                                .resolveTextDirection(context) ==
-                            TextDirection.rtl
-                        ? 'قفل الشاشة'
-                        : 'Lock screen',
-                    onTap: widget.onToggleScreenLock!,
-                    color: widget.styling?.iconColor ?? Colors.white,
+                      child: _hasTopBarContent
+                          ? SafeArea(
+                              bottom: false,
+                              top: widget.isFullScreen,
+                              left: widget.isFullScreen,
+                              right: widget.isFullScreen,
+                              child: AdaptiveTopBar(
+                                isFullScreen: widget.isFullScreen,
+                                onExitFullscreen: widget.onExitFullscreen,
+                                isLive: widget.isLive,
+                                viewerCount: widget.viewerCount,
+                                qualities: widget.qualities,
+                                onQualitySelected: widget.onQualitySelected,
+                                onAnalyticsEvent: widget.onAnalyticsEvent,
+                                messages: widget.messages,
+                                styling: widget.styling,
+                                visibility: widget.visibility,
+                                title: widget.title,
+                                subtitle: PlayerChromeUtils.episodeSubtitle(
+                                  title: widget.title,
+                                  episodeTitle: widget.currentEpisode?.title,
+                                ),
+                                episodes: widget.episodes,
+                                onEpisodesPressed: _toggleEpisodes,
+                                audioTracks: widget.audioTracks,
+                                subtitles: widget.subtitles,
+                                currentSubtitleTrack:
+                                    widget.currentSubtitleTrack,
+                                onSubtitleSelected: widget.onSubtitleSelected,
+                                onAudioSubtitlesPressed: () => setState(() {
+                                  _showAudioSubtitlesPopup =
+                                      !_showAudioSubtitlesPopup;
+                                  _showEpisodesDrawer = false;
+                                  _showSpeedStepperPopup = false;
+                                  _showSettingsMenu = false;
+                                }),
+                                onSpeedPressed: () => setState(() {
+                                  _showSpeedStepperPopup =
+                                      !_showSpeedStepperPopup;
+                                  _showEpisodesDrawer = false;
+                                  _showAudioSubtitlesPopup = false;
+                                  _showSettingsMenu = false;
+                                }),
+                                onSettingsPressed: _openSettings,
+                                onMiniPlayerPressed: onMiniPlayer,
+                                onLockPressed: widget.onToggleScreenLock,
+                              ),
+                            )
+                          : const SizedBox(height: 28),
+                    ),
                   ),
                 ),
-              ),
 
-            if (tabletFit && _panelsOpen)
               Positioned.fill(
-                child: ResponsiveFilledPanels(
-                  showAudioSubtitles: _showAudioSubtitlesPopup,
-                  showEpisodes: _showEpisodesDrawer,
-                  showSpeed: _showSpeedStepperPopup,
-                  showSettings: _showSettingsMenu,
-                  controller: widget.controller,
-                  audioTracks: widget.audioTracks,
-                  currentAudioTrack: widget.currentAudioTrack,
-                  onAudioTrackSelected: widget.onAudioTrackSelected,
-                  subtitles: widget.subtitles,
-                  currentSubtitleTrack: widget.currentSubtitleTrack,
-                  onSubtitleSelected: widget.onSubtitleSelected,
-                  episodes: widget.episodes,
-                  currentEpisode: widget.currentEpisode,
-                  onEpisodeSelected: (episode) {
-                    widget.onEpisodeSelected?.call(episode);
-                    _toggle(() => _showEpisodesDrawer = false);
-                  },
-                  qualities: widget.qualities,
-                  currentQuality: widget.currentQuality,
-                  onQualitySelected: widget.onQualitySelected,
-                  styling: widget.styling,
-                  messages: widget.messages,
-                  visibility: widget.visibility,
-                  onAnalyticsEvent: widget.onAnalyticsEvent,
-                  onCloseAudioSubtitles: () =>
-                      _toggle(() => _showAudioSubtitlesPopup = false),
-                  onCloseEpisodes: () =>
-                      _toggle(() => _showEpisodesDrawer = false),
-                  onCloseSpeed: () =>
-                      _toggle(() => _showSpeedStepperPopup = false),
-                  onCloseSettings: () =>
-                      _toggle(() => _showSettingsMenu = false),
+                child: Column(
+                  children: [
+                    if (_showCenterPlayPause)
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: AdaptiveCenterPlayPause(
+                            controller: widget.controller,
+                            styling: widget.styling,
+                            onAnalyticsEvent: widget.onAnalyticsEvent,
+                            isFullScreen: widget.isFullScreen,
+                          ),
+                        ),
+                      )
+                    else
+                      const Spacer(),
+                    bottomControls,
+                  ],
                 ),
               ),
 
-            if (!tabletFit && _showSettingsMenu) ...[
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _showSettingsMenu = false),
-                  child: const SizedBox.expand(),
+              if (widget.isFullScreen &&
+                  (widget.visibility?.showScreenLockButton ?? true) &&
+                  widget.onToggleScreenLock != null)
+                PositionedDirectional(
+                  top: 20,
+                  end: 20,
+                  child: SafeArea(
+                    child: AdaptiveCirclePillButton(
+                      icon: Icons.lock_outline_rounded,
+                      tooltip: PlayerTextConfig.orBuiltIn(
+                        widget.messages,
+                        rtl:
+                            Directionality.maybeOf(context) ==
+                            TextDirection.rtl,
+                      ).lockScreenText,
+                      onTap: widget.onToggleScreenLock!,
+                      color: widget.styling?.iconColor ?? Colors.white,
+                    ),
+                  ),
                 ),
-              ),
-              PositionedDirectional(
-                bottom: widget.isFullScreen ? 56 : 48,
-                end: 16,
-                child: Transform.translate(
-                  offset: _settingsMenuOffset,
+
+              // A tablet-sized window shows the episodes edge to edge.
+              if (tabletFit && _showEpisodesDrawer && widget.episodes != null)
+                Positioned.fill(
+                  child: ResponsiveEpisodesPanel(
+                    horizontal: true,
+                    episodes: widget.episodes!,
+                    currentEpisode: widget.currentEpisode,
+                    onEpisodeSelected: (episode) {
+                      widget.onEpisodeSelected?.call(episode);
+                      _toggle(() => _showEpisodesDrawer = false);
+                    },
+                    styling: widget.styling,
+                    messages: widget.messages,
+                    onClose: () => _toggle(() => _showEpisodesDrawer = false),
+                  ),
+                ),
+
+              if (_showSettingsMenu)
+                _FloatingMenu(
+                  anchor: _pressedAt,
+                  bounds: constraints.biggest,
+                  onClose: () => setState(() => _showSettingsMenu = false),
+                  child: PlayerMenuCard(
+                    styling: widget.styling,
+                    child: AdaptivePlayerSettingsSheet(
+                      key: ValueKey(_settingsPage),
+                      initialPage: _settingsPage,
+                      controller: widget.controller,
+                      isLive: widget.isLive,
+                      styling: widget.styling,
+                      messages: widget.messages,
+                      visibility: widget.visibility,
+                      qualities: widget.qualities,
+                      currentQuality: widget.currentQuality,
+                      onQualitySelected: widget.onQualitySelected,
+                      subtitles: widget.subtitles,
+                      currentSubtitleTrack: widget.currentSubtitleTrack,
+                      onSubtitleSelected: widget.onSubtitleSelected,
+                      audioTracks: widget.audioTracks,
+                      currentAudioTrack: widget.currentAudioTrack,
+                      onAudioTrackSelected: widget.onAudioTrackSelected,
+                      onDismiss: () =>
+                          setState(() => _showSettingsMenu = false),
+                      onAnalyticsEvent: widget.onAnalyticsEvent,
+                    ),
+                  ),
+                ),
+
+              if (_showSpeedStepperPopup)
+                _FloatingMenu(
+                  anchor: _pressedAt,
+                  bounds: constraints.biggest,
+                  onClose: () => setState(() => _showSpeedStepperPopup = false),
+                  child: AdaptiveSpeedStepperPopup(
+                    controller: widget.controller,
+                    styling: widget.styling,
+                    messages: widget.messages,
+                    onClose: () =>
+                        setState(() => _showSpeedStepperPopup = false),
+                  ),
+                ),
+
+              if (_showAudioSubtitlesPopup)
+                _FloatingMenu(
+                  anchor: _pressedAt,
+                  bounds: constraints.biggest,
+                  onClose: () =>
+                      setState(() => _showAudioSubtitlesPopup = false),
+                  child: AdaptiveAudioSubtitlesPopup(
+                    maxHeight: constraints.maxHeight,
+                    audioTracks: _menuAudioTracks,
+                    currentAudioTrack: widget.currentAudioTrack,
+                    onAudioTrackSelected: (track) {
+                      widget.onAudioTrackSelected?.call(track);
+                      setState(() => _showAudioSubtitlesPopup = false);
+                    },
+                    subtitles: widget.subtitles,
+                    currentSubtitleTrack: widget.currentSubtitleTrack,
+                    onSubtitleSelected: (track) {
+                      widget.onSubtitleSelected?.call(track);
+                      setState(() => _showAudioSubtitlesPopup = false);
+                    },
+                    styling: widget.styling,
+                    messages: widget.messages,
+                  ),
+                ),
+
+              // Netflix-style Episodes Drawer (Image 5)
+              if (!tabletFit &&
+                  _showEpisodesDrawer &&
+                  widget.episodes != null) ...[
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() => _showEpisodesDrawer = false),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+                PositionedDirectional(
+                  bottom: widget.isFullScreen ? 60 : 52,
+                  end: 20,
                   child: CallbackShortcuts(
                     bindings: {
                       const SingleActivator(LogicalKeyboardKey.escape): () {
-                        setState(() => _showSettingsMenu = false);
+                        setState(() => _showEpisodesDrawer = false);
                       },
                     },
                     child: Focus(
                       autofocus: true,
-                      child: Container(
-                        width: math.min(
-                          widget.isFullScreen ? 330.0 : 300.0,
-                          constraints.maxWidth - 24.0,
+                      child: AdaptiveEpisodesDrawer(
+                        maxWidth: math.min(440, constraints.maxWidth - 32),
+                        maxHeight: math.min(
+                          520,
+                          math.max(180, constraints.maxHeight - 80),
                         ),
-                        constraints: BoxConstraints(
-                          maxHeight: math.min(
-                            widget.isFullScreen ? 380.0 : 280.0,
-                            math.max(140.0, constraints.maxHeight - 64),
-                          ),
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.6),
-                              blurRadius: 20,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: Material(
-                          color:
-                              widget.styling?.settingsBackgroundColor ??
-                              PlayerTokens.menu,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: const BorderSide(
-                              color: PlayerTokens.menuBorder,
-                            ),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Sleek drag handle to move the settings dialog freely across screen
-                              GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onPanUpdate: (details) => _updateSettingsOffset(
-                                  details.delta,
-                                  constraints,
-                                ),
-                                onDoubleTap: () => setState(
-                                  () => _settingsMenuOffset = Offset.zero,
-                                ),
-                                child: MouseRegion(
-                                  cursor: SystemMouseCursors.move,
-                                  child: Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.only(
-                                      top: 8,
-                                      bottom: 6,
-                                    ),
-                                    color: Colors.transparent,
-                                    child: Center(
-                                      child: Container(
-                                        width: 38,
-                                        height: 4,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withValues(
-                                            alpha: 0.35,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            2,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Flexible(
-                                child: AdaptivePlayerSettingsSheet(
-                                  styling: widget.styling,
-                                  messages: widget.messages,
-                                  visibility: widget.visibility,
-                                  qualities: widget.qualities,
-                                  currentQuality: widget.currentQuality,
-                                  onQualitySelected: (q) {
-                                    widget.onQualitySelected?.call(q);
-                                    setState(() => _showSettingsMenu = false);
-                                  },
-                                  subtitles: widget.subtitles,
-                                  currentSubtitleTrack:
-                                      widget.currentSubtitleTrack,
-                                  onSubtitleSelected: (s) {
-                                    widget.onSubtitleSelected?.call(s);
-                                    setState(() => _showSettingsMenu = false);
-                                  },
-                                  onDismiss: () =>
-                                      setState(() => _showSettingsMenu = false),
-                                  onAnalyticsEvent: widget.onAnalyticsEvent,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        episodes: widget.episodes!,
+                        currentEpisode: widget.currentEpisode,
+                        onEpisodeSelected: (ep) {
+                          widget.onEpisodeSelected?.call(ep);
+                          setState(() => _showEpisodesDrawer = false);
+                        },
+                        styling: widget.styling,
+                        messages: widget.messages,
+                        onClose: () =>
+                            setState(() => _showEpisodesDrawer = false),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
-
-            // Netflix-style Speed Stepper Popup (Image 3)
-            if (!tabletFit && _showSpeedStepperPopup) ...[
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _showSpeedStepperPopup = false),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              PositionedDirectional(
-                bottom: widget.isFullScreen ? 60 : 52,
-                end: 20,
-                child: CallbackShortcuts(
-                  bindings: {
-                    const SingleActivator(LogicalKeyboardKey.escape): () {
-                      setState(() => _showSpeedStepperPopup = false);
-                    },
-                  },
-                  child: Focus(
-                    autofocus: true,
-                    child: AdaptiveSpeedStepperPopup(
-                      controller: widget.controller,
-                      styling: widget.styling,
-                      messages: widget.messages,
-                      maxWidth: math.min(420, constraints.maxWidth - 32),
-                      onClose: () =>
-                          setState(() => _showSpeedStepperPopup = false),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-
-            // Netflix-style Dual-Column Audio & Subtitles Popup (Image 1)
-            if (!tabletFit && _showAudioSubtitlesPopup) ...[
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _showAudioSubtitlesPopup = false),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              PositionedDirectional(
-                bottom: widget.isFullScreen ? 60 : 52,
-                end: 20,
-                child: CallbackShortcuts(
-                  bindings: {
-                    const SingleActivator(LogicalKeyboardKey.escape): () {
-                      setState(() => _showAudioSubtitlesPopup = false);
-                    },
-                  },
-                  child: Focus(
-                    autofocus: true,
-                    child: AdaptiveAudioSubtitlesPopup(
-                      maxWidth: math.min(520, constraints.maxWidth - 32),
-                      maxHeight: math.min(
-                        380,
-                        math.max(160, constraints.maxHeight - 80),
-                      ),
-                      audioTracks: widget.audioTracks,
-                      currentAudioTrack: widget.currentAudioTrack,
-                      onAudioTrackSelected: (track) {
-                        widget.onAudioTrackSelected?.call(track);
-                        setState(() => _showAudioSubtitlesPopup = false);
-                      },
-                      subtitles: widget.subtitles,
-                      currentSubtitleTrack: widget.currentSubtitleTrack,
-                      onSubtitleSelected: (track) {
-                        widget.onSubtitleSelected?.call(track);
-                        setState(() => _showAudioSubtitlesPopup = false);
-                      },
-                      styling: widget.styling,
-                      messages: widget.messages,
-                      onClose: () =>
-                          setState(() => _showAudioSubtitlesPopup = false),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-
-            // Netflix-style Episodes Drawer (Image 5)
-            if (!tabletFit &&
-                _showEpisodesDrawer &&
-                widget.episodes != null) ...[
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _showEpisodesDrawer = false),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              PositionedDirectional(
-                bottom: widget.isFullScreen ? 60 : 52,
-                end: 20,
-                child: CallbackShortcuts(
-                  bindings: {
-                    const SingleActivator(LogicalKeyboardKey.escape): () {
-                      setState(() => _showEpisodesDrawer = false);
-                    },
-                  },
-                  child: Focus(
-                    autofocus: true,
-                    child: AdaptiveEpisodesDrawer(
-                      maxWidth: math.min(440, constraints.maxWidth - 32),
-                      maxHeight: math.min(
-                        520,
-                        math.max(180, constraints.maxHeight - 80),
-                      ),
-                      episodes: widget.episodes!,
-                      currentEpisode: widget.currentEpisode,
-                      onEpisodeSelected: (ep) {
-                        widget.onEpisodeSelected?.call(ep);
-                        setState(() => _showEpisodesDrawer = false);
-                      },
-                      styling: widget.styling,
-                      messages: widget.messages,
-                      onClose: () =>
-                          setState(() => _showEpisodesDrawer = false),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
+          ),
         );
       },
+    );
+  }
+}
+
+/// Holds a menu above the button that opened it, or below one in the top bar.
+/// Tapping elsewhere or pressing Escape closes it.
+class _FloatingMenu extends StatelessWidget {
+  final Offset? anchor;
+  final Size bounds;
+  final VoidCallback onClose;
+  final Widget child;
+
+  const _FloatingMenu({
+    required this.anchor,
+    required this.bounds,
+    required this.onClose,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final at = anchor ?? Offset(bounds.width, bounds.height - 40);
+    final below = at.dy < bounds.height / 2;
+    final left = (at.dx - playerMenuWidth / 2).clamp(
+      12.0,
+      math.max(12.0, bounds.width - playerMenuWidth - 12),
+    );
+    // Clear of the bar the button sits on.
+    final gap = math.max(0.0, below ? at.dy + 28 : bounds.height - at.dy + 34);
+    return Positioned.fill(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onClose,
+              child: const SizedBox.expand(),
+            ),
+          ),
+          Positioned(
+            left: left.toDouble(),
+            top: below ? gap : null,
+            bottom: below ? null : gap,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: math.max(96.0, bounds.height - gap - 8),
+              ),
+              child: CallbackShortcuts(
+                bindings: {
+                  const SingleActivator(LogicalKeyboardKey.escape): onClose,
+                },
+                child: Focus(autofocus: true, child: child),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

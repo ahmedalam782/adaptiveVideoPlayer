@@ -5,6 +5,7 @@ import '../../core/widgets/adaptive_glassmorphic_container.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
 import '../utils/video_player_web_safe.dart';
+import '../watch/player_custom_buttons.dart';
 import 'adaptive_circle_pill_button.dart';
 import 'adaptive_duration_display.dart';
 import 'adaptive_fullscreen_button.dart';
@@ -41,6 +42,9 @@ class AdaptiveBottomBar extends StatelessWidget {
   final VoidCallback? onEnterFullscreen;
   final VoidCallback? onExitFullscreen;
   final VoidCallback? onSettingsPressed;
+
+  /// Opens the quality list. Without it the settings open instead.
+  final VoidCallback? onQualityPressed;
   final VoidCallback? onMiniPlayerPressed;
   final bool showSkipButtons;
   final Duration skipDuration;
@@ -94,6 +98,7 @@ class AdaptiveBottomBar extends StatelessWidget {
     this.onEnterFullscreen,
     this.onExitFullscreen,
     this.onSettingsPressed,
+    this.onQualityPressed,
     this.onMiniPlayerPressed,
     this.showSkipButtons = true,
     this.skipDuration = const Duration(seconds: 10),
@@ -490,7 +495,7 @@ class AdaptiveBottomBar extends StatelessWidget {
                                           Tooltip(
                                             message:
                                                 messages?.playbackSpeedText ??
-                                                'Playback Speed',
+                                                'Speed',
                                             waitDuration: const Duration(
                                               milliseconds: 500,
                                             ),
@@ -514,6 +519,12 @@ class AdaptiveBottomBar extends StatelessWidget {
                                             ),
                                           ),
                                         ],
+                                        if (!inTopBar)
+                                          PlayerCustomButtons(
+                                            color:
+                                                styling?.iconColor ??
+                                                Colors.white,
+                                          ),
                                         if (showSettings)
                                           AdaptiveSettingsButton(
                                             isFullScreen: isFullScreen,

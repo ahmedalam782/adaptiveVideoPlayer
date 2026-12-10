@@ -100,16 +100,6 @@ class _CasePageState extends State<CasePage> {
     );
   }
 
-  Widget _buildPlayer() {
-    return KeyedSubtree(
-      key: _player,
-      child: AdaptiveVideoPlayer(
-        key: ValueKey(widget.playerKey),
-        config: _config(),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     // Desktop and Android PiP shrink this window, so only the video should
@@ -119,7 +109,13 @@ class _CasePageState extends State<CasePage> {
         defaultTargetPlatform != TargetPlatform.iOS) {
       return Scaffold(
         backgroundColor: Colors.black,
-        body: SizedBox.expand(child: _buildPlayer()),
+        body: SizedBox.expand(
+          child: _CasePlayer(
+            key: _player,
+            videoKey: widget.playerKey,
+            config: _config(),
+          ),
+        ),
       );
     }
 
@@ -142,7 +138,14 @@ class _CasePageState extends State<CasePage> {
             children: [
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: isPhone ? 0 : 16),
-                child: SizedBox(height: height, child: _buildPlayer()),
+                child: SizedBox(
+                  height: height,
+                  child: _CasePlayer(
+                    key: _player,
+                    videoKey: widget.playerKey,
+                    config: _config(),
+                  ),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
@@ -172,7 +175,12 @@ class _CasePageState extends State<CasePage> {
                           ),
                           child: Text(
                             events.isEmpty
-                                ? 'Events from the player appear here.'
+                                ? (Localizations.localeOf(
+                                            context,
+                                          ).languageCode ==
+                                          'ar'
+                                      ? 'هنا بتظهر الأحداث اللي المشغل بيبعتها.'
+                                      : 'Events from the player appear here.')
                                 : events.join('\n'),
                             style: const TextStyle(
                               fontFamily: 'monospace',
@@ -191,5 +199,17 @@ class _CasePageState extends State<CasePage> {
         ),
       ),
     );
+  }
+}
+
+class _CasePlayer extends StatelessWidget {
+  final Object? videoKey;
+  final VideoConfig config;
+
+  const _CasePlayer({super.key, required this.videoKey, required this.config});
+
+  @override
+  Widget build(BuildContext context) {
+    return AdaptiveVideoPlayer(key: ValueKey(videoKey), config: config);
   }
 }

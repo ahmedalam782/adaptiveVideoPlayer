@@ -203,8 +203,6 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
                 'fs': 1,
                 'rel': 0,
                 'cc_load_policy': 0,
-                'iv_load_policy': 3,
-                'modestbranding': 1,
                 'hl': langFlag,
                 'enablejsapi': 1,
                 'origin': origin,
@@ -406,8 +404,11 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
         var pipButtonCompact = false;
         var lastPipAnchor = null;
         function setShowMiniPlayer(show) {
+            var wasShown = showMiniPlayerButton;
             showMiniPlayerButton = !!show;
-            if (showMiniPlayerButton && lastPipAnchor && lastPipAnchor.visible === false) {
+            // Turning it on again starts fresh, but a call that only repeats
+            // "on" must not bring back a button YouTube's controls hid.
+            if (showMiniPlayerButton && !wasShown && lastPipAnchor && lastPipAnchor.visible === false) {
                 lastPipAnchor = null;
             }
             if (pipButton) {
@@ -436,8 +437,34 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
             function inPhone(n) { return n <= 400; }
             return inPhone(w) || inPhone(h);
         }
+        // Some webviews (Windows) cannot run the script inside YouTube's frame,
+        // so no anchor ever arrives. Then Flutter reports pointer activity and
+        // the button hides after a few idle seconds while playing, the same way
+        // YouTube's own controls do.
+        var anchorSeen = false;
+        var outerHidden = false;
+        var outerTimer = null;
+        function adaptiveOuterActivity() {
+            if (anchorSeen || !showMiniPlayerButton || !pipButton) return;
+            outerHidden = false;
+            placePipButton(lastPipAnchor);
+            clearTimeout(outerTimer);
+            outerTimer = setTimeout(function() {
+                if (anchorSeen) return;
+                var playing = false;
+                try { playing = player && player.getPlayerState && player.getPlayerState() === 1; } catch (e) {}
+                if (playing) {
+                    outerHidden = true;
+                    pipButton.style.display = 'none';
+                }
+            }, 3500);
+        }
         function placePipButton(data) {
             if (!pipButton || !showMiniPlayerButton) return;
+            if (outerHidden && !anchorSeen) {
+                pipButton.style.display = 'none';
+                return;
+            }
             if (data && data.visible === false) {
                 pipButton.style.display = 'none';
                 return;
@@ -509,6 +536,7 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
                 return;
             }
             if (data.type !== 'adaptive-pip-anchor' || !pipButton) return;
+            anchorSeen = true;
             if (!showMiniPlayerButton || data.inline) {
                 pipButton.style.display = 'none';
                 return;

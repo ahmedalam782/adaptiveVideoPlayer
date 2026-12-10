@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:adaptive_video_player/src/youtube_player/models/youtube_player_config.dart';
 
@@ -88,14 +89,14 @@ void main() {
         config.videoCannotBeLoadedSecurityPolicyText,
         'Video cannot be loaded due to security policy',
       );
-      expect(config.playerSettingsText, 'Player Settings');
+      expect(config.playerSettingsText, 'Settings');
       expect(config.autoPlayText, 'Auto Play');
-      expect(config.loopVideoText, 'Loop Video');
+      expect(config.loopVideoText, 'Loop');
       expect(config.forceHdQualityText, 'Force HD Quality');
       expect(config.enableCaptionsText, 'Enable Captions');
       expect(config.muteAudioText, 'Mute Audio');
       expect(config.unmuteAudioText, 'Unmute Audio');
-      expect(config.playbackSpeedText, 'Playback Speed');
+      expect(config.playbackSpeedText, 'Speed');
       expect(config.normalSpeedText, 'Normal');
       expect(config.backText, 'Back');
       expect(config.volumeText, 'Volume');
@@ -110,28 +111,28 @@ void main() {
       expect(arabic.languageCode, 'ar');
       expect(arabic.textDirection, TextDirection.rtl);
       expect(arabic.isRtl, true);
-      expect(arabic.playerSettingsText, 'إعدادات المشغل');
+      expect(arabic.playerSettingsText, 'الإعدادات');
 
       const spanish = PlayerTextConfig.spanish();
       expect(spanish.languageCode, 'es');
       expect(spanish.textDirection, TextDirection.ltr);
       expect(spanish.isRtl, false);
-      expect(spanish.playerSettingsText, 'Ajustes del reproductor');
+      expect(spanish.playerSettingsText, 'Ajustes');
 
       const french = PlayerTextConfig.french();
       expect(french.languageCode, 'fr');
       expect(french.isRtl, false);
-      expect(french.playerSettingsText, 'Paramètres du lecteur');
+      expect(french.playerSettingsText, 'Paramètres');
 
       const german = PlayerTextConfig.german();
       expect(german.languageCode, 'de');
       expect(german.isRtl, false);
-      expect(german.playerSettingsText, 'Player-Einstellungen');
+      expect(german.playerSettingsText, 'Einstellungen');
 
       const turkish = PlayerTextConfig.turkish();
       expect(turkish.languageCode, 'tr');
       expect(turkish.isRtl, false);
-      expect(turkish.playerSettingsText, 'Oynatıcı Ayarları');
+      expect(turkish.playerSettingsText, 'Ayarlar');
     });
 
     test('fromLanguageCode resolves to correct presets', () {
@@ -222,7 +223,8 @@ void main() {
       expect(config.showCaptionsSetting, true);
       expect(config.showMuteSetting, true);
       expect(config.showSkipButtons, true);
-      expect(config.showMiniPlayerButton, true);
+      // Phones leave the app into picture-in-picture by themselves.
+      expect(config.showMiniPlayerButton, false);
       expect(config.showVolumeButton, true);
       expect(config.showTimeDisplay, true);
       expect(config.showProgressBar, true);
@@ -286,7 +288,7 @@ void main() {
     );
 
     test(
-      'showMiniPlayerButton defaults to true across platforms and respects overrides',
+      'showMiniPlayerButton is off on phones, on elsewhere, and respects overrides',
       () {
         const explicitTrue = PlayerVisibilityConfig(showMiniPlayerButton: true);
         expect(explicitTrue.showMiniPlayerButton, true);
@@ -296,7 +298,18 @@ void main() {
         );
         expect(explicitFalse.showMiniPlayerButton, false);
 
-        expect(const PlayerVisibilityConfig().showMiniPlayerButton, true);
+        for (final platform in TargetPlatform.values) {
+          debugDefaultTargetPlatformOverride = platform;
+          final phone =
+              platform == TargetPlatform.android ||
+              platform == TargetPlatform.iOS;
+          expect(
+            const PlayerVisibilityConfig().showMiniPlayerButton,
+            !phone,
+            reason: '$platform',
+          );
+        }
+        debugDefaultTargetPlatformOverride = null;
       },
     );
   });

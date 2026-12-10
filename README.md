@@ -3,7 +3,7 @@
 A comprehensive Flutter video player package that seamlessly handles both **YouTube videos** and **direct video URLs** with adaptive player selection. Works on **Android, iOS, macOS, Windows, Linux, and Web** — with platform-specific engines tuned for each target.
 
 [![pub package](https://img.shields.io/pub/v/adaptive_video_player.svg)](https://pub.dev/packages/adaptive_video_player)
-[![Flutter](https://img.shields.io/badge/Flutter-3.47.0%2B-02569B?logo=flutter)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50.2%2B-02569B?logo=flutter)](https://flutter.dev)
 [![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-blue)](https://flutter.dev)
 [![WASM Ready](https://img.shields.io/badge/WASM-Ready-brightgreen)](https://dart.dev/web/wasm)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -13,9 +13,14 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 ## 🎉 What's New in 2.1.0
 
 - **New look:** one glass control bar on desktop and tablet, a matching phone layout, and a new rounded icon set. Your own icons, colors, texts and controls still replace any of it.
-- **Next episode card:** in the last 20 seconds it sits in the bottom corner, right in English and left in Arabic, with **Watch credits** next to it.
+- **Next episode card:** in the last 20 seconds it sits in the bottom corner, right in English and left in Arabic, with **Watch credits** next to it. Set `nextEpisodeCountdown` and a fill crosses the button, then the next episode starts by itself.
+- **Simpler menus:** quality, speed, subtitles, audio, loop and settings are short lists, a card above its button in a window and a bottom sheet on phones.
 - **Arabic built in:** an Arabic app gets Arabic player texts without passing any.
 - **Switch videos in place:** pass a new `videoUrl` and the same player plays it, staying in fullscreen.
+- **Watching features:** resume, skip intro, questions at set times, free preview lock, watermark, end screen, poster, request headers, progress callbacks and your own buttons.
+- **Ads and more:** video ads and banners, offline download, and screens for TV casting and a device check that you connect to your own libraries.
+- **Other shapes:** reels, stories, a sound-only player, a video slider and list previews.
+- **Control from your code:** `AdaptivePlayerController`.
 - **Analytics for YouTube too:** `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events.
 - **Many fixes** on Android, Windows and web: picture-in-picture, fullscreen, the Back button, Arabic layout, subtitles, network errors and players left running after you leave the page.
 - **Check before you upgrade:** the control bar is now `BottomBarLayout.inline`, media controls stay left to right in Arabic, an Arabic app now gets Arabic player texts (`PlayerTextConfig.english()` keeps English), and `video_initialized` can send a `null` duration.
@@ -37,6 +42,32 @@ AdaptiveVideoPlayer(
 *(Just drop it in — it automatically adapts to YouTube or direct MP4/HLS streams!)*
 
 ---
+
+---
+
+## 🧭 Everything in the Example App
+
+Run it with `cd example && flutter run`. Each row is one page of the app.
+
+| Example page | What it shows | Code |
+|---|---|---|
+| Plain video | Play, seek, speed, fullscreen, picture-in-picture | [Quick Start](#-quick-start) |
+| Quality and subtitles | Quality picker, SRT/VTT subtitles, speed | [1](#1-quality-picker-video-chapters--multi-language-subtitles) |
+| Course | Lessons, chapters, next lesson | [9](#9-course-lessons-and-chapters) |
+| Series | Seasons, episodes, audio tracks, next episode card and countdown | [6](#6-series-episodes-and-audio-tracks) |
+| Watching features | Resume, skip intro, question, free preview, watermark, end screen | [14](#14-resume-skip-intro-questions-and-more) |
+| Control from outside | `AdaptivePlayerController` | [15](#15-control-the-player-from-your-code) |
+| Ads, TV and offline | Ads, banner, TV list, download, device check | [16](#16-ads-banners-and-offline-download), [17](#17-tv-casting-and-device-check) |
+| Reels and stories | Vertical feed with comments, stories with replies | [18](#18-reels-and-stories) |
+| Sound only, list and slider | Podcast layout, previews that play on screen, video slider | [19](#19-sound-only-list-previews-and-slider) |
+| Live stream | LIVE badge, viewer count, no seeking | [2](#2-recorded-vs-live-stream-switcher) |
+| Loading, error, gestures | Error with Retry, double-tap skip, hold for 2x, screen lock | [10](#10-loading-error-gestures-and-screen-lock) |
+| Mini player and PiP | Floating player and picture-in-picture | [11](#11-mini-player-and-picture-in-picture) |
+| Protection and cache | Screen capture block, disk cache | [8](#8-anti-screen-capture-shield--offline-disk-cache) |
+| Arabic and English | Texts, direction, timeline mirroring | [12](#12-arabic-english-and-your-own-texts) |
+| Your own look | Layout, color, icons, your own controls | [13](#13-your-own-look) |
+| YouTube video and live | YouTube's own controls, LIVE badge | [3](#3-youtube-with-custom-configuration--forced-desktop-mode), [4](#4-youtube-live-stream) |
+| Your own link | Any MP4, HLS or YouTube link | [Quick Start](#-quick-start) |
 
 ---
 
@@ -65,7 +96,7 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 
 | Episodes | Settings |
 |:---:|:---:|
-| ![Web episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-episodes.jpg) | ![Web quality and subtitle menu](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-settings.jpg) |
+| ![Web episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-episodes.jpg) | ![Web settings menu above its button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-settings.jpg) |
 
 | Next episode |
 |:---:|
@@ -83,7 +114,7 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 
 | Settings | Lessons |
 |:---:|:---:|
-| ![Windows quality and subtitle menu](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-settings.jpg) | ![Windows lesson list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-episodes.jpg) |
+| ![Windows settings menu above its button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-settings.jpg) | ![Windows lesson list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-episodes.jpg) |
 
 | Fullscreen |
 |:---:|
@@ -103,9 +134,53 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 |:---:|:---:|
 | ![Android fullscreen player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-fullscreen.jpg) | ![Android settings sheet in fullscreen](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-settings.jpg) |
 
+### Live, errors, lock and menus
+
+| Live | Error and Retry (Arabic) | Screen lock (Arabic) |
+|:---:|:---:|:---:|
+| ![Android live stream with LIVE badge and viewer count](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-live.jpg) | ![Android error screen with Retry in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-error-arabic.jpg) | ![Android locked screen in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-lock-arabic.jpg) |
+
+| Audio (Arabic) | Settings (Arabic) | Episodes (Arabic) |
+|:---:|:---:|:---:|
+| ![Android audio track list in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-audio-subtitles.jpg) | ![Android settings sheet with quality and speed in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-quality-arabic.jpg) | ![Android episode list in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes-arabic.jpg) |
+
+| YouTube live |
+|:---:|
+| ![Android YouTube live with LIVE badge](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube-live.jpg) |
+
+### New in 2.1.0 (Android and Windows)
+
+| Reels | Reels comments | Stories |
+|:---:|:---:|:---:|
+| ![Android reels with like, comment, save, share and report buttons](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-reels.jpg) | ![Android reels comment sheet](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-reels-comments.jpg) | ![Android stories with progress bars and a reply box](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-stories.jpg) |
+
+| Sound only | In a list and a slider | Watching features |
+|:---:|:---:|:---:|
+| ![Android sound only player with a podcast cover and waveform](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-sound.jpg) | ![Android list of video previews](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-list-slider.jpg) | ![Android watching features: skip intro, question, watermark](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-features.jpg) |
+
+| Control from outside | Ads, TV and offline | YouTube on a phone |
+|:---:|:---:|:---:|
+| ![Android player controlled by buttons from the app](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-controller.jpg) | ![Android ads, cast and download example](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-ads.jpg) | ![Android YouTube with its own controls only](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube.jpg) |
+
+| Screen capture block (Android) | Screen capture block (Windows) |
+|:---:|:---:|
+| ![Android screenshot: only the video is black](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-protection.jpg) | ![Windows screenshot: only the video is black](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-protection.jpg) |
+
+The two screen capture pictures are real screenshots taken with `preventScreenCapture: true`: the video is black and the rest of the screen is normal.
+
+### Your own look
+
+| Separate buttons, your icons, actions on top | Your own controls |
+|:---:|:---:|
+| ![Web player with separate buttons and custom icons](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-pills.jpg) | ![Web player with a developer made button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-controls.jpg) |
+
+| A web stream with no end shows LIVE by itself |
+|:---:|
+| ![Web endless stream showing the LIVE badge](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-live-link.jpg) |
+
 iOS and macOS screenshots are not captured yet, and 2.1.0 has not been run on iOS, macOS or Linux. See the [iOS and macOS checklist](doc/IOS_MACOS_HANDOFF.md).
 
-Video frames: *Sintel*, © Blender Foundation, [durian.blender.org](https://durian.blender.org), CC BY 3.0.
+Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *Big Buck Bunny* ([bigbuckbunny.org](https://www.bigbuckbunny.org)), © Blender Foundation, CC BY 3.0. The live test card is the Unified Streaming demo stream.
 
 ---
 
@@ -118,7 +193,7 @@ Video frames: *Sintel*, © Blender Foundation, [durian.blender.org](https://duri
 
 ### 🛡️ Anti-Screen Capture Shield (`preventScreenCapture: true`)
 - **OS-Level Privacy** — Asks the OS to render the window black during screenshots or screen recordings where the platform supports it (Android, iOS, Windows). Web uses best-effort DOM deterrents; macOS and Linux fall back safely without protection. No client-side shield can stop a camera pointed at the screen.
-- **Android (`FLAG_SECURE`)** — Blocks screenshots, screen recorders, and app switcher preview leaks.
+- **Android** — Only the video turns black in screenshots and screen recordings; the rest of the screen stays visible (a secure surface over the player). Full screen and YouTube use `FLAG_SECURE` for the whole window. **Windows** works the same way (a click-through protected overlay over the video).
 - **Windows (`SetWindowDisplayAffinity`)** — Win32 display affinity (`WDA_MONITOR`) blacks out Snipping Tool, OBS, and print screens.
 - **Web DOM Shield** — Focus blur detection, clipboard flushing, and print media obscuration.
 
@@ -126,16 +201,20 @@ Video frames: *Sintel*, © Blender Foundation, [durian.blender.org](https://duri
 - **Error 150/153 Bypass** — Serves embedded player via localized `http://localhost` origin for unrestricted embedding.
 - **YouTube's Own Controls** — YouTube videos keep YouTube's controls, including its fullscreen button, so they stay up to date. Picture-in-picture starts when you leave the app.
 - **Picture-in-Picture (PiP)** — Android native PiP with notification actions, Windows always-on-top window (`HWND_TOPMOST`), and in-app draggable miniplayer.
-- **Live Stream Ready** — Automatic `LIVE` indicator, viewer count, and live sync.
-- **Custom Gestures** — Double-tap seek (±10s, ±20s, ±30s) and touch-to-reveal overlay.
+- **Live Stream Ready** — Pass `isLive: true` for the `LIVE` badge, and `viewerCount` for the viewers.
 
 ### 🎞️ Normal Video Player (HLS, DASH, MP4, Offline Bytes)
+- **Live Reconnect** — A direct live stream that drops comes back by itself at the newest moment. After 10 minutes without a connection the error and Retry show. Pass `isLive: true`.
 - **One Control Bar** — Play, `-10s`, `+10s`, time, timeline, volume, speed, quality, subtitles, PiP and fullscreen on desktop and tablet; large center buttons on phones.
 - **Timeline Preview** — A thumbnail (network videos), the time and the chapter title above the cursor or thumb.
 - **Video Chapters (`VideoChapter`)** — Segmented progress bar with chapter gap markers and active chapter indicators.
+- **Double-Tap to Skip** — Double-tap a side to go back or forward by `skipDuration`.
+- **Screen Lock** — A lock button hides the controls until the viewer unlocks.
+- **Error and Retry** — A failed video shows the reason and a Retry button.
 - **Hold-to-2x Speed Gesture (`2x ⏩`)** — Long-press anywhere on the video to boost playback to `2.0x` and release to restore.
-- **Speed Stepper Popup (`AdaptiveSpeedStepperPopup`)** — Granular speed steps (`0.25x`, `0.5x`, `0.75x`, `1.0x`, `1.25x`, `1.5x`, `1.75x`, `2.0x`).
+- **Menus** — Quality, speed, subtitles, audio, loop and settings are short lists with a check on the current choice: a card above its button on desktop, web and tablet, and a bottom sheet on phones. The speeds are `0.75x`, `1x`, `1.25x`, `1.5x` and `2x`.
 - **Next Episode Card** — Shown in the last 20 seconds when you pass `onNextEpisode`: bottom right in English, bottom left in Arabic, above the control bar. **Watch credits** hides it. Turn it off with `PlayerVisibilityConfig(showNextEpisodePrompt: false)`.
+- **Next Episode Countdown** — Off until you set `PlayerPlaybackConfig(nextEpisodeCountdown: Duration(seconds: 10))`. A grey fill crosses the **Next episode** button, then the player moves on. It waits while the video is paused or loading or a menu is open, **Watch credits** cancels it, and it runs only while the card is on screen. A video of 20 seconds or less counts down after it ends. Direct videos only, like the card itself.
 - **Netflix-Style Episodes Drawer** — Next episode queue, thumbnail watched progress bar, and active episode indicator.
 - **Dual-Column Audio & Subtitles Modal** — High-fidelity sheet for selecting multi-language audio dubs and SRT/VTT subtitles.
 - **Persistent Disk Caching (`enableCache: true`)** — Local storage caching via `CachedVideoPlayerPlus` for instant zero-buffering replays.
@@ -539,6 +618,12 @@ AdaptiveVideoPlayer(
     episodes: episodes, // List<VideoEpisode>
     currentEpisode: episode,
     onEpisodeSelected: (picked) => setState(() => episode = picked),
+    playerConfig: const YouTubePlayerConfig(
+      playback: PlayerPlaybackConfig(
+        // Move to the next episode by itself. Leave it out to wait for a tap.
+        nextEpisodeCountdown: Duration(seconds: 10),
+      ),
+    ),
     audioTracks: const [
       AudioTrack(id: 'ar', label: 'العربية'),
       AudioTrack(id: 'en', label: 'English'),
@@ -582,6 +667,263 @@ AdaptiveVideoPlayer(
 );
 ```
 
+### 9. Course: Lessons and Chapters
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: lesson.videoUrl!,
+    title: lesson.title,
+    chapters: const [
+      VideoChapter(title: 'Start', startTime: Duration.zero),
+      VideoChapter(title: 'First project', startTime: Duration(minutes: 3)),
+    ],
+    episodes: lessons, // List<VideoEpisode>
+    currentEpisode: lesson,
+    onEpisodeSelected: (picked) => setState(() => lesson = picked),
+    // Enables the next button. onEpisodeSelected follows it.
+    onNextEpisode: () => debugPrint('next lesson'),
+  ),
+);
+```
+
+### 10. Loading, Error, Gestures and Screen Lock
+
+Retry, double-tap skip, hold for 2x and the lock button work with no setup. Replace the loading or error view, or turn a gesture off:
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    loadingBuilder: (context) =>
+        const Center(child: CircularProgressIndicator()),
+    errorBuilder: (context, message) => Center(child: Text(message)),
+    playerConfig: const YouTubePlayerConfig(
+      visibility: PlayerVisibilityConfig(
+        showScreenLockButton: true,
+        showHoldToSpeed: false,
+        skipDuration: Duration(seconds: 15),
+      ),
+    ),
+  ),
+);
+```
+
+### 11. Mini Player and Picture-in-Picture
+
+The picture-in-picture button is on the control bar. On Android and iOS, leaving the app while a video plays opens it too:
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    autoPipOnBackground: true, // the default
+  ),
+);
+```
+
+### 12. Arabic, English and Your Own Texts
+
+An Arabic app gets Arabic texts without passing any. Media controls stay left to right unless you mirror them:
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    playerConfig: const YouTubePlayerConfig(
+      text: PlayerTextConfig.arabic(), // or .english(), or .fromMap(...)
+      playback: PlayerPlaybackConfig(mirrorProgressBarInRtl: true),
+    ),
+  ),
+);
+```
+
+### 13. Your Own Look
+
+Change the layout, colors and icons:
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    playerConfig: const YouTubePlayerConfig(
+      style: PlayerStyleConfig(
+        bottomBarLayout: BottomBarLayout.youtubePills,
+        progressBarPlayedColor: Color(0xFFF59E0B),
+        videoFit: BoxFit.cover,
+        icons: PlayerIconConfig(
+          playIcon: PlayerIcon.icon(Icons.play_circle_fill_rounded),
+        ),
+      ),
+      visibility: PlayerVisibilityConfig(showActionsInTopBar: true),
+    ),
+  ),
+);
+```
+
+Or replace all the controls with your own widget:
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    controlsBuilder: (context, controller, isFullScreen) =>
+        MyControls(controller),
+  ),
+);
+```
+
+### 14. Resume, Skip Intro, Questions and More
+
+The package keeps nothing itself: you give it the values and save what it reports.
+These work with direct videos, not YouTube.
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    headers: {'Authorization': 'Bearer $token'}, // not sent by browsers
+    poster: NetworkImage(posterUrl),
+    startAt: savedPosition, // asks "resume or start over"
+    onProgress: (position, total) => save(position),
+    onCompleted: markAsWatched,
+    skipIntro: const SkipRange(Duration(seconds: 5), Duration(seconds: 35)),
+    cues: [
+      VideoCue(
+        at: const Duration(minutes: 2),
+        builder: (context, resume) => MyQuestion(onAnswered: resume),
+      ),
+    ],
+    preview: FreePreview(until: const Duration(minutes: 3), onLocked: buy),
+    watermark: VideoWatermark(user.email),
+    buttons: [
+      PlayerButton(icon: Icons.share, label: 'Share', onTap: share),
+    ],
+  ),
+);
+```
+
+### 15. Control the Player From Your Code
+
+```dart
+final controller = AdaptivePlayerController();
+
+AdaptiveVideoPlayer(
+  config: VideoConfig(videoUrl: url, controller: controller),
+);
+
+controller.pause();
+controller.seekTo(const Duration(seconds: 30));
+controller.setSpeed(1.5);
+controller.mute();
+```
+
+Listen to it for `isPlaying`, `position` and `duration`, and dispose it when you are done.
+
+### 16. Ads, Banners and Offline Download
+
+```dart
+final download = VideoDownload(
+  url: url,
+  savePath: () async => '${(await getApplicationDocumentsDirectory()).path}/a.mp4',
+);
+
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    ads: [
+      VideoAd(url: adUrl, skipAfter: const Duration(seconds: 5)),
+      VideoAd(url: adUrl, at: const Duration(minutes: 4), onTap: openOffer),
+    ],
+    banners: [
+      VideoBanner(at: const Duration(seconds: 30), builder: (_) => MyBanner()),
+    ],
+    download: download,
+  ),
+);
+
+AdaptiveDownloadList(
+  downloads: [download],
+  onPlay: (saved) => play(VideoConfig(videoUrl: saved.path!, isFile: true)),
+);
+```
+
+Download saves one file (such as MP4). It does not save HLS or DASH, and does
+nothing in a browser. `getApplicationDocumentsDirectory` comes from
+`path_provider`, which you add yourself.
+
+### 17. TV Casting and Device Check
+
+The package **draws** these screens. It does not cast or protect anything by
+itself: connect your own Chromecast, AirPlay or DRM library.
+
+```dart
+AdaptiveVideoPlayer(
+  config: VideoConfig(
+    videoUrl: url,
+    cast: CastConfig(
+      devices: foundDevices, // from your casting library
+      playingOn: currentTv,
+      isPlaying: tvIsPlaying,
+      onSelect: (device, position) => myCast.start(device.id, url, position),
+      onStop: myCast.stop,
+      onPlayPause: myCast.toggle,
+      onSeekBy: myCast.seekBy,
+    ),
+    drm: DrmConfig(
+      licenseUrl: licenseUrl,
+      check: (license) => myDrm.isAllowed(license), // false shows a message
+    ),
+  ),
+);
+```
+
+### 18. Reels and Stories
+
+```dart
+AdaptiveReelsPlayer<Post>(
+  loadMore: (page) => api.posts(page),
+  video: (post) => ReelVideo(url: post.url),
+  channel: (post) => ReelChannel(name: post.owner),
+  description: (post) => post.caption,
+  actions: (post) => [
+    ReelAction.like(count: post.likes, active: post.liked, onTap: () => like(post)),
+    const ReelAction.comment(),
+    ReelAction.share(onTap: () => share(post)),
+  ],
+  comments: ReelComments(load: (post, page) => api.comments(post, page)),
+);
+
+AdaptiveStoriesPlayer<Story>(
+  stories: stories,
+  video: (story) => ReelVideo(url: story.url),
+  onReply: (story, reply) => api.reply(story, reply),
+  onClose: () => Navigator.pop(context),
+);
+```
+
+### 19. Sound Only, List Previews and Slider
+
+```dart
+AdaptiveAudioPlayer(
+  config: VideoConfig(videoUrl: episodeUrl, title: 'Episode 4'),
+  artwork: NetworkImage(coverUrl),
+  subtitle: 'My podcast',
+);
+
+AdaptiveVideoPreview(
+  video: ReelVideo(url: url),
+  autoPlayMuted: true, // plays while at least half of it is on screen
+  onTap: openPlayer,
+);
+
+AdaptiveVideoSlider<Post>(
+  videos: posts,
+  video: (post) => ReelVideo(url: post.url),
+  onTap: openPost,
+);
+```
+
 ---
 
 ## 🎛️ Configuration Reference
@@ -619,6 +961,21 @@ AdaptiveVideoPlayer(
 | `volumeFeedbackBuilder` | `VolumeFeedbackBuilder?` | `null` | Your own volume indicator |
 | `autoPipOnBackground` | `bool` | `true` | Enter PiP when the app goes to the background while playing |
 | `onScreenshot` | `VoidCallback?` | `null` | A capture attempt was detected while protection is on |
+| `headers` | `Map<String, String>?` | `null` | Sent with the video request; browsers cannot add them |
+| `startAt`, `askBeforeResume` | `Duration?`, `bool` | `null`, `true` | Resume from a saved place |
+| `onProgress`, `onCompleted` | callbacks | `null` | Position about once a second, and the end |
+| `poster` | `ImageProvider?` | `null` | Picture until the first play |
+| `skipIntro` | `SkipRange?` | `null` | Offers Skip intro inside the range |
+| `cues` | `List<VideoCue>?` | `null` | Your widget at a time; the video waits |
+| `preview` | `FreePreview?` | `null` | Locks after the free part |
+| `watermark` | `VideoWatermark?` | `null` | Faint moving text |
+| `seekThumbnail` | `ImageProvider? Function(Duration)?` | `null` | Your picture while seeking |
+| `buttons` | `List<PlayerButton>?` | `null` | Your own buttons; in the settings menu on phones |
+| `ads`, `banners` | `List<VideoAd>?`, `List<VideoBanner>?` | `null` | Video ads and your banners |
+| `download` | `VideoDownload?` | `null` | Offline download button |
+| `cast` | `CastConfig?` | `null` | TV button and screens, using your casting library |
+| `drm` | `DrmConfig?` | `null` | Your check before playing |
+| `controller` | `AdaptivePlayerController?` | `null` | Drive the player from outside |
 | `playerConfig` | `YouTubePlayerConfig` | `const YouTubePlayerConfig()` | Player style, text, visibility, and playback config |
 
 ### YouTubePlayerConfig
@@ -634,6 +991,7 @@ AdaptiveVideoPlayer(
 | `forceDesktopMode` | `bool` | `false` | Use WebView player on Android/iOS |
 | `allowExternalLinks` | `bool` | `true` | Open external links in system browser |
 | `mirrorProgressBarInRtl` | `bool` | `false` | Mirror the timeline and media controls in right-to-left languages |
+| `nextEpisodeCountdown` | `Duration?` | `null` | Direct videos: move to the next episode by itself after this long |
 
 #### PlayerStyleConfig
 | Property | Type | Default | Description |
@@ -655,16 +1013,19 @@ The defaults are English. When the player is Arabic (your app's locale, or `lang
 |---|---|---|---|
 | `invalidYoutubeUrlText` | `String` | `"Invalid YouTube URL"` | Error when YouTube URL is invalid |
 | `videoLoadFailedText` | `String` | `"Failed to load video"` | Error when video fails to load |
-| `playerSettingsText` | `String` | `"Player Settings"` | Settings sheet header title |
+| `playerSettingsText` | `String` | `"Settings"` | Settings menu title |
 | `autoPlayText` | `String` | `"Auto Play"` | Auto-play toggle label |
-| `loopVideoText` | `String` | `"Loop Video"` | Loop toggle label |
+| `loopVideoText` | `String` | `"Loop"` | Loop row and toggle label |
 | `forceHdQualityText` | `String` | `"Force HD Quality"` | Force HD toggle label |
 | `enableCaptionsText` | `String` | `"Enable Captions"` | Captions toggle label |
 | `muteAudioText` | `String` | `"Mute Audio"` | Mute toggle label |
-| `qualityText` | `String` | `"Quality (Resolution)"` | Quality selector menu title |
+| `qualityText` | `String` | `"Quality"` | Quality menu title |
+| `playbackSpeedText` | `String` | `"Speed"` | Speed menu title |
 | `autoText` | `String` | `"Auto"` | Automatic resolution option |
 | `subtitlesText` | `String` | `"Subtitles"` | Subtitles menu title |
-| `offText` | `String` | `"Off"` | Disabled subtitle option |
+| `offText` | `String` | `"Off"` | Subtitles off |
+| `loopOnText` | `String` | `"On"` | Loop on |
+| `loopOffText` | `String` | `"Off"` | Loop off |
 | `noQualitiesAvailableText` | `String` | `"No qualities available"` | Notice when no resolutions exist |
 | `noSubtitlesAvailableText` | `String` | `"No subtitles available"` | Notice when no subtitles exist |
 | `skipBackwardText` | `String` | `"Rewind 10s"` | Tooltip for `-10s` button |
@@ -675,6 +1036,11 @@ The defaults are English. When the player is Arabic (your app's locale, or `lang
 | `previousText`, `nextText` | `String` | `"Previous"`, `"Next"` | Web mini player tooltips |
 | `minimizeText` | `String` | `"Minimize"` | Web mini player tooltip |
 | `webViewRequiredText`, `downloadWebViewText` | `String` | English | Windows without the WebView2 runtime |
+| `lockScreenText` | `String` | `"Lock screen"` | Lock button tooltip |
+| `screenLockedText`, `tapToUnlockText` | `String` | `"Screen locked"`, `"Tap to unlock"` | Shown while locked |
+| `defaultTrackText` | `String` | `"Default"` | The audio entry when you send no tracks |
+
+The texts for resume, skip intro, the end screen, ads, download, casting, reels and stories are fields too; see `PlayerTextConfig`.
 
 #### PlayerVisibilityConfig
 | Property | Type | Default | Description |
@@ -689,6 +1055,12 @@ The defaults are English. When the player is Arabic (your app's locale, or `lang
 | `showForceHDSetting` | `bool` | `true` | Show Force HD toggle in settings |
 | `showCaptionsSetting` | `bool` | `true` | Show captions toggle in settings |
 | `showMuteSetting` | `bool` | `true` | Show mute toggle in settings |
+| `showActionsInTopBar` | `bool` | `false` | Desktop and tablet: action buttons in the top row |
+| `showScreenLockButton` | `bool` | `true` | Show the lock button |
+| `showHoldToSpeed` | `bool` | `true` | Long-press for 2x |
+| `showNextEpisodePrompt` | `bool` | `true` | The card in the last 20 seconds |
+
+See `PlayerVisibilityConfig` for every switch.
 
 ---
 
@@ -709,6 +1081,7 @@ lib/
     │   ├── constants/                          # YouTube & HLS JS constants & strings
     │   ├── models/                             # Shared enums, player state & display modes
     │   └── services/                           # Screen protection, Native PiP & Fullscreen services
+    ├── feed/                                   # Reels, stories, sound only, slider, list preview
     ├── normal_video_player/                    # Normal video player implementation
     │   ├── coordinator/                        # Modular full-screen & PiP coordinators
     │   ├── mixins/                             # State mixins (Controller, Subtitles, Resilience, PiP)
@@ -753,11 +1126,11 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 - [x] Smart auto-detection of YouTube vs. direct streams
 - [x] Double-tap-to-seek gesture (±10s) and `-10s` / `+10s` buttons
 - [x] Hold-to-2x speed gesture (`2x ⏩`) on long-press
-- [x] Granular Playback Speed Stepper (`AdaptiveSpeedStepperPopup`) (0.25x - 2.0x)
+- [x] Speed list (`0.75x` - `2x`)
 - [x] Timeline hover and scrub preview
 - [x] Video Chapters (`VideoChapter`) with segmented progress bar markers
 - [x] Netflix-style Episodes Drawer with thumbnail progress bars
-- [x] Dual-column Audio Tracks & Subtitles modal
+- [x] Audio track and subtitle menus
 - [x] Anti-Screen Capture Shield (`preventScreenCapture: true`)
 - [x] Persistent Disk Caching for offline replay (`CachedVideoPlayerPlus`)
 - [x] In-Memory Bytes Playback (`videoBytes`)
@@ -765,9 +1138,16 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 - [x] YouTube Error 150/153 bypass via localhost origin
 - [x] YouTube's own controls and picture-in-picture
 - [x] Built-in Arabic (RTL) & English (LTR) localization (`PlayerTextConfig.arabic()`)
-- [ ] Custom HTTP headers for authenticated/tokenized video streams
+- [x] Custom HTTP headers for authenticated/tokenized video streams (not in browsers)
 - [ ] Automatic multi-bitrate track switcher directly from HLS manifests
-- [ ] Custom poster/thumbnail image before playback starts
+- [x] Custom poster/thumbnail image before playback starts
+
+### What the package does not do
+
+- Casting and DRM: the screens and callbacks are there, but your own library casts and protects. Nothing is decrypted by the package.
+- Download of HLS or DASH streams, and any download in a browser.
+- Request headers in a browser; use a signed link there.
+- The watching features, ads, casting and download on YouTube videos.
 
 Got a feature request? [Open an issue](https://github.com/ahmedalam782/vidoes_player/issues).
 

@@ -1,17 +1,19 @@
-# example
+# adaptive_video_player example
 
-A new Flutter project.
+One page per case. Each page sends only the data for its case and lists the
+events the player calls back.
 
-## Getting Started
+```bash
+flutter run
+```
 
-This project is a starting point for a Flutter application.
+The [package README](../README.md#-everything-in-the-example-app) maps every
+page to its code. The pages are in `lib/screens/`, the sample links in
+`lib/data/samples.dart`.
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter test
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+runs every page at seven screen sizes in English and Arabic, with a fake video
+backend, so nothing plays.

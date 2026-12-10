@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:adaptive_video_player/src/normal_video_player/widgets/player_menu.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:adaptive_video_player/src/normal_video_player/models/audio_track.dart';
 import 'package:adaptive_video_player/src/normal_video_player/models/subtitle_track.dart';
@@ -53,8 +54,8 @@ void main() {
         );
 
         expect(find.text('سرعة العرض'), findsOneWidget);
-        expect(find.text('0.5x'), findsOneWidget);
-        expect(find.text('1.5x'), findsOneWidget);
+        expect(find.text('0.75x'), findsOneWidget);
+        expect(find.text('2x'), findsOneWidget);
 
         // Tap 1.5x
         await tester.tap(find.text('1.5x'));
@@ -64,34 +65,32 @@ void main() {
       },
     );
 
-    testWidgets('speed sheet centers each label on its step', (tester) async {
+    testWidgets('speed sheet lists the speeds and ticks the current one', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
-          home: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Scaffold(
-              body: SizedBox(
-                width: 700,
-                height: 160,
-                child: ResponsiveSpeedPanel(
-                  asSheet: true,
-                  controller: controller,
-                  onClose: () {},
-                ),
-              ),
+          home: Scaffold(
+            body: ResponsiveSpeedPanel(
+              asSheet: true,
+              controller: controller,
+              onClose: () {},
             ),
           ),
         ),
       );
 
-      for (final speed in ResponsiveSpeedPanel.defaultSpeeds) {
-        final label = speed == 1.0 ? '1x' : '${speed}x';
-        final labelCenter = tester.getCenter(find.text(label));
-        final stepCenter = tester.getCenter(
-          find.byKey(ValueKey('speed-stop-$speed')),
-        );
-        expect(labelCenter.dx, closeTo(stepCenter.dx, 1));
-      }
+      final rows = tester
+          .widgetList<PlayerMenuChoice>(find.byType(PlayerMenuChoice))
+          .toList();
+      expect(rows.map((row) => row.label), [
+        '0.75x',
+        '1x',
+        '1.25x',
+        '1.5x',
+        '2x',
+      ]);
+      expect(rows.singleWhere((row) => row.selected).label, '1x');
 
       await tester.tap(find.text('1.25x'));
       await tester.pump();
