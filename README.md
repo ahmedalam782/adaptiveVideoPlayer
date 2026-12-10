@@ -3,7 +3,7 @@
 A comprehensive Flutter video player package that seamlessly handles both **YouTube videos** and **direct video URLs** with adaptive player selection. Works on **Android, iOS, macOS, Windows, Linux, and Web** — with platform-specific engines tuned for each target.
 
 [![pub package](https://img.shields.io/pub/v/adaptive_video_player.svg)](https://pub.dev/packages/adaptive_video_player)
-[![Flutter](https://img.shields.io/badge/Flutter-3.47.0%2B-02569B?logo=flutter)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50.2%2B-02569B?logo=flutter)](https://flutter.dev)
 [![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-blue)](https://flutter.dev)
 [![WASM Ready](https://img.shields.io/badge/WASM-Ready-brightgreen)](https://dart.dev/web/wasm)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -173,7 +173,7 @@ Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *B
 
 ### 🛡️ Anti-Screen Capture Shield (`preventScreenCapture: true`)
 - **OS-Level Privacy** — Asks the OS to render the window black during screenshots or screen recordings where the platform supports it (Android, iOS, Windows). Web uses best-effort DOM deterrents; macOS and Linux fall back safely without protection. No client-side shield can stop a camera pointed at the screen.
-- **Android (`FLAG_SECURE`)** — Blocks screenshots, screen recorders, and app switcher preview leaks.
+- **Android** — Only the video turns black in screenshots and screen recordings; the rest of the screen stays visible (a secure surface over the player). Full screen and YouTube use `FLAG_SECURE` for the whole window.
 - **Windows (`SetWindowDisplayAffinity`)** — Win32 display affinity (`WDA_MONITOR`) blacks out Snipping Tool, OBS, and print screens.
 - **Web DOM Shield** — Focus blur detection, clipboard flushing, and print media obscuration.
 

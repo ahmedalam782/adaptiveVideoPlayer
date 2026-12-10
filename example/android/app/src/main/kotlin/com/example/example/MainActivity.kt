@@ -87,22 +87,6 @@ class MainActivity : FlutterActivity() {
             }
         }
 
-        val securityChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "adaptive_video_player/security")
-        securityChannel.setMethodCallHandler { call, result ->
-            when (call.method) {
-                "setSecureMode" -> {
-                    val enabled = call.argument<Boolean>("enabled") ?: false
-                    if (enabled) {
-                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    } else {
-                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                    }
-                    result.success(true)
-                }
-                else -> result.notImplemented()
-            }
-        }
-
         val filter = IntentFilter(ACTION_PIP_CONTROL)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(pipReceiver, filter, Context.RECEIVER_EXPORTED)
@@ -117,6 +101,10 @@ class MainActivity : FlutterActivity() {
         } catch (_: Exception) {}
         super.onDestroy()
     }
+
+    // The package ships these icons; they merge into the app's resources.
+    private fun pipIcon(name: String): Int =
+        resources.getIdentifier(name, "drawable", packageName)
 
     private fun buildPipParams(): PictureInPictureParams? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -136,7 +124,7 @@ class MainActivity : FlutterActivity() {
                 rewindIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
             )
-            val rewindIcon = Icon.createWithResource(this, android.R.drawable.ic_media_rew)
+            val rewindIcon = Icon.createWithResource(this, pipIcon("ic_pip_back10"))
             actions.add(RemoteAction(rewindIcon, "Rewind 10s", "Rewind 10s", rewindPendingIntent))
 
             // 2. Play / Pause
@@ -150,7 +138,7 @@ class MainActivity : FlutterActivity() {
                 playPauseIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
             )
-            val iconRes = if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
+            val iconRes = pipIcon(if (isPlaying) "ic_pip_pause" else "ic_pip_play")
             val title = if (isPlaying) "Pause" else "Play"
             val playPauseIcon = Icon.createWithResource(this, iconRes)
             actions.add(RemoteAction(playPauseIcon, title, title, playPausePendingIntent))
@@ -166,7 +154,7 @@ class MainActivity : FlutterActivity() {
                 forwardIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
             )
-            val forwardIcon = Icon.createWithResource(this, android.R.drawable.ic_media_ff)
+            val forwardIcon = Icon.createWithResource(this, pipIcon("ic_pip_forward10"))
             actions.add(RemoteAction(forwardIcon, "Forward 10s", "Forward 10s", forwardPendingIntent))
 
             builder.setActions(actions)

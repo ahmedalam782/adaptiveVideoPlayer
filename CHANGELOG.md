@@ -1,11 +1,13 @@
 ## 2.1.0
 
 - **Added (watching):** `headers`, `startAt` with a resume question, `onProgress`, `onCompleted`, `poster`, `skipIntro`, `cues`, `preview`, `watermark`, `seekThumbnail`, your own `buttons` and an end screen with replay.
+- **Changed (compatibility):** The minimum is now Flutter 3.50.2 and Dart 3.14.2.
 - **Added:** `AdaptivePlayerController`.
 - **Changed (mini player on phones):** On a phone the mini player is a bar along the bottom with a small picture, the lesson title, the course name, play or pause, close and a progress line, as designed. Without a title it stays a floating window.
 - **Changed (reels icons):** The like, comment, share and send icons and the comment sheet's send button follow the design's icon family instead of the Material ones.
 - **Changed (Android picture-in-picture):** The three buttons use the design's back 10, pause or play, and forward 10 icons instead of the system ones.
-- **Fixed (YouTube):** The extra picture-in-picture button now hides with YouTube's own controls.
+- **Fixed (YouTube):** The extra picture-in-picture button now hides with YouTube's own controls, also on Windows, where it comes back when the mouse moves.
+- **Changed (screen capture):** On Android `preventScreenCapture` turns only the video black in screenshots and recordings, not the whole screen. Full screen and YouTube still protect the whole window.
 - **Changed (YouTube):** The player is YouTube's own on every platform. It no longer forces medium quality, hides cards, or asks for reduced branding. The extra mini player button is off by default on Android and iOS, which go to picture-in-picture when you leave the app. Set `showMiniPlayerButton: true` to bring it back.
 - **Added:** `AdaptiveReelsPlayer`, `AdaptiveStoriesPlayer`, `AdaptiveAudioPlayer`, `AdaptiveVideoPreview` and `AdaptiveVideoSlider`.
 - **Added:** `ads`, `banners`, `download` (`VideoDownload`, `AdaptiveDownloadList`), and `cast` and `drm` screens that call your own libraries. The package does not cast or decrypt.

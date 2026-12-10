@@ -284,6 +284,12 @@ class YouTubeJsScripts {
         var player = document.querySelector('.html5-video-player') || document.getElementById('movie_player');
         if (!player) return false;
         if (player.classList.contains('ytp-autohide') || player.classList.contains('ytp-hide-controls')) return false;
+        // YouTube hides its bar a few seconds after the last move while the
+        // video plays, and some versions of its page keep the bar in the
+        // layout while they do. Hide the picture-in-picture button with it.
+        var video = document.querySelector('video');
+        if (video && !video.paused && !video.ended &&
+            Date.now() - lastSeenActivity > 3500) return false;
         var chrome = player.querySelector('.ytp-chrome-bottom');
         if (chrome) {
           var style = window.getComputedStyle(chrome);
@@ -292,11 +298,6 @@ class YouTubeJsScripts {
             if (box.height >= 8 && box.width >= 8) return true;
           }
         }
-        // YouTube hides its bar a few seconds after the last move while the
-        // video plays. Hide the picture-in-picture button with it.
-        var video = document.querySelector('video');
-        if (video && !video.paused && !video.ended &&
-            Date.now() - lastSeenActivity > 3500) return false;
         return true;
       } catch (e) {
         return false;

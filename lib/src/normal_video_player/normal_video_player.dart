@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/utils/player_rules.dart';
@@ -223,6 +224,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     initSubtitles();
     initFullscreenCoordinator(
       onFullscreenChanged: () {
+        ScreenProtectionService.setFullWindow(this, isInFullscreen);
         if (!isInFullscreen) _hidePortal();
       },
     );
@@ -440,6 +442,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     widget.config.controller?.detach();
     ScreenProtectionService.setScreenshotAction(null);
     ScreenProtectionService.unregisterOwner(this);
+    ScreenProtectionService.setFullWindow(this, false);
     disposeFullscreenCoordinator();
     handlePipDisposal(() {
       videoPlayerController?.removeListener(_handlePlayerControllerUpdate);

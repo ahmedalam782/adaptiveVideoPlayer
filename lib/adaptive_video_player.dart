@@ -8,6 +8,7 @@ import 'src/core/factory/player_controller_factory.dart';
 import 'src/core/services/analytics_service.dart';
 import 'src/core/services/fullscreen_service.dart';
 import 'src/core/services/screen_protection_service.dart';
+import 'src/core/widgets/protected_region.dart';
 import 'src/normal_video_player/models/video_config.dart';
 import 'src/normal_video_player/normal_video_player.dart';
 import 'src/youtube_player/utils/player_utils.dart';
@@ -217,6 +218,9 @@ class _AdaptiveVideoPlayerState extends State<AdaptiveVideoPlayer> {
       effectiveConfig = effectiveConfig.copyWith(onAnalyticsEvent: _events);
     }
 
-    return NormalVideoPlayer(config: effectiveConfig);
+    return ProtectedRegion(
+      enabled: widget.config.preventScreenCapture,
+      child: NormalVideoPlayer(config: effectiveConfig),
+    );
   }
 }
