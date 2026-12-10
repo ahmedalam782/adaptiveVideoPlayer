@@ -42,7 +42,7 @@ class ScreenProtectionService {
   /// Pass null when the app should not run an extra action.
   static void setScreenshotAction(VoidCallback? action) {
     _screenshotAction = action;
-    if (isProtected) {
+    if (isProtected && (!_isWindows || _androidWholeWindow)) {
       applyDesktopScreenProtection(true, onScreenshot: action);
     }
   }
@@ -133,7 +133,26 @@ class ScreenProtectionService {
   static bool get _isAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+  static bool get _isWindows =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
+
   static Future<void> _syncAndroidMode() async {
+    if (_isWindows) {
+      final active = _activeOwners.isNotEmpty;
+      final wholeWindow =
+          active && (_fullWindowOwners.isNotEmpty || _regions.isEmpty);
+      if (wholeWindow != _androidWholeWindow) {
+        _androidWholeWindow = wholeWindow;
+        applyDesktopScreenProtection(
+          wholeWindow,
+          onScreenshot: wholeWindow ? _screenshotAction : null,
+        );
+      }
+      applyDesktopProtectionRegions(
+        active && !wholeWindow ? _regions.values.toList() : const <Rect>[],
+      );
+      return;
+    }
     if (!_isAndroid) return;
     final active = _activeOwners.isNotEmpty;
     final wholeWindow =
@@ -168,7 +187,7 @@ class ScreenProtectionService {
   static Future<void> _applyProtection(bool enabled) async {
     isProtectedNotifier.value = enabled;
 
-    if (_isAndroid) {
+    if (_isAndroid || _isWindows) {
       await _syncAndroidMode();
       return;
     }

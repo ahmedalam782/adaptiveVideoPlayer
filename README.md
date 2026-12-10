@@ -173,7 +173,7 @@ Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *B
 
 ### 🛡️ Anti-Screen Capture Shield (`preventScreenCapture: true`)
 - **OS-Level Privacy** — Asks the OS to render the window black during screenshots or screen recordings where the platform supports it (Android, iOS, Windows). Web uses best-effort DOM deterrents; macOS and Linux fall back safely without protection. No client-side shield can stop a camera pointed at the screen.
-- **Android** — Only the video turns black in screenshots and screen recordings; the rest of the screen stays visible (a secure surface over the player). Full screen and YouTube use `FLAG_SECURE` for the whole window.
+- **Android** — Only the video turns black in screenshots and screen recordings; the rest of the screen stays visible (a secure surface over the player). Full screen and YouTube use `FLAG_SECURE` for the whole window. **Windows** works the same way (a click-through protected overlay over the video).
 - **Windows (`SetWindowDisplayAffinity`)** — Win32 display affinity (`WDA_MONITOR`) blacks out Snipping Tool, OBS, and print screens.
 - **Web DOM Shield** — Focus blur detection, clipboard flushing, and print media obscuration.
 
