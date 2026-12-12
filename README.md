@@ -303,16 +303,6 @@ dependencies:
   adaptive_video_player: ^2.1.0
 ```
 
-Until 2.1.0 appears on [pub.dev](https://pub.dev/packages/adaptive_video_player), depend on the repository:
-
-```yaml
-dependencies:
-  adaptive_video_player:
-    git:
-      url: https://github.com/ahmedalam782/adaptiveVideoPlayer.git
-      ref: master
-```
-
 On Windows and Linux, call `AdaptiveVideoPlayerPlatform.ensureInitialized()` in `main()` before `runApp()`.
 
 ### 🌍 Apps in Arabic or another non-English language
