@@ -68,11 +68,11 @@ final List<_Group> _groups = [
         page: () => const ControllerCase(),
       ),
       (
-        icon: Icons.download_rounded,
-        en: 'Ads and offline',
-        ar: 'إعلانات وتنزيل',
-        sendsEn: 'ads, download, drm',
-        sendsAr: 'إعلانات وبانر وتنزيل وDRM',
+        icon: Icons.cast_rounded,
+        en: 'Ads, TV and offline',
+        ar: 'إعلانات وتلفزيون وتنزيل',
+        sendsEn: 'ads, cast, download, drm',
+        sendsAr: 'إعلانات وبانر وكاست وتنزيل وDRM',
         page: () => const ExtrasCase(),
       ),
       (

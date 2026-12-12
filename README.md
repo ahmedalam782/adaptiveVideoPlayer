@@ -59,7 +59,7 @@ Run it with `cd example && flutter run`. Each row is one page of the app.
 | Series | Seasons, episodes, audio tracks, next episode card and countdown | [6](#6-series-episodes-and-audio-tracks) |
 | Watching features | Resume, skip intro, question, free preview, watermark, end screen | [14](#14-resume-skip-intro-questions-and-more) |
 | Control from outside | `AdaptivePlayerController` | [15](#15-control-the-player-from-your-code) |
-| Ads and offline | Ads, banner, download, device check | [16](#16-ads-banners-and-offline-download), [17](#17-tv-casting-and-device-check) |
+| Ads, TV and offline | Ads, banner, TV list, download, device check | [16](#16-ads-banners-and-offline-download), [17](#17-tv-casting-and-device-check) |
 | Reels and stories | Vertical feed with comments, stories with replies | [18](#18-reels-and-stories) |
 | Sound only, list and slider | Podcast layout, previews that play on screen, video slider | [19](#19-sound-only-list-previews-and-slider) |
 | Live stream | LIVE badge, viewer count, rewind and back to LIVE | [2](#2-recorded-vs-live-stream-switcher) |
@@ -169,7 +169,7 @@ Real screenshots of the [example app](example/lib/main.dart): each page sends on
 <tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-error-arabic.jpg" alt="Error screen with Retry in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-lock-arabic.jpg" alt="Locked screen in Arabic" width="100%"></td></tr>
 <tr><th width="50%">YouTube video</th><th width="50%">Watching features</th></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube.jpg" alt="YouTube with its own controls" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-features.jpg" alt="Skip intro, question and watermark" width="100%"></td></tr>
-<tr><th width="50%">Ads and offline</th><th width="50%">Controlled from your code</th></tr>
+<tr><th width="50%">Ads, TV and offline</th><th width="50%">Controlled from your code</th></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-ads.jpg" alt="Player with the TV button and an ad marker" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-controller.jpg" alt="Buttons of the app controlling the player" width="100%"></td></tr>
 </table>
 

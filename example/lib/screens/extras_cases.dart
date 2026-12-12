@@ -1,6 +1,6 @@
 part of 'cases.dart';
 
-/// Ads, a banner, saving for later and a device check.
+/// Ads, a banner, playing on a TV, saving for later and a device check.
 class ExtrasCase extends StatefulWidget {
   const ExtrasCase({super.key});
 
@@ -14,6 +14,10 @@ class _ExtrasCaseState extends State<ExtrasCase> {
     title: 'Oceans',
     savePath: () => savePath('oceans.mp4'),
   );
+
+  // Stands for what your casting library reports.
+  CastDevice? _tv;
+  bool _tvPlaying = true;
   bool _denied = false;
 
   @override
@@ -26,13 +30,13 @@ class _ExtrasCaseState extends State<ExtrasCase> {
   Widget build(BuildContext context) {
     final text = _playerText(context);
     return CasePage(
-      title: _say(context, 'Ads and offline', 'إعلانات وتنزيل'),
+      title: _say(context, 'Ads, TV and offline', 'إعلانات وتلفزيون وتنزيل'),
       note: _say(
         context,
-        'Press play for an ad, then a banner and a second ad. The device '
-            'check is a stand-in for your own library.',
-        'دوس تشغيل: إعلان، وبعدين بانر وإعلان تاني. فحص الجهاز هنا تمثيل '
-            'لمكتبتك إنت.',
+        'Press play for an ad, then a banner and a second ad. The TV list and '
+            'the device check are stand-ins for your own libraries.',
+        'دوس تشغيل: إعلان، وبعدين بانر وإعلان تاني. قايمة التلفزيون وفحص الجهاز '
+            'هنا تمثيل لمكتباتك إنت.',
       ),
       text: text,
       playerKey: _denied,
@@ -86,6 +90,24 @@ class _ExtrasCaseState extends State<ExtrasCase> {
                 Text(_say(context, 'Your own banner', 'بانر من عندك')),
           ),
         ],
+        cast: CastConfig(
+          devices: [
+            CastDevice(
+              id: 'living',
+              name: _say(context, 'Living room TV', 'تلفزيون الصالة'),
+            ),
+            const CastDevice(id: 'apple', name: 'Apple TV'),
+          ],
+          playingOn: _tv,
+          isPlaying: _tvPlaying,
+          onSelect: (device, position) {
+            kit.log('cast', {'to': device.id, 'at': position.inSeconds});
+            setState(() => _tv = device);
+          },
+          onStop: () => setState(() => _tv = null),
+          onPlayPause: () => setState(() => _tvPlaying = !_tvPlaying),
+          onSeekBy: (offset) => kit.log('tv seek', {'by': offset.inSeconds}),
+        ),
         drm: DrmConfig(
           licenseUrl: 'https://example.com/licence',
           check: (_) async => !_denied,
