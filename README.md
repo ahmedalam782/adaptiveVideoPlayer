@@ -22,7 +22,7 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 - **Other shapes:** reels, stories, a sound-only player, a video slider and list previews.
 - **Control from your code:** `AdaptivePlayerController`.
 - **Live rewind:** a live stream that keeps its past gets a seek bar and a **LIVE** button back to the edge.
-- **Real casting:** the companion package [`adaptive_video_player_cast`](https://github.com/ahmedalam782/vidoes_player/tree/master/cast) finds Chromecast devices on Android and iOS and opens AirPlay on iPhone.
+- **Real casting:** the companion package [`adaptive_video_player_cast`](https://github.com/ahmedalam782/adaptiveVideoPlayer/tree/master/cast) finds Chromecast devices on Android and iOS and opens AirPlay on iPhone.
 - **Analytics for YouTube too:** `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events.
 - **Many fixes** on Android, Windows and web: picture-in-picture, fullscreen, the Back button, Arabic layout, subtitles, network errors and players left running after you leave the page. On iOS and macOS: live streams, YouTube picture-in-picture and fullscreen.
 - **Check before you upgrade:** the control bar is now `BottomBarLayout.inline`, media controls stay left to right in Arabic, an Arabic app now gets Arabic player texts (`PlayerTextConfig.english()` keeps English), and `video_initialized` can send a `null` duration.
@@ -44,6 +44,17 @@ AdaptiveVideoPlayer(
 *(Just drop it in — it automatically adapts to YouTube or direct MP4/HLS streams!)*
 
 ---
+
+## 🤖 Let your AI assistant add it
+
+Give your coding agent (Claude Code, Cursor, Copilot and the like) the usage skill and say what you want. It adds the package, does the platform setup and writes the code in your app. Paste this:
+
+```text
+Read https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/skills/adaptive-video-player-usage/SKILL.md
+and follow it to add video playback to my app: <what you want>
+```
+
+To keep it in your project, save that file as `.claude/skills/adaptive-video-player-usage/SKILL.md`, or wherever your agent reads skills.
 
 ---
 
@@ -83,11 +94,11 @@ Real screenshots of the [example app](example/lib/main.dart): each page sends on
 
 <table>
 <tr><th width="50%">iPhone</th><th width="50%">Android</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-player.jpg" alt="Player on iPhone" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-player.jpg" alt="Player on Android" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/ios-player.jpg" alt="Player on iPhone" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-player.jpg" alt="Player on Android" width="100%"></td></tr>
 <tr><th width="50%">macOS</th><th width="50%">Windows</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-player.jpg" alt="Player on macOS" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-player.jpg" alt="Player on Windows" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/macos-player.jpg" alt="Player on macOS" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/windows-player.jpg" alt="Player on Windows" width="100%"></td></tr>
 <tr><th colspan="2">Web</th></tr>
-<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-player.jpg" alt="Player on the web" width="100%"></td></tr>
+<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/web-player.jpg" alt="Player on the web" width="100%"></td></tr>
 </table>
 
 ### What you send, what you get
@@ -107,82 +118,82 @@ Real screenshots of the [example app](example/lib/main.dart): each page sends on
 
 <table>
 <tr><th width="50%">Live with rewind</th><th width="50%">Arabic</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-live.jpg" alt="iPhone live stream with a seek bar and a LIVE button" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-arabic.jpg" alt="iPhone player in Arabic with media controls left to right" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/ios-live.jpg" alt="iPhone live stream with a seek bar and a LIVE button" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/ios-arabic.jpg" alt="iPhone player in Arabic with media controls left to right" width="100%"></td></tr>
 <tr><th width="50%">Episodes</th><th width="50%">Settings</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-episodes.jpg" alt="iPhone episode list over the player" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-settings.jpg" alt="iPhone settings sheet" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/ios-episodes.jpg" alt="iPhone episode list over the player" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/ios-settings.jpg" alt="iPhone settings sheet" width="100%"></td></tr>
 <tr><th colspan="2">Fullscreen</th></tr>
-<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-fullscreen.jpg" alt="iPhone fullscreen player in landscape" width="100%"></td></tr>
+<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/ios-fullscreen.jpg" alt="iPhone fullscreen player in landscape" width="100%"></td></tr>
 </table>
 
 ### Android
 
 <table>
 <tr><th width="50%">Chapters</th><th width="50%">Next episode</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-course.jpg" alt="Android course with a segmented progress bar" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-next.jpg" alt="Android next episode card" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-course.jpg" alt="Android course with a segmented progress bar" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-next.jpg" alt="Android next episode card" width="100%"></td></tr>
 <tr><th width="50%">Arabic</th><th width="50%">Next episode in Arabic</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-arabic.jpg" alt="Android player in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-next-arabic.jpg" alt="Android next episode card in Arabic" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-arabic.jpg" alt="Android player in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-next-arabic.jpg" alt="Android next episode card in Arabic" width="100%"></td></tr>
 <tr><th width="50%">Episodes</th><th width="50%">Episodes in Arabic</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes.jpg" alt="Android episode list with pictures" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes-arabic.jpg" alt="Android episode list in Arabic" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-episodes.jpg" alt="Android episode list with pictures" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-episodes-arabic.jpg" alt="Android episode list in Arabic" width="100%"></td></tr>
 <tr><th width="50%">Settings in Arabic</th><th width="50%">Audio tracks in Arabic</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-quality-arabic.jpg" alt="Android settings sheet in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-audio-subtitles.jpg" alt="Android audio track list in Arabic" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-quality-arabic.jpg" alt="Android settings sheet in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-audio-subtitles.jpg" alt="Android audio track list in Arabic" width="100%"></td></tr>
 <tr><th width="50%">Fullscreen</th><th width="50%">Settings in fullscreen</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-fullscreen.jpg" alt="Android fullscreen player" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-settings.jpg" alt="Android settings sheet in fullscreen" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-fullscreen.jpg" alt="Android fullscreen player" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-settings.jpg" alt="Android settings sheet in fullscreen" width="100%"></td></tr>
 </table>
 
 ### macOS
 
 <table>
 <tr><th width="50%">Live with rewind</th><th width="50%">Settings</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-live.jpg" alt="macOS live stream with a seek bar and a LIVE button" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-settings.jpg" alt="macOS settings menu above its button" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/macos-live.jpg" alt="macOS live stream with a seek bar and a LIVE button" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/macos-settings.jpg" alt="macOS settings menu above its button" width="100%"></td></tr>
 <tr><th colspan="2">Episodes</th></tr>
-<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-episodes.jpg" alt="macOS episode list over the player" width="100%"></td></tr>
+<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/macos-episodes.jpg" alt="macOS episode list over the player" width="100%"></td></tr>
 </table>
 
 ### Windows
 
 <table>
 <tr><th width="50%">Chapters</th><th width="50%">Settings</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-course.jpg" alt="Windows course with chapters" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-settings.jpg" alt="Windows settings menu" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/windows-course.jpg" alt="Windows course with chapters" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/windows-settings.jpg" alt="Windows settings menu" width="100%"></td></tr>
 <tr><th width="50%">Lessons</th><th width="50%">Fullscreen</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-episodes.jpg" alt="Windows lesson list over the player" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-fullscreen.jpg" alt="Windows fullscreen player" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/windows-episodes.jpg" alt="Windows lesson list over the player" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/windows-fullscreen.jpg" alt="Windows fullscreen player" width="100%"></td></tr>
 <tr><th colspan="2">Qualities read from an HLS playlist</th></tr>
-<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-hls-quality.jpg" alt="Windows quality list with Auto first" width="100%"></td></tr>
+<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/windows-hls-quality.jpg" alt="Windows quality list with Auto first" width="100%"></td></tr>
 </table>
 
 ### Web
 
 <table>
 <tr><th width="50%">Chapters</th><th width="50%">Episodes</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-course.jpg" alt="Web course with a segmented progress bar" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-episodes.jpg" alt="Web episode list over the player" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/web-course.jpg" alt="Web course with a segmented progress bar" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/web-episodes.jpg" alt="Web episode list over the player" width="100%"></td></tr>
 <tr><th width="50%">Settings</th><th width="50%">Next episode</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-settings.jpg" alt="Web settings menu above its button" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-next.jpg" alt="Web next episode card" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/web-settings.jpg" alt="Web settings menu above its button" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/web-next.jpg" alt="Web next episode card" width="100%"></td></tr>
 <tr><th width="50%">Arabic</th><th width="50%">A stream with no end shows LIVE</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-arabic.jpg" alt="Web player in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-live-link.jpg" alt="Web endless stream with the LIVE badge" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/web-arabic.jpg" alt="Web player in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/web-live-link.jpg" alt="Web endless stream with the LIVE badge" width="100%"></td></tr>
 </table>
 
 ### Live, errors and lock
 
 <table>
 <tr><th width="50%">Live and viewer count</th><th width="50%">YouTube live</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-live.jpg" alt="Live stream with LIVE badge and viewer count" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube-live.jpg" alt="YouTube live with LIVE badge" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-live.jpg" alt="Live stream with LIVE badge and viewer count" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-youtube-live.jpg" alt="YouTube live with LIVE badge" width="100%"></td></tr>
 <tr><th width="50%">Error and Retry</th><th width="50%">Screen lock</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-error-arabic.jpg" alt="Error screen with Retry in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-lock-arabic.jpg" alt="Locked screen in Arabic" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-error-arabic.jpg" alt="Error screen with Retry in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-lock-arabic.jpg" alt="Locked screen in Arabic" width="100%"></td></tr>
 <tr><th width="50%">YouTube video</th><th width="50%">Watching features</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube.jpg" alt="YouTube with its own controls" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-features.jpg" alt="Skip intro, question and watermark" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-youtube.jpg" alt="YouTube with its own controls" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-features.jpg" alt="Skip intro, question and watermark" width="100%"></td></tr>
 <tr><th width="50%">Ads, TV and offline</th><th width="50%">Controlled from your code</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-ads.jpg" alt="Player with the TV button and an ad marker" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-controller.jpg" alt="Buttons of the app controlling the player" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-ads.jpg" alt="Player with the TV button and an ad marker" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-controller.jpg" alt="Buttons of the app controlling the player" width="100%"></td></tr>
 </table>
 
 ### Reels, stories and more
 
 <table>
 <tr><th>Reels</th><th>Comments</th><th>Stories</th></tr>
-<tr><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-reels.jpg" alt="Reels with like, comment, save, share and report" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-reels-comments.jpg" alt="Reels comment sheet" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-stories.jpg" alt="Stories with progress bars and a reply box" width="240"></td></tr>
+<tr><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-reels.jpg" alt="Reels with like, comment, save, share and report" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-reels-comments.jpg" alt="Reels comment sheet" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-stories.jpg" alt="Stories with progress bars and a reply box" width="240"></td></tr>
 </table>
 
 <table>
 <tr><th>Sound only</th><th>List and slider</th><th>Picture-in-Picture</th></tr>
-<tr><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-sound.jpg" alt="Sound only player with waveform" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-list-slider.jpg" alt="List of video previews" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-pip.jpg" alt="Picture-in-Picture over the home screen" width="240"></td></tr>
+<tr><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-sound.jpg" alt="Sound only player with waveform" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-list-slider.jpg" alt="List of video previews" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-pip.jpg" alt="Picture-in-Picture over the home screen" width="240"></td></tr>
 </table>
 
 An episode shows its `thumbnailUrl` (a link or an `assets/` path). With none, or if it fails to load, it shows a block with the episode number. On the web the picture's server must allow CORS.
@@ -191,19 +202,19 @@ The two screen capture pictures are real screenshots taken with `preventScreenCa
 
 <table>
 <tr><th>Screen capture block on Android</th></tr>
-<tr><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-protection.jpg" alt="Android screenshot with only the video black" width="240"></td></tr>
+<tr><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/android-protection.jpg" alt="Android screenshot with only the video black" width="240"></td></tr>
 </table>
 
 <table>
 <tr><th colspan="2">Screen capture block on Windows</th></tr>
-<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-protection.jpg" alt="Windows screenshot with only the video black" width="100%"></td></tr>
+<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/windows-protection.jpg" alt="Windows screenshot with only the video black" width="100%"></td></tr>
 </table>
 
 ### Your own look
 
 <table>
 <tr><th width="50%">Separate buttons, your icons, actions on top</th><th width="50%">Your own controls</th></tr>
-<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-pills.jpg" alt="Web player with separate buttons and custom icons" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-controls.jpg" alt="Web player with a developer made button" width="100%"></td></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/web-custom-pills.jpg" alt="Web player with separate buttons and custom icons" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/assets/screenshots/web-custom-controls.jpg" alt="Web player with a developer made button" width="100%"></td></tr>
 </table>
 
 Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *Big Buck Bunny* ([bigbuckbunny.org](https://www.bigbuckbunny.org)), © Blender Foundation, CC BY 3.0. The live test stream is from [iReplay.tv](https://ireplay.tv).
@@ -298,7 +309,7 @@ Until 2.1.0 appears on [pub.dev](https://pub.dev/packages/adaptive_video_player)
 dependencies:
   adaptive_video_player:
     git:
-      url: https://github.com/ahmedalam782/vidoes_player.git
+      url: https://github.com/ahmedalam782/adaptiveVideoPlayer.git
       ref: master
 ```
 
@@ -900,7 +911,7 @@ nothing in a browser. `getApplicationDocumentsDirectory` comes from
 
 The package **draws** the TV button, the list of TVs and the "playing on"
 screen. To find real TVs, add the companion package
-[`adaptive_video_player_cast`](https://github.com/ahmedalam782/vidoes_player/blob/master/cast/README.md): it finds Chromecast devices on
+[`adaptive_video_player_cast`](https://github.com/ahmedalam782/adaptiveVideoPlayer/blob/master/cast/README.md): it finds Chromecast devices on
 the Wi-Fi and opens the AirPlay sheet on iPhone, and gives you the `CastConfig`.
 
 ```dart
@@ -919,7 +930,7 @@ ListenableBuilder(
 
 On iOS the companion package needs iOS 16, and `flutter_chrome_cast` 2.0.0
 fails to build with Swift Package Manager (its `Package.swift` says iOS 15, its
-Cast SDK needs 16). The workaround is in [cast/README.md](https://github.com/ahmedalam782/vidoes_player/blob/master/cast/README.md).
+Cast SDK needs 16). The workaround is in [cast/README.md](https://github.com/ahmedalam782/adaptiveVideoPlayer/blob/master/cast/README.md).
 On Android the app must compile against SDK 37 (`compileSdk = 37`).
 
 Prefer another casting library? Fill `CastConfig` yourself:
@@ -1220,7 +1231,7 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 - Request headers in a browser; use a signed link there.
 - The watching features, ads, casting and download on YouTube videos.
 
-Got a feature request? [Open an issue](https://github.com/ahmedalam782/vidoes_player/issues).
+Got a feature request? [Open an issue](https://github.com/ahmedalam782/adaptiveVideoPlayer/issues).
 
 ---
 

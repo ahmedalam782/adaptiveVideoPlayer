@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.description      = <<-DESC
 Adaptive Video Player plugin for PiP and screen protection.
                        DESC
-  s.homepage         = 'https://github.com/ahmedalam782/vidoes_player'
+  s.homepage         = 'https://github.com/ahmedalam782/adaptiveVideoPlayer'
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Ahmed Mohamed Osman' => 'ahmedalam782@gmail.com' }
   s.source           = { :path => '.' }
