@@ -75,7 +75,20 @@ Run it with `cd example && flutter run`. Each row is one page of the app.
 
 ## 📸 Screenshots
 
-Real screenshots of the [example app](example/lib/main.dart). Each example page sends only the data for its case, so what you see is what you get when you send the same data.
+Real screenshots of the [example app](example/lib/main.dart): each page sends only the data for its case, so what you see is what you get.
+
+**[iPhone](#iphone) · [Android](#android) · [macOS](#macos) · [Windows](#windows) · [Web](#web) · [Live, errors and lock](#live-errors-and-lock) · [Reels, stories and more](#reels-stories-and-more) · [Your own look](#your-own-look)**
+
+### One player, every platform
+
+<table>
+<tr><th width="50%">iPhone</th><th width="50%">Android</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-player.jpg" alt="Player on iPhone" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-player.jpg" alt="Player on Android" width="100%"></td></tr>
+<tr><th width="50%">macOS</th><th width="50%">Windows</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-player.jpg" alt="Player on macOS" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-player.jpg" alt="Player on Windows" width="100%"></td></tr>
+<tr><th colspan="2">Web</th></tr>
+<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-player.jpg" alt="Player on the web" width="100%"></td></tr>
+</table>
 
 ### What you send, what you get
 
@@ -88,129 +101,112 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 | `chapters` | A segmented progress bar and the chapter name |
 | `episodes` | An episode list, and a next button when there is a next one |
 | `audioTracks` | An audio language picker (switching the sound is your code) |
-| `isLive` and `viewerCount` | A LIVE badge and the viewer count |
+| `isLive` and `viewerCount` | A LIVE badge, the viewer count, and a rewind bar when the stream keeps its past |
 
-### Web
+### iPhone
 
-| Player with subtitles | Course with chapters |
-|:---:|:---:|
-| ![Web player with subtitles and the control bar](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-player.jpg) | ![Web course page with a segmented progress bar](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-course.jpg) |
-
-| Episodes | Settings |
-|:---:|:---:|
-| ![Web episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-episodes.jpg) | ![Web settings menu above its button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-settings.jpg) |
-
-| Next episode |
-|:---:|
-| ![Web next episode card in the bottom right corner](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-next.jpg) |
-
-| Arabic |
-|:---:|
-| ![Web player in Arabic with media controls left to right](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-arabic.jpg) |
-
-### Windows
-
-| Player and timeline | Course with chapters |
-|:---:|:---:|
-| ![Windows player with subtitles and the control bar](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-player.jpg) | ![Windows course page with chapters](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-course.jpg) |
-
-| Settings | Lessons |
-|:---:|:---:|
-| ![Windows settings menu above its button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-settings.jpg) | ![Windows lesson list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-episodes.jpg) |
-
-| Fullscreen |
-|:---:|
-| ![Windows fullscreen player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-fullscreen.jpg) |
+<table>
+<tr><th width="50%">Live with rewind</th><th width="50%">Arabic</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-live.jpg" alt="iPhone live stream with a seek bar and a LIVE button" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-arabic.jpg" alt="iPhone player in Arabic with media controls left to right" width="100%"></td></tr>
+<tr><th width="50%">Episodes</th><th width="50%">Settings</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-episodes.jpg" alt="iPhone episode list over the player" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-settings.jpg" alt="iPhone settings sheet" width="100%"></td></tr>
+<tr><th colspan="2">Fullscreen</th></tr>
+<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-fullscreen.jpg" alt="iPhone fullscreen player in landscape" width="100%"></td></tr>
+</table>
 
 ### Android
 
-| Player | Chapters | Next episode |
-|:---:|:---:|:---:|
-| ![Android player with subtitles](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-player.jpg) | ![Android course with chapters](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-course.jpg) | ![Android next episode prompt](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-next.jpg) |
-
-| Arabic | Next episode in Arabic | Picture-in-Picture |
-|:---:|:---:|:---:|
-| ![Android series page in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-arabic.jpg) | ![Android next episode card in the bottom left corner in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-next-arabic.jpg) | ![Android picture-in-picture over the home screen](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-pip.jpg) |
-
-| Fullscreen | Settings |
-|:---:|:---:|
-| ![Android fullscreen player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-fullscreen.jpg) | ![Android settings sheet in fullscreen](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-settings.jpg) |
-
-### iOS
-
-| Player | Live with rewind | Arabic |
-|:---:|:---:|:---:|
-| ![iPhone series player with its control bar](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-player.jpg) | ![iPhone live stream with a seek bar and a LIVE button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-live.jpg) | ![iPhone series page in Arabic with media controls left to right](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-arabic.jpg) |
-
-| Episodes | Settings |
-|:---:|:---:|
-| ![iPhone episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-episodes.jpg) | ![iPhone settings sheet](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-settings.jpg) |
-
-| Fullscreen |
-|:---:|
-| ![iPhone fullscreen player in landscape](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-fullscreen.jpg) |
+<table>
+<tr><th width="50%">Chapters</th><th width="50%">Next episode</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-course.jpg" alt="Android course with a segmented progress bar" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-next.jpg" alt="Android next episode card" width="100%"></td></tr>
+<tr><th width="50%">Arabic</th><th width="50%">Next episode in Arabic</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-arabic.jpg" alt="Android player in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-next-arabic.jpg" alt="Android next episode card in Arabic" width="100%"></td></tr>
+<tr><th width="50%">Episodes</th><th width="50%">Episodes in Arabic</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes.jpg" alt="Android episode list with pictures" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes-arabic.jpg" alt="Android episode list in Arabic" width="100%"></td></tr>
+<tr><th width="50%">Settings in Arabic</th><th width="50%">Audio tracks in Arabic</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-quality-arabic.jpg" alt="Android settings sheet in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-audio-subtitles.jpg" alt="Android audio track list in Arabic" width="100%"></td></tr>
+<tr><th width="50%">Fullscreen</th><th width="50%">Settings in fullscreen</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-fullscreen.jpg" alt="Android fullscreen player" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-settings.jpg" alt="Android settings sheet in fullscreen" width="100%"></td></tr>
+</table>
 
 ### macOS
 
-| Player | Live with rewind |
-|:---:|:---:|
-| ![macOS series player with the control bar and timeline preview](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-player.jpg) | ![macOS live stream with a seek bar and a LIVE button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-live.jpg) |
+<table>
+<tr><th width="50%">Live with rewind</th><th width="50%">Settings</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-live.jpg" alt="macOS live stream with a seek bar and a LIVE button" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-settings.jpg" alt="macOS settings menu above its button" width="100%"></td></tr>
+<tr><th colspan="2">Episodes</th></tr>
+<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-episodes.jpg" alt="macOS episode list over the player" width="100%"></td></tr>
+</table>
 
-| Settings | Episodes |
-|:---:|:---:|
-| ![macOS settings menu above its button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-settings.jpg) | ![macOS episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-episodes.jpg) |
+### Windows
 
-### Live, errors, lock and menus
+<table>
+<tr><th width="50%">Chapters</th><th width="50%">Settings</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-course.jpg" alt="Windows course with chapters" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-settings.jpg" alt="Windows settings menu" width="100%"></td></tr>
+<tr><th width="50%">Lessons</th><th width="50%">Fullscreen</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-episodes.jpg" alt="Windows lesson list over the player" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-fullscreen.jpg" alt="Windows fullscreen player" width="100%"></td></tr>
+<tr><th colspan="2">Qualities read from an HLS playlist</th></tr>
+<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-hls-quality.jpg" alt="Windows quality list with Auto first" width="100%"></td></tr>
+</table>
 
-| Live | Error and Retry (Arabic) | Screen lock (Arabic) |
-|:---:|:---:|:---:|
-| ![Android live stream with LIVE badge and viewer count](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-live.jpg) | ![Android error screen with Retry in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-error-arabic.jpg) | ![Android locked screen in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-lock-arabic.jpg) |
+### Web
 
-| Audio (Arabic) | Settings (Arabic) | Episodes (Arabic) |
-|:---:|:---:|:---:|
-| ![Android audio track list in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-audio-subtitles.jpg) | ![Android settings sheet with quality and speed in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-quality-arabic.jpg) | ![Android episode list in Arabic](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes-arabic.jpg) |
+<table>
+<tr><th width="50%">Chapters</th><th width="50%">Episodes</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-course.jpg" alt="Web course with a segmented progress bar" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-episodes.jpg" alt="Web episode list over the player" width="100%"></td></tr>
+<tr><th width="50%">Settings</th><th width="50%">Next episode</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-settings.jpg" alt="Web settings menu above its button" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-next.jpg" alt="Web next episode card" width="100%"></td></tr>
+<tr><th width="50%">Arabic</th><th width="50%">A stream with no end shows LIVE</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-arabic.jpg" alt="Web player in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-live-link.jpg" alt="Web endless stream with the LIVE badge" width="100%"></td></tr>
+</table>
 
-| YouTube live |
-|:---:|
-| ![Android YouTube live with LIVE badge](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube-live.jpg) |
+### Live, errors and lock
 
-### New in 2.1.0 (Android and Windows)
+<table>
+<tr><th width="50%">Live and viewer count</th><th width="50%">YouTube live</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-live.jpg" alt="Live stream with LIVE badge and viewer count" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube-live.jpg" alt="YouTube live with LIVE badge" width="100%"></td></tr>
+<tr><th width="50%">Error and Retry</th><th width="50%">Screen lock</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-error-arabic.jpg" alt="Error screen with Retry in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-lock-arabic.jpg" alt="Locked screen in Arabic" width="100%"></td></tr>
+<tr><th width="50%">YouTube video</th><th width="50%">Watching features</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube.jpg" alt="YouTube with its own controls" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-features.jpg" alt="Skip intro, question and watermark" width="100%"></td></tr>
+<tr><th width="50%">Ads, TV and offline</th><th width="50%">Controlled from your code</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-ads.jpg" alt="Player with the TV button and an ad marker" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-controller.jpg" alt="Buttons of the app controlling the player" width="100%"></td></tr>
+</table>
 
-| Reels | Reels comments | Stories |
-|:---:|:---:|:---:|
-| ![Android reels with like, comment, save, share and report buttons](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-reels.jpg) | ![Android reels comment sheet](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-reels-comments.jpg) | ![Android stories with progress bars and a reply box](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-stories.jpg) |
+### Reels, stories and more
 
-| Sound only | In a list and a slider | Watching features |
-|:---:|:---:|:---:|
-| ![Android sound only player with a podcast cover and waveform](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-sound.jpg) | ![Android list of video previews](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-list-slider.jpg) | ![Android watching features: skip intro, question, watermark](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-features.jpg) |
+<table>
+<tr><th>Reels</th><th>Comments</th><th>Stories</th></tr>
+<tr><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-reels.jpg" alt="Reels with like, comment, save, share and report" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-reels-comments.jpg" alt="Reels comment sheet" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-stories.jpg" alt="Stories with progress bars and a reply box" width="240"></td></tr>
+</table>
 
-| Control from outside | Ads, TV and offline | YouTube on a phone |
-|:---:|:---:|:---:|
-| ![Android player controlled by buttons from the app](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-controller.jpg) | ![Android ads, cast and download example](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-ads.jpg) | ![Android YouTube with its own controls only](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube.jpg) |
+<table>
+<tr><th>Sound only</th><th>List and slider</th><th>Picture-in-Picture</th></tr>
+<tr><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-sound.jpg" alt="Sound only player with waveform" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-list-slider.jpg" alt="List of video previews" width="240"></td><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-pip.jpg" alt="Picture-in-Picture over the home screen" width="240"></td></tr>
+</table>
 
-| Screen capture block (Android) | Screen capture block (Windows) |
-|:---:|:---:|
-| ![Android screenshot: only the video is black](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-protection.jpg) | ![Windows screenshot: only the video is black](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-protection.jpg) |
-
-| Episodes with pictures (Android) | Qualities read from an HLS playlist (Windows) |
-|:---:|:---:|
-| ![Android episode list with a picture for each episode](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-episodes.jpg) | ![Windows quality list with Auto first, read from the HLS playlist](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-hls-quality.jpg) |
-
-An episode shows its `thumbnailUrl` (a link or an `assets/` path). With none, or if it fails to load, it shows a block with the episode number. To show one banner or logo on every episode, send the same `thumbnailUrl`. On the web the picture's server must allow CORS.
+An episode shows its `thumbnailUrl` (a link or an `assets/` path). With none, or if it fails to load, it shows a block with the episode number. On the web the picture's server must allow CORS.
 
 The two screen capture pictures are real screenshots taken with `preventScreenCapture: true`: the video is black and the rest of the screen is normal.
 
+<table>
+<tr><th>Screen capture block on Android</th></tr>
+<tr><td align="center" valign="top"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-protection.jpg" alt="Android screenshot with only the video black" width="240"></td></tr>
+</table>
+
+<table>
+<tr><th colspan="2">Screen capture block on Windows</th></tr>
+<tr><td colspan="2"><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/windows-protection.jpg" alt="Windows screenshot with only the video black" width="100%"></td></tr>
+</table>
+
 ### Your own look
 
-| Separate buttons, your icons, actions on top | Your own controls |
-|:---:|:---:|
-| ![Web player with separate buttons and custom icons](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-pills.jpg) | ![Web player with a developer made button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-controls.jpg) |
+<table>
+<tr><th width="50%">Separate buttons, your icons, actions on top</th><th width="50%">Your own controls</th></tr>
+<tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-pills.jpg" alt="Web player with separate buttons and custom icons" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-controls.jpg" alt="Web player with a developer made button" width="100%"></td></tr>
+</table>
 
-| A web stream with no end shows LIVE by itself |
-|:---:|
-| ![Web endless stream showing the LIVE badge](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-live-link.jpg) |
-
-The iOS pictures are from the iPhone simulator. 2.1.0 has not been run on Linux. See the [test report](doc/TEST_REPORT.md).
+The iPhone pictures are from the simulator. 2.1.0 has not been run on Linux. See the [test report](doc/TEST_REPORT.md).
 
 Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *Big Buck Bunny* ([bigbuckbunny.org](https://www.bigbuckbunny.org)), © Blender Foundation, CC BY 3.0. The live test stream is from [iReplay.tv](https://ireplay.tv).
 

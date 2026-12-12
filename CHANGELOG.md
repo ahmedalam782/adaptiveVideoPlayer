@@ -1,33 +1,32 @@
 ## 2.1.0
 
+### Added
+
 - **Added (live rewind):** A live stream that keeps its past shows a seek bar inside the control bar, with how far behind you are and a **LIVE** button back to the edge. On iPhone and macOS the window is read from the HLS playlist; elsewhere it comes from the player.
 - **Added:** `VideoConfig.freshUrl` asks for a new address each time the video opens again, for signed links that expire. Added the `video_error` analytics event with what was being done, the message and the address.
-- **Fixed (live on iPhone and macOS):** The position of a live stream stood still and every seek landed hours back, because Apple reports no length for it. Pause and play, the LIVE button and fullscreen now stay at the live edge.
-- **Changed (live on touch screens):** A tap on the picture only shows or hides the controls. Pausing is left to the play/pause button, and the center button on phones can now be tapped.
-- **Fixed (YouTube):** The picture-in-picture button waits until the video has started, shows on desktop with YouTube's newer player, hides while a menu is open and in fullscreen, and sits beside the fullscreen button in Arabic on phones.
-- **Fixed:** A quality that fails to open goes back to the one that was playing, audio-only renditions are left out of the HLS quality list, a stream that keeps its sound in separate playlists gets no quality list (a picked quality played without sound), and the skip buttons follow a mirrored timeline.
 - **Added (casting):** The companion package `adaptive_video_player_cast` finds Chromecast TVs on the Wi-Fi (Android and iOS), plays the video there from the same second, and opens the AirPlay sheet on iPhone. The main package is unchanged: `AdaptiveCastController.config(url)` returns the `CastConfig` you already had. It needs iOS 16 and the setup in `cast/README.md`. Known issue: `flutter_chrome_cast` 2.0.0 fails to build on iOS with Swift Package Manager; the workaround is in `cast/README.md`.
 - **Added (watching):** `headers`, `startAt` with a resume question, `onProgress`, `onCompleted`, `poster`, `skipIntro`, `cues`, `preview`, `watermark`, `seekThumbnail`, your own `buttons` and an end screen with replay.
-- **Compatibility:** The minimum stays Flutter 3.47 and Dart 3.13, as in 2.0.4. Checked with Flutter 3.47.0: analysis is clean and all tests pass.
 - **Added:** `AdaptivePlayerController`.
-- **Changed (mini player on phones):** On a phone the mini player is a bar along the bottom with a small picture, the lesson title, the course name, play or pause, close and a progress line, as designed. Without a title it stays a floating window.
-- **Changed (reels icons):** The like, comment, share and send icons and the comment sheet's send button follow the design's icon family instead of the Material ones.
-- **Changed (Android picture-in-picture):** The three buttons use the design's back 10, pause or play, and forward 10 icons instead of the system ones.
-- **Fixed (YouTube on iPhone):** The player now knows it is on an iPhone even though it sends a desktop User-Agent, so Picture-in-Picture is no longer cancelled half a second after it starts. The mini player button shows on iPhone by default (`PlayerVisibilityConfig.showYouTubePipButton`). **Known issue:** leaving the app does not start Picture-in-Picture by itself on iOS 27, because iOS refuses it for web video once the app is leaving; the button inside the player works.
-- **Fixed (YouTube fullscreen on iPhone):** Leaving fullscreen turns the screen back to portrait.
-- **Fixed (ads):** The skip countdown no longer stops at 3, and closing an ad no longer stalls the video.
-- **Fixed (AirPlay and TV):** A video that ended and is played again on a TV loads again when the TV bounces it back to the end. The hidden Picture-in-Picture player no longer takes the AirPlay route, which made the video flicker.
-- **Fixed (YouTube):** The extra picture-in-picture button now hides with YouTube's own controls, also on Windows, where it comes back when the mouse moves.
 - **Added (HLS qualities):** An `.m3u8` link with no `qualities` now lists the playlist's own qualities, with "Auto" first. Turn it off with `autoHlsQualities: false`.
-- **Changed (screen capture):** On Android and Windows `preventScreenCapture` turns only the video black in screenshots and recordings, not the whole screen. Full screen and YouTube still protect the whole window.
-- **Changed (YouTube):** The player is YouTube's own on every platform. It no longer forces medium quality, hides cards, or asks for reduced branding. The extra mini player button is off by default on Android, which goes to picture-in-picture when you leave the app. On iPhone it is on, because iOS starts picture-in-picture reliably only from a tap; set `showMiniPlayerButton: false` to hide it. Set `showMiniPlayerButton: true` to show it on Android.
 - **Added:** `AdaptiveReelsPlayer`, `AdaptiveStoriesPlayer`, `AdaptiveAudioPlayer`, `AdaptiveVideoPreview` and `AdaptiveVideoSlider`.
 - **Added:** `ads`, `banners`, `download` (`VideoDownload`, `AdaptiveDownloadList`), and `cast` and `drm` screens that call your own libraries. The package does not cast or decrypt.
 - **Added:** `VideoQuality.note`, a loop switch in the phone settings and a done count in the lesson list.
-- **Fixed:** A custom `analyticsService` now receives the events of direct videos, not only YouTube ones.
-- **New look:** One glass control bar on desktop and tablet, a matching phone layout, and restyled menus, error, lock, double-tap and mini player states.
 - **Added:** `PlayerPlaybackConfig.nextEpisodeCountdown`. A fill crosses the **Next episode** button and the player moves on; **Watch credits** cancels it. Off by default.
-- **Fixed:** "Next" after a video has ended starts the next one playing.
+- **Added:** `PlayerTextConfig` fields `watchCreditsText`, `seasonText`, `previousText`, `nextText`, `minimizeText`, `webViewRequiredText` and `downloadWebViewText`. `PlayerTextConfig.arabic()` is no longer deprecated.
+- **Added:** `PlayerTextConfig` fields `lockScreenText`, `screenLockedText`, `tapToUnlockText` and `defaultTrackText`.
+- **Added:** YouTube videos send `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events to `onAnalyticsEvent`.
+- **Added:** `PlayerTextConfig.retryText`, translated in the six built-in languages.
+- **Added:** `video_seek` from the keyboard and double tap, plus `speed_changed`, `quality_changed` and `subtitle_changed`. The keyboard skip now follows `skipDuration`.
+
+### Changed
+
+- **Changed (live on touch screens):** A tap on the picture only shows or hides the controls. Pausing is left to the play/pause button, and the center button on phones can now be tapped.
+- **Changed (mini player on phones):** On a phone the mini player is a bar along the bottom with a small picture, the lesson title, the course name, play or pause, close and a progress line, as designed. Without a title it stays a floating window.
+- **Changed (reels icons):** The like, comment, share and send icons and the comment sheet's send button follow the design's icon family instead of the Material ones.
+- **Changed (Android picture-in-picture):** The three buttons use the design's back 10, pause or play, and forward 10 icons instead of the system ones.
+- **Changed (screen capture):** On Android and Windows `preventScreenCapture` turns only the video black in screenshots and recordings, not the whole screen. Full screen and YouTube still protect the whole window.
+- **Changed (YouTube):** The player is YouTube's own on every platform. It no longer forces medium quality, hides cards, or asks for reduced branding. The extra mini player button is off by default on Android, which goes to picture-in-picture when you leave the app. On iPhone it is on, because iOS starts picture-in-picture reliably only from a tap; set `showMiniPlayerButton: false` to hide it. Set `showMiniPlayerButton: true` to show it on Android.
+- **New look:** One glass control bar on desktop and tablet, a matching phone layout, and restyled menus, error, lock, double-tap and mini player states.
 - **Menus:** Quality, speed, subtitles, audio, loop and settings are short lists with a check on the current choice. On desktop, web and tablet each opens as a card above its own button; on phones as a bottom sheet. The quality and CC buttons open their own list, audio and loop are rows in Settings, and the settings menu can no longer be dragged.
 - **Changed (speed):** The speeds are 0.75, 1, 1.25, 1.5 and 2. `ResponsiveSpeedSheet` and the other speed stepper classes are deprecated.
 - **Changed defaults (texts):** `playerSettingsText` is "Settings", `qualityText` "Quality", `playbackSpeedText` "Speed" and `loopVideoText` "Loop", in every built-in language. Added `loopOnText` and `loopOffText`. In Arabic, subtitles off now reads "بدون".
@@ -36,23 +35,32 @@
 - **Changed defaults:** `mirrorProgressBarInRtl` is now `false`, so media controls stay left to right in Arabic. Set it to `true` to mirror them.
 - **Changed:** The next episode card now sits in the bottom corner (right in English, left in Arabic) on phones, tablets and desktop, in the last 20 seconds, with **Watch credits** to dismiss it. Before, phones showed it in the middle of the video and desktop did not show it.
 - **Changed:** Built-in Arabic. When the player is Arabic, every text still at its English default is shown in Arabic. An Arabic app that wants English passes `PlayerTextConfig.english()`.
-- **Added:** `PlayerTextConfig` fields `watchCreditsText`, `seasonText`, `previousText`, `nextText`, `minimizeText`, `webViewRequiredText` and `downloadWebViewText`. `PlayerTextConfig.arabic()` is no longer deprecated.
-- **Fixed (Arabic):** Web mini player tooltips, the WebView2 message, the season label and the speed menu were English.
-- **Fixed (Example):** Picking a language without a translation file no longer stops the app on an error screen, and its sample titles are Arabic in Arabic.
-- **Added:** `PlayerTextConfig` fields `lockScreenText`, `screenLockedText`, `tapToUnlockText` and `defaultTrackText`.
-- **Fixed (Web):** A stream with no end showed a broken time such as `-59:-0.0`. It now shows as live.
 - **Changed (YouTube web mini player):** Times from one hour up read `1:15:00`, not `75:00`.
-- **Internal:** Helper methods that built widgets became widget classes, and there is less repeated code. Time formatting is shared.
 - **Phone:** The labelled action row is replaced by icons in the top row and chips in the bottom bar.
 - **Example:** Rewritten as a list of cases. Each page sends only the data for its case and lists the events the player calls back.
+- **Changed:** In `video_initialized`, `duration` can now be `null`, for live and unknown lengths, where it used to be a number. Read it as `int?`.
+- **YouTube:** On Android, iOS and desktop the package no longer hides YouTube's autoplay switch. Its other rules for restyling the YouTube player were not taking effect and are removed, so the player looks as YouTube ships it.
+
+### Fixed
+
+- **Fixed (live on iPhone and macOS):** The position of a live stream stood still and every seek landed hours back, because Apple reports no length for it. Pause and play, the LIVE button and fullscreen now stay at the live edge.
+- **Fixed (YouTube):** The picture-in-picture button waits until the video has started, shows on desktop with YouTube's newer player, hides while a menu is open and in fullscreen, and sits beside the fullscreen button in Arabic on phones.
+- **Fixed:** A quality that fails to open goes back to the one that was playing, audio-only renditions are left out of the HLS quality list, a stream that keeps its sound in separate playlists gets no quality list (a picked quality played without sound), and the skip buttons follow a mirrored timeline.
+- **Fixed (YouTube on iPhone):** The player now knows it is on an iPhone even though it sends a desktop User-Agent, so Picture-in-Picture is no longer cancelled half a second after it starts. The mini player button shows on iPhone by default (`PlayerVisibilityConfig.showYouTubePipButton`). **Known issue:** leaving the app does not start Picture-in-Picture by itself on iOS 27, because iOS refuses it for web video once the app is leaving; the button inside the player works.
+- **Fixed (YouTube fullscreen on iPhone):** Leaving fullscreen turns the screen back to portrait.
+- **Fixed (ads):** The skip countdown no longer stops at 3, and closing an ad no longer stalls the video.
+- **Fixed (AirPlay and TV):** A video that ended and is played again on a TV loads again when the TV bounces it back to the end. The hidden Picture-in-Picture player no longer takes the AirPlay route, which made the video flicker.
+- **Fixed (YouTube):** The extra picture-in-picture button now hides with YouTube's own controls, also on Windows, where it comes back when the mouse moves.
+- **Fixed:** A custom `analyticsService` now receives the events of direct videos, not only YouTube ones.
+- **Fixed:** "Next" after a video has ended starts the next one playing.
+- **Fixed (Arabic):** Web mini player tooltips, the WebView2 message, the season label and the speed menu were English.
+- **Fixed (Example):** Picking a language without a translation file no longer stops the app on an error screen, and its sample titles are Arabic in Arabic.
+- **Fixed (Web):** A stream with no end showed a broken time such as `-59:-0.0`. It now shows as live.
 - **Fixed:** The next button shows only when there is a next episode in `episodes` or you pass `onNextEpisode`.
 - **Fixed:** The title is drawn once. The bottom bar shows it only when the top row does not, such as in fullscreen.
-- **Smaller download:** Old design images and unused fonts are left out of the published package, which goes from about 15 MB to under 1 MB.
 - **Fixed:** Live videos no longer show the speed control.
 - **Fixed:** A `qualities` list no longer turns a live video off. The player is live when `VideoConfig.isLive` or the selected `VideoQuality.isLive` is `true`.
-- **Changed:** In `video_initialized`, `duration` can now be `null`, for live and unknown lengths, where it used to be a number. Read it as `int?`.
 - **Fixed:** A browser that refuses picture-in-picture no longer logs an uncaught error.
-- **Added:** YouTube videos send `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events to `onAnalyticsEvent`.
 - **Fixed:** On Android, going fullscreen in a playing YouTube video no longer drops the app into Picture-in-Picture. Leaving the app still opens it.
 - **Fixed (Windows):** Fullscreen and the mini player only resize your app's own window. Before, if it was not found, another app's window in front could be resized.
 - **Fixed:** Players that fail to load, or finish loading after you left the page, are now released. Before, the second kind could play with nothing on screen.
@@ -74,9 +82,12 @@
 - **Fixed (Windows, Linux):** A link that cannot be opened shows the error after 30 seconds instead of loading forever.
 - **Fixed (Android):** A missing file reads as "failed to load", not "format not compatible".
 - **Fixed (Arabic):** Skip buttons and times in the mini player and separate-buttons layout stay left to right, and subtitles and episode texts read in their own language's direction.
-- **Added:** `PlayerTextConfig.retryText`, translated in the six built-in languages.
-- **Added:** `video_seek` from the keyboard and double tap, plus `speed_changed`, `quality_changed` and `subtitle_changed`. The keyboard skip now follows `skipDuration`.
-- **YouTube:** On Android, iOS and desktop the package no longer hides YouTube's autoplay switch. Its other rules for restyling the YouTube player were not taking effect and are removed, so the player looks as YouTube ships it.
+
+### Good to know
+
+- **Compatibility:** The minimum stays Flutter 3.47 and Dart 3.13, as in 2.0.4. Checked with Flutter 3.47.0: analysis is clean and all tests pass.
+- **Internal:** Helper methods that built widgets became widget classes, and there is less repeated code. Time formatting is shared.
+- **Smaller download:** Old design images and unused fonts are left out of the published package, which goes from about 15 MB to under 1 MB.
 
 ## 2.0.4
 
