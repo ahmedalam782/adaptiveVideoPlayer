@@ -47,6 +47,19 @@ AdaptiveVideoPlayer(
 
 ---
 
+## 🤖 Let your AI assistant add it
+
+Give your coding agent (Claude Code, Cursor, Copilot and the like) the usage skill and say what you want. It adds the package, does the platform setup and writes the code in your app. Paste this:
+
+```text
+Read https://raw.githubusercontent.com/ahmedalam782/adaptiveVideoPlayer/master/skills/adaptive-video-player-usage/SKILL.md
+and follow it to add video playback to my app: <what you want>
+```
+
+To keep it in your project, save that file as `.claude/skills/adaptive-video-player-usage/SKILL.md`, or wherever your agent reads skills.
+
+---
+
 ## 🧭 Everything in the Example App
 
 Run it with `cd example && flutter run`. Each row is one page of the app.

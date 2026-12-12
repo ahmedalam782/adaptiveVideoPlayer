@@ -2,6 +2,7 @@
 
 ### Added
 
+- **Added:** A usage skill for AI coding agents, in `skills/adaptive-video-player-usage/SKILL.md`, that adds or upgrades the package in your app.
 - **Added (live rewind):** A live stream that keeps its past shows a seek bar inside the control bar, with how far behind you are and a **LIVE** button back to the edge. On iPhone and macOS the window is read from the HLS playlist; elsewhere it comes from the player.
 - **Added:** `VideoConfig.freshUrl` asks for a new address each time the video opens again, for signed links that expire. Added the `video_error` analytics event with what was being done, the message and the address.
 - **Added (casting):** The companion package `adaptive_video_player_cast` finds Chromecast TVs on the Wi-Fi (Android and iOS), plays the video there from the same second, and opens the AirPlay sheet on iPhone. The main package is unchanged: `AdaptiveCastController.config(url)` returns the `CastConfig` you already had. It needs iOS 16 and the setup in `cast/README.md`. Known issue: `flutter_chrome_cast` 2.0.0 fails to build on iOS with Swift Package Manager; the workaround is in `cast/README.md`.
