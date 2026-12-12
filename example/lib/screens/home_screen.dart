@@ -83,6 +83,14 @@ final List<_Group> _groups = [
         sendsAr: 'isLive وعدد المشاهدين',
         page: () => const LiveCase(),
       ),
+      (
+        icon: Icons.menu_book_rounded,
+        en: 'Quran channel',
+        ar: 'قناة القرآن الكريم',
+        sendsEn: 'Live, address asked for each time',
+        sendsAr: 'مباشر، الرابط بيتطلب كل مرة',
+        page: () => const QuranChannelCase(),
+      ),
     ],
   ),
   (

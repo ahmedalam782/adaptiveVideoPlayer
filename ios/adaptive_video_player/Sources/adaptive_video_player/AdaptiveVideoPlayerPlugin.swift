@@ -33,6 +33,39 @@ public class AdaptiveVideoPlayerPlugin: NSObject, FlutterPlugin, AVPictureInPict
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
+    case "forcePortrait":
+      // Leaving fullscreen: asking Flutter for portrait is not always enough,
+      // and the screen can stay sideways. This asks iOS to turn it.
+      DispatchQueue.main.async {
+        if #available(iOS 16.0, *) {
+          let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+          for scene in scenes {
+            scene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
+          }
+        } else {
+          UIDevice.current.setValue(UIInterfaceOrientation.portrait.rawValue, forKey: "orientation")
+          UIViewController.attemptRotationToDeviceOrientation()
+        }
+        result(true)
+      }
+
+    case "forceLandscape":
+      // Entering fullscreen: the same request as above, for landscape.
+      DispatchQueue.main.async {
+        if #available(iOS 16.0, *) {
+          let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+          for scene in scenes {
+            scene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
+          }
+        } else {
+          UIDevice.current.setValue(UIInterfaceOrientation.landscapeLeft.rawValue, forKey: "orientation")
+          UIViewController.attemptRotationToDeviceOrientation()
+        }
+        result(true)
+      }
+
     case "setSecureMode":
       if let args = call.arguments as? [String: Any],
          let enabled = args["enabled"] as? Bool {
@@ -140,10 +173,24 @@ public class AdaptiveVideoPlayerPlugin: NSObject, FlutterPlugin, AVPictureInPict
     }
   }
 
+  /// Makes sure the audio session can play in the background (needed for
+  /// Picture-in-Picture), and leaves it alone otherwise.
+  ///
+  /// This runs on every playback state change, and the video player plugin
+  /// sets its own category, mode and options (for example `mixWithOthers` for
+  /// an ad). Setting the session again each time made the two plugins undo each
+  /// other: every change paused the player for a moment, which reported a new
+  /// state, which set the session again. The video stayed at 0:00 and flickered,
+  /// and each call blocked the main thread for a while.
   private func setupAudioSession() {
+    let audioSession = AVAudioSession.sharedInstance()
     do {
-      let audioSession = AVAudioSession.sharedInstance()
-      try audioSession.setCategory(.playback, mode: .moviePlayback, options: [])
+      // Keep the category the app already set, but always switch the session
+      // on again: after a call, a Siri request or another app's audio, iOS
+      // leaves it off and the video plays without sound.
+      if audioSession.category != .playback {
+        try audioSession.setCategory(.playback, mode: .moviePlayback, options: [])
+      }
       try audioSession.setActive(true)
     } catch {
       print("[AdaptiveVideoPlayerPlugin] AVAudioSession error: \(error)")
@@ -184,6 +231,11 @@ public class AdaptiveVideoPlayerPlugin: NSObject, FlutterPlugin, AVPictureInPict
     currentVideoUrl = urlStr
     let playerItem = AVPlayerItem(url: url)
     let player = AVPlayer(playerItem: playerItem)
+    // This player is a silent stand-in for Picture-in-Picture. It must never
+    // take an AirPlay route: the video the viewer is watching is already
+    // playing on it, and two players sending the same video to one receiver
+    // took the route from each other, so both kept pausing and playing.
+    player.allowsExternalPlayback = false
     self.pipPlayer = player
 
     guard let window = getKeyWindow() else { return }

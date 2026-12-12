@@ -1,6 +1,7 @@
 # 2.1.0 test report
 
-Run on Windows 11 before the 2.1.0 merge. iOS, macOS and Linux were not tested.
+The first four passes were run on Windows 11; the fifth is iOS and macOS, on a
+Mac. Linux was not tested.
 
 ## Automated checks
 
@@ -168,3 +169,19 @@ the lint tasks out (`./gradlew assembleRelease -x lintVitalAnalyzeRelease
 -x lintVitalReportRelease -x lintVitalRelease`). The crash is inside the lint
 tool, not in this package. A build on a newer Java has not succeeded yet: the one
 try died with the PC nearly out of memory.
+
+## Fifth pass, iOS and macOS
+
+Run on a Mac, on an iPhone simulator (iOS 27.2), an iPhone 12 Pro Max (release
+build) and macOS (debug build).
+
+| Case | iPhone simulator | iPhone | macOS |
+|------|------------------|--------|-------|
+| Plain video, series, episodes, settings, Arabic | yes | yes | series in English |
+| Fullscreen | yes | yes | YouTube only |
+| Live with rewind, pause and play, back to LIVE | yes | yes | yes |
+| YouTube video and picture-in-picture button | not checked | yes | yes |
+
+Not tried: casting to a real Chromecast or an AirPlay TV, DRM, Linux.
+Android, web and Windows were not run again after these changes; the automated
+checks cover the shared code only.

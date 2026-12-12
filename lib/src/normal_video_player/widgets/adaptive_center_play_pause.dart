@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/player_tokens.dart';
 import '../../core/constants/player_events.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
+import '../utils/live_playback.dart';
 import '../utils/video_player_web_safe.dart';
 
 /// Center play/pause button overlay with smooth state transitions and modern glassmorphic aesthetic.
@@ -43,7 +44,7 @@ class AdaptiveCenterPlayPause extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: () {
               if (isPlaying) {
-                controller.pause();
+                pausePlayback(controller);
                 onAnalyticsEvent?.call(PlayerEvents.videoPaused, {
                   PlayerEvents.paramPosition:
                       controller.value.position.inSeconds,
@@ -53,7 +54,7 @@ class AdaptiveCenterPlayPause extends StatelessWidget {
                     value.duration > Duration.zero) {
                   controller.seekTo(Duration.zero);
                 }
-                controller.play();
+                resumePlayback(controller);
                 onAnalyticsEvent?.call(PlayerEvents.videoPlayed, {
                   PlayerEvents.paramPosition:
                       controller.value.position.inSeconds,

@@ -19,6 +19,12 @@ Future<void> applyFullscreenSystemUi() async {
       DeviceOrientation.portraitDown,
     ],
   ]);
+  if (defaultTargetPlatform == TargetPlatform.iOS && !kIsWeb) {
+    try {
+      await const MethodChannel('adaptive_video_player/security')
+          .invokeMethod<bool>('forceLandscape');
+    } catch (_) {}
+  }
 }
 
 /// Puts the orientations and system bars back.
@@ -37,4 +43,29 @@ Future<void> restoreSystemUi() async {
     SystemUiMode.manual,
     overlays: SystemUiOverlay.values,
   );
+}
+
+/// Like [restoreSystemUi], but on a phone it first turns the screen back to
+/// portrait, then lets every orientation in again. Used where the screen was
+/// staying sideways after leaving fullscreen.
+Future<void> restoreSystemUiToPortrait() async {
+  if (!_isPhoneOs) return restoreSystemUi();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await SystemChrome.setEnabledSystemUIMode(
+    SystemUiMode.manual,
+    overlays: SystemUiOverlay.values,
+  );
+  if (defaultTargetPlatform == TargetPlatform.iOS) {
+    try {
+      await const MethodChannel('adaptive_video_player/security')
+          .invokeMethod<bool>('forcePortrait');
+    } catch (_) {}
+  }
+  await Future<void>.delayed(const Duration(milliseconds: 350));
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
 }

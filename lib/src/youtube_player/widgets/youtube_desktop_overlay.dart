@@ -140,7 +140,7 @@ class YouTubeDesktopFullscreenManager {
       }
     }
 
-    await restoreSystemUi();
+    await restoreSystemUiToPortrait();
 
     Future.delayed(const Duration(milliseconds: 600), () {
       _isTransitioning = false;

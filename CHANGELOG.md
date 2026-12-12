@@ -1,15 +1,26 @@
 ## 2.1.0
 
+- **Added (live rewind):** A live stream that keeps its past shows a seek bar inside the control bar, with how far behind you are and a **LIVE** button back to the edge. On iPhone and macOS the window is read from the HLS playlist; elsewhere it comes from the player.
+- **Added:** `VideoConfig.freshUrl` asks for a new address each time the video opens again, for signed links that expire. Added the `video_error` analytics event with what was being done, the message and the address.
+- **Fixed (live on iPhone and macOS):** The position of a live stream stood still and every seek landed hours back, because Apple reports no length for it. Pause and play, the LIVE button and fullscreen now stay at the live edge.
+- **Changed (live on touch screens):** A tap on the picture only shows or hides the controls. Pausing is left to the play/pause button, and the center button on phones can now be tapped.
+- **Fixed (YouTube):** The picture-in-picture button waits until the video has started, shows on desktop with YouTube's newer player, hides while a menu is open and in fullscreen, and sits beside the fullscreen button in Arabic on phones.
+- **Fixed:** A quality that fails to open goes back to the one that was playing, audio-only renditions are left out of the HLS quality list, a stream that keeps its sound in separate playlists gets no quality list (a picked quality played without sound), and the skip buttons follow a mirrored timeline.
+- **Added (casting):** The companion package `adaptive_video_player_cast` finds Chromecast TVs on the Wi-Fi (Android and iOS), plays the video there from the same second, and opens the AirPlay sheet on iPhone. The main package is unchanged: `AdaptiveCastController.config(url)` returns the `CastConfig` you already had. It needs iOS 16 and the setup in `cast/README.md`. Known issue: `flutter_chrome_cast` 2.0.0 fails to build on iOS with Swift Package Manager; the workaround is in `cast/README.md`.
 - **Added (watching):** `headers`, `startAt` with a resume question, `onProgress`, `onCompleted`, `poster`, `skipIntro`, `cues`, `preview`, `watermark`, `seekThumbnail`, your own `buttons` and an end screen with replay.
-- **Changed (compatibility):** The minimum is now Flutter 3.50.2 and Dart 3.14.2.
+- **Compatibility:** The minimum stays Flutter 3.47 and Dart 3.13, as in 2.0.4. Checked with Flutter 3.47.0: analysis is clean and all tests pass.
 - **Added:** `AdaptivePlayerController`.
 - **Changed (mini player on phones):** On a phone the mini player is a bar along the bottom with a small picture, the lesson title, the course name, play or pause, close and a progress line, as designed. Without a title it stays a floating window.
 - **Changed (reels icons):** The like, comment, share and send icons and the comment sheet's send button follow the design's icon family instead of the Material ones.
 - **Changed (Android picture-in-picture):** The three buttons use the design's back 10, pause or play, and forward 10 icons instead of the system ones.
+- **Fixed (YouTube on iPhone):** The player now knows it is on an iPhone even though it sends a desktop User-Agent, so Picture-in-Picture is no longer cancelled half a second after it starts. The mini player button shows on iPhone by default (`PlayerVisibilityConfig.showYouTubePipButton`). **Known issue:** leaving the app does not start Picture-in-Picture by itself on iOS 27, because iOS refuses it for web video once the app is leaving; the button inside the player works.
+- **Fixed (YouTube fullscreen on iPhone):** Leaving fullscreen turns the screen back to portrait.
+- **Fixed (ads):** The skip countdown no longer stops at 3, and closing an ad no longer stalls the video.
+- **Fixed (AirPlay and TV):** A video that ended and is played again on a TV loads again when the TV bounces it back to the end. The hidden Picture-in-Picture player no longer takes the AirPlay route, which made the video flicker.
 - **Fixed (YouTube):** The extra picture-in-picture button now hides with YouTube's own controls, also on Windows, where it comes back when the mouse moves.
 - **Added (HLS qualities):** An `.m3u8` link with no `qualities` now lists the playlist's own qualities, with "Auto" first. Turn it off with `autoHlsQualities: false`.
 - **Changed (screen capture):** On Android and Windows `preventScreenCapture` turns only the video black in screenshots and recordings, not the whole screen. Full screen and YouTube still protect the whole window.
-- **Changed (YouTube):** The player is YouTube's own on every platform. It no longer forces medium quality, hides cards, or asks for reduced branding. The extra mini player button is off by default on Android and iOS, which go to picture-in-picture when you leave the app. Set `showMiniPlayerButton: true` to bring it back.
+- **Changed (YouTube):** The player is YouTube's own on every platform. It no longer forces medium quality, hides cards, or asks for reduced branding. The extra mini player button is off by default on Android, which goes to picture-in-picture when you leave the app. On iPhone it is on, because iOS starts picture-in-picture reliably only from a tap; set `showMiniPlayerButton: false` to hide it. Set `showMiniPlayerButton: true` to show it on Android.
 - **Added:** `AdaptiveReelsPlayer`, `AdaptiveStoriesPlayer`, `AdaptiveAudioPlayer`, `AdaptiveVideoPreview` and `AdaptiveVideoSlider`.
 - **Added:** `ads`, `banners`, `download` (`VideoDownload`, `AdaptiveDownloadList`), and `cast` and `drm` screens that call your own libraries. The package does not cast or decrypt.
 - **Added:** `VideoQuality.note`, a loop switch in the phone settings and a done count in the lesson list.

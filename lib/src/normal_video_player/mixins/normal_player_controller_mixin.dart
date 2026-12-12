@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/constants/player_events.dart';
 import '../../core/utils/player_rules.dart';
 import '../models/video_config.dart';
 import '../normal_video_player.dart';
@@ -204,6 +205,7 @@ mixin NormalPlayerControllerMixin
   }) async {
     if (currentQuality == newQuality || !mounted) return;
     cancelReconnect();
+    final previousQuality = currentQuality;
 
     setState(() {
       currentQuality = newQuality;
@@ -304,6 +306,7 @@ mixin NormalPlayerControllerMixin
       }
     } catch (e) {
       log('Error during seamless quality change: $e');
+      _reportError('quality change', e);
       unawaited(pending?.dispose());
       if (!mounted || load != _load) return;
       currentQuality = newQuality;
@@ -315,6 +318,22 @@ mixin NormalPlayerControllerMixin
         onPlaybackUpdate: onPlaybackUpdate,
         onEnsurePlayback: onEnsurePlayback,
       );
+      // The chosen rendition would not open (an address that expired, or one
+      // the server refuses on its own). Go back to the one that was playing
+      // instead of leaving the viewer on an error.
+      if (mounted && hasError && previousQuality != null) {
+        setState(() {
+          hasError = false;
+          currentQuality = previousQuality;
+        });
+        updateEffectiveSource();
+        await initializeVideo(
+          startAt: currentPosition,
+          wasPlaying: isPlaying,
+          onPlaybackUpdate: onPlaybackUpdate,
+          onEnsurePlayback: onEnsurePlayback,
+        );
+      }
     }
   }
 
@@ -365,6 +384,21 @@ mixin NormalPlayerControllerMixin
     final load = ++_load;
     _listener = onPlaybackUpdate;
     try {
+      // An address that expires is asked for again each time the video opens,
+      // unless the viewer picked one of the listed qualities.
+      final fresh = widget.config.freshUrl;
+      if (fresh != null &&
+          (currentQuality == null ||
+              currentQuality!.url == widget.videoSource)) {
+        try {
+          final url = await fresh();
+          if (url.isNotEmpty && mounted && load == _load) {
+            effectiveSource = url;
+          }
+        } catch (e) {
+          log('Could not get a fresh address: $e');
+        }
+      }
       if (!isValidVideoUrl(effectiveSource)) {
         if (mounted) {
           setState(() {
@@ -545,6 +579,7 @@ mixin NormalPlayerControllerMixin
         return;
       }
       log('Video player initialization error: $e');
+      _reportError('initialize', e);
       if (mounted) {
         setState(() {
           hasError = true;
@@ -576,6 +611,14 @@ mixin NormalPlayerControllerMixin
         });
       }
     }
+  }
+
+  void _reportError(String where, Object detail) {
+    widget.onAnalyticsEvent?.call(PlayerEvents.videoError, {
+      'where': where,
+      'message': detail.toString(),
+      'url': effectiveSource,
+    });
   }
 
   bool _isRecoveringDecode = false;
@@ -612,6 +655,7 @@ mixin NormalPlayerControllerMixin
         return;
       }
       log('Controller reported playback error: $errorMsg');
+      _reportError('playback', errorMsg);
 
       // A live stream that was playing is opened again, as often as it takes.
       if (_wasLive && isInitialized) {

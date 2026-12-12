@@ -90,6 +90,20 @@ void main() {
   });
 
   group('YouTubeJsScripts', () {
+    test(
+      'finds iOS by navigator.platform, because the User-Agent is desktop',
+      () {
+        // The WebView sends a Windows Chrome User-Agent, so on an iPhone the
+        // script must not rely on the User-Agent, or it would keep turning
+        // Picture-in-Picture off right after the viewer starts it.
+        expect(YouTubeJsScripts.desktopUserAgent, isNot(contains('iPhone')));
+        expect(
+          YouTubeJsScripts.injectedPlayerScript,
+          contains(r'/iPad|iPhone|iPod/.test(navigator.platform'),
+        );
+      },
+    );
+
     test('scripts and permissions constants are non-empty and well-formed', () {
       expect(YouTubeJsScripts.desktopUserAgent, contains('Chrome'));
       expect(YouTubeJsScripts.iframeAllowPermissions, contains('fullscreen'));

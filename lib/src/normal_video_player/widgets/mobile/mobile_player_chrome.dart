@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/live_playback.dart';
+import '../adaptive_live_dvr_bar.dart';
 import '../../watch/watch_scope.dart';
 import '../../../core/constants/player_events.dart';
 import '../../../youtube_player/models/youtube_player_config.dart';
@@ -169,6 +171,9 @@ class MobilePlayerChrome extends StatelessWidget {
                           visibility: effectiveVisibility,
                           isLive: isLive,
                           compact: !large,
+                          mirrored:
+                              (playback?.mirrorProgressBarInRtl ?? false) &&
+                              Directionality.of(context) == TextDirection.rtl,
                           onAnalyticsEvent: onAnalyticsEvent,
                         ),
                       )
@@ -455,6 +460,9 @@ class MobileCenterTransport extends StatelessWidget {
   final PlayerVisibilityConfig visibility;
   final bool isLive;
   final bool compact;
+
+  /// The timeline runs right to left, so rewind sits on the right.
+  final bool mirrored;
   final void Function(String event, Map<String, dynamic> data)?
   onAnalyticsEvent;
 
@@ -464,6 +472,7 @@ class MobileCenterTransport extends StatelessWidget {
     required this.visibility,
     required this.isLive,
     required this.compact,
+    this.mirrored = false,
     this.styling,
     this.messages,
     this.onAnalyticsEvent,
@@ -479,10 +488,11 @@ class MobileCenterTransport extends StatelessWidget {
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        // Rewind stays on the left in every language.
+        // Rewind stays on the left in every language, unless the developer
+        // mirrors the timeline: then it moves to the right with it.
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          textDirection: TextDirection.ltr,
+          textDirection: mirrored ? TextDirection.rtl : TextDirection.ltr,
           children: [
             if (showSkip)
               MobileSkipButton(
@@ -499,6 +509,7 @@ class MobileCenterTransport extends StatelessWidget {
                 controller: controller,
                 styling: styling,
                 compact: compact,
+                onAnalyticsEvent: onAnalyticsEvent,
               ),
               SizedBox(width: gap),
             ],
@@ -535,12 +546,15 @@ class MobilePlayIcon extends StatelessWidget {
   final VideoPlayerController controller;
   final PlayerStyleConfig? styling;
   final bool compact;
+  final void Function(String event, Map<String, dynamic> data)?
+  onAnalyticsEvent;
 
   const MobilePlayIcon({
     super.key,
     required this.controller,
     required this.compact,
     this.styling,
+    this.onAnalyticsEvent,
   });
 
   @override
@@ -549,7 +563,16 @@ class MobilePlayIcon extends StatelessWidget {
     return ValueListenableBuilder<VideoPlayerValue>(
       valueListenable: controller,
       builder: (context, value, _) {
-        return IgnorePointer(
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            final playing = value.isPlaying;
+            playing ? pausePlayback(controller) : resumePlayback(controller);
+            onAnalyticsEvent?.call(
+              playing ? PlayerEvents.videoPaused : PlayerEvents.videoPlayed,
+              {PlayerEvents.paramPosition: value.position.inSeconds},
+            );
+          },
           child: Container(
             width: diameter,
             height: diameter,
@@ -781,6 +804,21 @@ class MobileBottomBar extends StatelessWidget {
                                 messages: messages,
                                 onAnalyticsEvent: onAnalyticsEvent,
                                 padding: EdgeInsets.zero,
+                              ),
+                            )
+                          else if (isLive)
+                            // The stream's past, and the live tag, in the bar.
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                ),
+                                child: AdaptiveLiveDvrBar(
+                                  controller: controller,
+                                  styling: styling,
+                                  messages: messages,
+                                  inline: true,
+                                ),
                               ),
                             )
                           else

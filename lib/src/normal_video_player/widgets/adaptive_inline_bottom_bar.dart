@@ -7,8 +7,10 @@ import '../../core/widgets/player_glyphs.dart';
 import '../../core/widgets/player_tokens.dart';
 import '../../youtube_player/models/youtube_player_config.dart';
 import '../models/video_config.dart';
+import '../utils/live_playback.dart';
 import '../utils/video_player_web_safe.dart';
 import 'adaptive_fullscreen_button.dart';
+import 'adaptive_live_dvr_bar.dart';
 import 'adaptive_loop_toggle.dart';
 import 'adaptive_progress_bar.dart';
 import 'adaptive_settings_button.dart';
@@ -122,7 +124,7 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
 
   void _togglePlayback(VideoPlayerValue value) {
     if (value.isPlaying) {
-      controller.pause();
+      pausePlayback(controller);
       onAnalyticsEvent?.call(PlayerEvents.videoPaused, {
         PlayerEvents.paramPosition: controller.value.position.inSeconds,
       });
@@ -130,7 +132,7 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
       if (value.position >= value.duration && value.duration > Duration.zero) {
         controller.seekTo(Duration.zero);
       }
-      controller.play();
+      resumePlayback(controller);
       onAnalyticsEvent?.call(PlayerEvents.videoPlayed, {
         PlayerEvents.paramPosition: controller.value.position.inSeconds,
       });
@@ -274,7 +276,7 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                   fallbackIcon: Icons.stop_rounded,
                                   boxSize: isCompact ? 32 : 40,
                                   onTap: () {
-                                    controller.pause();
+                                    pausePlayback(controller);
                                     controller.seekTo(Duration.zero);
                                     onAnalyticsEvent?.call(
                                       PlayerEvents.videoStopped,
@@ -374,6 +376,20 @@ class AdaptiveInlineBottomBar extends StatelessWidget {
                                     messages: messages,
                                     onAnalyticsEvent: onAnalyticsEvent,
                                     padding: EdgeInsets.zero,
+                                  ),
+                                )
+                              else if (isLive)
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                    child: AdaptiveLiveDvrBar(
+                                      controller: controller,
+                                      styling: styling,
+                                      messages: messages,
+                                      inline: true,
+                                    ),
                                   ),
                                 )
                               else

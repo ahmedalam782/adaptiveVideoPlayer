@@ -17,7 +17,13 @@ mixin NormalPlayerPlaybackResilienceMixin on State<NormalVideoPlayer> {
   void holdPlayback() {
     final ctrl = resilienceController;
     if (ctrl == null || !ctrl.value.isInitialized) return;
-    heldPosition = ctrl.value.position;
+    // A live stream has no place to go back to: the position held before the
+    // switch is already in the past, and seeking to it replays old footage.
+    final live =
+        widget.isLive ||
+        ctrl.value.duration.isNegative ||
+        ctrl.value.duration == Duration.zero;
+    heldPosition = live ? null : ctrl.value.position;
     heldPlaying = ctrl.value.isPlaying;
   }
 

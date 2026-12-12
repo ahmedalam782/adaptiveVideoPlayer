@@ -58,7 +58,6 @@ class _YouTubeDesktopPlayerViewState extends State<YouTubeDesktopPlayerView>
   bool _isPlaying = false;
   int _positionSeconds = 0;
   int _durationSeconds = 0;
-  bool _backgroundPipRequested = false;
 
   bool get _usesWebViewPip =>
       !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS);
@@ -76,19 +75,44 @@ class _YouTubeDesktopPlayerViewState extends State<YouTubeDesktopPlayerView>
       NativePipService.setPipEnabled(false);
       NativePipService.closePip();
     }
+    // The player shown inside the full screen page starts with the button on.
+    if (widget.fullscreenManager.isInFullscreen) _syncAfterLoad();
   }
+
+  bool _lastFullscreen = false;
+
+  void _syncAfterLoad() {
+    for (final ms in const [300, 1200, 3000]) {
+      Future.delayed(Duration(milliseconds: ms), () {
+        if (mounted) _syncMiniPlayerButtonForPip();
+      });
+    }
+  }
+
+  AppLifecycleState _lastLifecycle = AppLifecycleState.resumed;
+
+  // resumed, inactive, hidden, paused: the app is leaving when this grows and
+  // coming back when it shrinks.
+  static const _lifecycleDepth = {
+    AppLifecycleState.resumed: 0,
+    AppLifecycleState.inactive: 1,
+    AppLifecycleState.hidden: 2,
+    AppLifecycleState.paused: 3,
+    AppLifecycleState.detached: 4,
+  };
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _backgroundPipRequested = false;
-      return;
-    }
+    final leaving = _lifecycleDepth[state]! > _lifecycleDepth[_lastLifecycle]!;
+    _lastLifecycle = state;
+    if (state == AppLifecycleState.resumed) return;
     if (!kIsWeb &&
         youTubeStartsPipOnLifecycle(state, defaultTargetPlatform) &&
-        !_backgroundPipRequested &&
+        leaving &&
         _isPlaying) {
-      _backgroundPipRequested = true;
+      // Asked again on each step of leaving the app: iOS often refuses the
+      // first ask while the app is still on its way out. The page ignores the
+      // ask when the video is already in picture in picture.
       widget.desktopWebViewKey.currentState?.enterPictureInPicture();
     }
   }
@@ -123,16 +147,24 @@ class _YouTubeDesktopPlayerViewState extends State<YouTubeDesktopPlayerView>
   void _syncMiniPlayerButtonForPip() {
     final inPip =
         widget.fullscreenManager.isInPip || NativePipService.isInPip.value;
+    // Full screen has its own bar, and the button would sit on the video.
     final show =
         !inPip &&
+        !widget.fullscreenManager.isInFullscreen &&
         widget.config.visibility.showControls &&
-        widget.config.visibility.showMiniPlayerButton;
+        widget.config.visibility.showYouTubePipButton;
     widget.desktopWebViewKey.currentState?.setMiniPlayerButtonVisible(show);
   }
 
   @override
   void didUpdateWidget(covariant YouTubeDesktopPlayerView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final fullscreenNow = widget.fullscreenManager.isInFullscreen;
+    if (fullscreenNow != _lastFullscreen) {
+      _lastFullscreen = fullscreenNow;
+      _syncMiniPlayerButtonForPip();
+      _syncAfterLoad();
+    }
     if (oldWidget.fullscreenManager.isInPip !=
         widget.fullscreenManager.isInPip) {
       _syncMiniPlayerButtonForPip();

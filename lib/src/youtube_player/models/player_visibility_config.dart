@@ -27,6 +27,19 @@ class PlayerVisibilityConfig {
         defaultTargetPlatform != TargetPlatform.iOS;
   }
 
+  /// The YouTube player's Picture-in-Picture button.
+  ///
+  /// It follows [showMiniPlayerButton], except on iPhone, where it is on by
+  /// default. iOS starts Picture-in-Picture reliably only from a tap while the
+  /// app is on the screen; the automatic start when the viewer leaves the app
+  /// can be refused. Set `showMiniPlayerButton: false` to hide it there too.
+  bool get showYouTubePipButton {
+    final explicit = _showMiniPlayerButton;
+    if (explicit != null) return explicit;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) return true;
+    return showMiniPlayerButton;
+  }
+
   /// Whether to show volume / mute control button
   final bool showVolumeButton;
 

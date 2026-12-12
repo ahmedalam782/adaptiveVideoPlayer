@@ -150,6 +150,12 @@ class VideoConfig {
   /// otherwise the player simply plays without a list.
   final bool autoHlsQualities;
 
+  /// Gives a fresh address each time the player opens [videoUrl] again, for a
+  /// link that stops working after seconds or minutes (a signed or tokened
+  /// live stream). It runs when the video is retried or reconnected, not for
+  /// a quality picked from [qualities].
+  final Future<String> Function()? freshUrl;
+
   /// Runs when a screenshot or recording attempt is detected.
   ///
   /// Used only while [preventScreenCapture] is `true`. Leave this null when
@@ -253,6 +259,7 @@ class VideoConfig {
     this.enableCache = false,
     this.preventScreenCapture = false,
     this.autoHlsQualities = true,
+    this.freshUrl,
     this.onScreenshot,
     this.autoPipOnBackground = true,
     this.headers,
@@ -320,6 +327,7 @@ class VideoConfig {
     bool? enableCache,
     bool? preventScreenCapture,
     bool? autoHlsQualities,
+    Future<String> Function()? freshUrl,
     VoidCallback? onScreenshot,
     bool? autoPipOnBackground,
     Map<String, String>? headers,
@@ -377,6 +385,7 @@ class VideoConfig {
       enableCache: enableCache ?? this.enableCache,
       preventScreenCapture: preventScreenCapture ?? this.preventScreenCapture,
       autoHlsQualities: autoHlsQualities ?? this.autoHlsQualities,
+      freshUrl: freshUrl ?? this.freshUrl,
       onScreenshot: onScreenshot ?? this.onScreenshot,
       autoPipOnBackground: autoPipOnBackground ?? this.autoPipOnBackground,
       headers: headers ?? this.headers,

@@ -11,6 +11,10 @@ class PlayerEvents {
   static const String videoSeek = 'video_seek';
   static const String videoCompleted = 'video_completed';
 
+  /// A video that would not open or stopped with an error. Carries `where`
+  /// (what was being done) and `message` (what the platform said).
+  static const String videoError = 'video_error';
+
   // Navigation / Mode Events
   static const String switchedToLive = 'switched_to_live';
   static const String fullscreenEntered = 'fullscreen_entered';

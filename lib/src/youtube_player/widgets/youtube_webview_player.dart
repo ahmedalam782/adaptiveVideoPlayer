@@ -180,8 +180,8 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
   void didUpdateWidget(covariant YouTubeWebViewPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     _syncLanguage(context);
-    if (oldWidget.config.visibility.showMiniPlayerButton !=
-            widget.config.visibility.showMiniPlayerButton ||
+    if (oldWidget.config.visibility.showYouTubePipButton !=
+            widget.config.visibility.showYouTubePipButton ||
         oldWidget.config.visibility.showControls !=
             widget.config.visibility.showControls) {
       _syncMiniPlayerButton();
@@ -191,7 +191,7 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
   void _syncMiniPlayerButton() {
     final show =
         widget.config.visibility.showControls &&
-        widget.config.visibility.showMiniPlayerButton &&
+        widget.config.visibility.showYouTubePipButton &&
         !NativePipService.isInPip.value;
     _webViewController?.evaluateJavascript(
       source: YouTubeJsCommands.setShowMiniPlayer(show),
@@ -211,7 +211,7 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
     final effectiveShow =
         show &&
         widget.config.visibility.showControls &&
-        widget.config.visibility.showMiniPlayerButton &&
+        widget.config.visibility.showYouTubePipButton &&
         !NativePipService.isInPip.value;
     _webViewController?.evaluateJavascript(
       source: YouTubeJsCommands.setShowMiniPlayer(effectiveShow),
@@ -505,6 +505,12 @@ class YouTubeWebViewPlayerState extends State<YouTubeWebViewPlayer> {
           ),
         );
         _syncMiniPlayerButton();
+      },
+      // iOS stops a web view's process when memory runs low, usually while the
+      // app is in the background. The video area then stays black; loading
+      // the page again brings it back.
+      onWebContentProcessDidTerminate: (controller) {
+        controller.reload();
       },
       onConsoleMessage: (controller, consoleMessage) {
         log("JS: ${consoleMessage.message}");

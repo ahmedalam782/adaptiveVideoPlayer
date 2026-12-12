@@ -46,6 +46,36 @@ class WatchSession extends ChangeNotifier {
   VideoPlayerController? _adVideo;
   Timer? _adTimeout;
 
+  /// When the ad's video was first ready, for the skip countdown.
+  DateTime? adShownAt;
+  Timer? _adTicker;
+  Duration _adLastPosition = Duration.zero;
+  DateTime? _adLastMoved;
+
+  /// An ad whose video is playing but does not move this long is dropped, so a
+  /// stuck ad (for example on a TV that never starts it) cannot hold the viewer.
+  static const adStallLimit = Duration(seconds: 10);
+
+  /// Watches the video itself: one that says it plays but does not move.
+  Timer? _stallTimer;
+  Duration _stallPosition = Duration.zero;
+  int _stalledSeconds = 0;
+  int _restarts = 0;
+
+  /// Seconds a playing video may stand still before it is started again.
+  static const stallSeconds = 3;
+
+  /// Loads the video again from [at], with a new player. Set by the player.
+  /// It is the last step for a video that starting again did not move, such as
+  /// one that ended on a TV that ignores a second start.
+  Future<void> Function(Duration at)? reloadVideo;
+  bool _reloaded = false;
+
+  // A video started again from its end, and the moment it was.
+  bool _wasCompleted = false;
+  DateTime? _restartedFromEnd;
+  DateTime? _lastBounceReload;
+
   VideoBanner? banner;
 
   bool drmChecking = false;
@@ -136,7 +166,9 @@ class WatchSession extends ChangeNotifier {
 
   /// After a screen of ours leaves: whatever is next, or the video.
   void _continue({bool play = true}) {
-    if (play && !casting) _controller?.play();
+    if (play && !casting) {
+      _controller?.play();
+    }
     _update();
   }
 
@@ -148,6 +180,10 @@ class WatchSession extends ChangeNotifier {
     _controller?.removeListener(_update);
     _controller = controller;
     controller.addListener(_update);
+    _stallTimer ??= Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _stallTick(),
+    );
     // A paused video may stay silent, so its state is read once now. Later,
     // because this is called while the player builds.
     scheduleMicrotask(_update);
@@ -193,6 +229,7 @@ class WatchSession extends ChangeNotifier {
     if (controller == null) return;
     final value = controller.value;
     if (!value.isInitialized) return;
+    _checkBounce(value);
 
     final before = _screen;
     final position = value.position;
@@ -218,7 +255,9 @@ class WatchSession extends ChangeNotifier {
     _last = position;
 
     if (holding) {
-      if (value.isPlaying) controller.pause();
+      if (value.isPlaying) {
+        controller.pause();
+      }
     } else if (seekable) {
       _report(position, duration);
     }
@@ -274,8 +313,41 @@ class WatchSession extends ChangeNotifier {
     if (video == null || identical(video, _adVideo)) return;
     _adTimeout?.cancel();
     _adVideo = video..addListener(_adMoved);
+    adShownAt = DateTime.now();
+    _adLastMoved = adShownAt;
+    _adLastPosition = Duration.zero;
+    _adTicker?.cancel();
+    _adTicker = Timer.periodic(const Duration(seconds: 1), (_) => _adTick());
     notifyListeners();
   }
+
+  /// Once a second while an ad shows: redraws the skip countdown, which runs on
+  /// the clock as well as on the ad's own position, and drops an ad that is
+  /// playing but not moving.
+  void _adTick() {
+    if (ad == null) {
+      _adTicker?.cancel();
+      return;
+    }
+    final video = _adVideo;
+    final now = DateTime.now();
+    if (video != null) {
+      final position = video.value.position;
+      if (position != _adLastPosition || !video.value.isPlaying) {
+        _adLastPosition = position;
+        _adLastMoved = now;
+      }
+    }
+    final stuck = now.difference(_adLastMoved ?? now);
+    if (stuck >= adStallLimit) {
+      finishAd();
+      return;
+    }
+    notifyListeners();
+  }
+
+  /// The app came back to the front: an ad paused behind it is not stuck.
+  void adResumed() => _adLastMoved = DateTime.now();
 
   void _adMoved() {
     final value = _adVideo?.value;
@@ -289,6 +361,9 @@ class WatchSession extends ChangeNotifier {
   void _closeAd() {
     final clip = adClip;
     _adTimeout?.cancel();
+    _adTicker?.cancel();
+    _adTicker = null;
+    adShownAt = null;
     _adVideo?.removeListener(_adMoved);
     _adVideo = null;
     adClip = null;
@@ -420,9 +495,90 @@ class WatchSession extends ChangeNotifier {
     await _controller?.play();
   }
 
+  /// A TV that ended a video can answer a start from the beginning by saying
+  /// it ended again: the position jumps back to the end a moment after it left
+  /// it. When that happens within a few seconds of the start, the video is
+  /// loaded again, which opens a new session on the TV.
+  void _checkBounce(VideoPlayerValue value) {
+    final now = DateTime.now();
+    if (_wasCompleted &&
+        !value.isCompleted &&
+        value.position < const Duration(seconds: 2)) {
+      _restartedFromEnd = now;
+    } else if (value.isCompleted && !_wasCompleted) {
+      final restarted = _restartedFromEnd;
+      final recent = _lastBounceReload;
+      if (restarted != null &&
+          now.difference(restarted) < const Duration(seconds: 4) &&
+          value.duration > const Duration(seconds: 10) &&
+          (recent == null ||
+              now.difference(recent) > const Duration(seconds: 8)) &&
+          reloadVideo != null) {
+        _lastBounceReload = now;
+        _restartedFromEnd = null;
+        reloadVideo!(Duration.zero);
+      }
+    }
+    _wasCompleted = value.isCompleted;
+  }
+
+  /// Once a second: a video that says it plays, is not waiting for data and
+  /// has not moved for [stallSeconds] is started again, at the same place.
+  /// This is what gets a video going after it ended on a TV, or after the sound
+  /// moved to another device, when the other side did not start it.
+  void _stallTick() {
+    final controller = _controller;
+    if (_disposed || controller == null) return;
+    final value = controller.value;
+    final idle =
+        !value.isInitialized ||
+        !value.isPlaying ||
+        value.isBuffering ||
+        value.isCompleted ||
+        value.duration <= Duration.zero ||
+        isLive ||
+        holding;
+    if (idle) {
+      _stalledSeconds = 0;
+      _stallPosition = value.position;
+      return;
+    }
+    if (value.position != _stallPosition) {
+      _stallPosition = value.position;
+      _stalledSeconds = 0;
+      _restarts = 0;
+      _reloaded = false;
+      return;
+    }
+    // A video that was just started from its end and does not move: a TV that
+    // ended it answers a second start with nothing, so loading it again is the
+    // one thing that helps. Do it at once, with no tries that cannot work.
+    final startedFromEnd =
+        _restartedFromEnd != null &&
+        DateTime.now().difference(_restartedFromEnd!) <
+            const Duration(seconds: 15);
+    if (++_stalledSeconds < (startedFromEnd ? 2 : stallSeconds)) return;
+    _stalledSeconds = 0;
+    if (!startedFromEnd && _restarts < 2) {
+      _restarts++;
+      _restart(controller);
+    } else if (!_reloaded && reloadVideo != null) {
+      _reloaded = true;
+      reloadVideo!(value.position);
+    }
+  }
+
+  Future<void> _restart(VideoPlayerController controller) async {
+    final at = controller.value.position;
+    await controller.pause();
+    await controller.seekTo(at);
+    await controller.play();
+  }
+
   @override
   void dispose() {
     _disposed = true;
+    _stallTimer?.cancel();
     _closeAd();
     _controller?.removeListener(_update);
     _download?.removeListener(notifyListeners);

@@ -1,7 +1,9 @@
 import 'package:adaptive_video_player/adaptive_video_player.dart';
+import 'package:adaptive_video_player_cast/adaptive_video_player_cast.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
+import '../data/quran_channel.dart';
 import '../data/samples.dart';
 import '../data/save_path.dart';
 import '../widgets/language_picker_sheet.dart';
@@ -247,8 +249,8 @@ class LiveCase extends StatelessWidget {
       title: _say(context, 'Live stream', 'بث مباشر'),
       note: _say(
         context,
-        'A public test broadcast with isLive and a viewer count. No seeking.',
-        'بث تجريبي عام، ومعاه isLive وعدد المشاهدين. مفيش تقديم أو ترجيع.',
+        'A public test broadcast with isLive and a viewer count. It keeps its past, so you can rewind and come back with LIVE.',
+        'بث تجريبي عام، ومعاه isLive وعدد المشاهدين. بيحتفظ باللي فات، فتقدر ترجّع وتعود بزرار مباشر.',
       ),
       text: _playerText(context),
       config: (kit) => VideoConfig(
@@ -263,6 +265,87 @@ class LiveCase extends StatelessWidget {
           playback: const PlayerPlaybackConfig(autoPlay: true, mute: true),
         ),
       ),
+    );
+  }
+}
+
+/// The Quran channel, live.
+class QuranChannelCase extends StatefulWidget {
+  const QuranChannelCase({super.key});
+
+  @override
+  State<QuranChannelCase> createState() => _QuranChannelCaseState();
+}
+
+class _QuranChannelCaseState extends State<QuranChannelCase> {
+  late Future<String> _url = fetchQuranChannelUrl();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String>(
+      future: _url,
+      builder: (context, snapshot) {
+        final url = snapshot.data;
+        if (url == null) {
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(_say(context, 'Quran channel', 'قناة القرآن الكريم')),
+            ),
+            body: Center(
+              child: snapshot.hasError
+                  ? Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _say(
+                              context,
+                              'Could not get the channel address.',
+                              'مقدرتش أجيب رابط القناة.',
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton(
+                            onPressed: () =>
+                                setState(() => _url = fetchQuranChannelUrl()),
+                            child: Text(
+                              _say(context, 'Try again', 'جرّب تاني'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : const CircularProgressIndicator(),
+            ),
+          );
+        }
+        return CasePage(
+          title: _say(context, 'Quran channel', 'قناة القرآن الكريم'),
+          note: _say(
+            context,
+            'The Quran channel, live. The address is asked for each time the page opens.',
+            'قناة القرآن الكريم، مباشر. الرابط بيتطلب كل مرة الصفحة بتفتح.',
+          ),
+          text: _playerText(context),
+          config: (kit) => VideoConfig(
+            videoUrl: url,
+            extension: VideoFileExtension.hls,
+            isLive: true,
+            // The channel's links only work for the app that was given them,
+            // so the quality list read by this app cannot be opened by the
+            // phone's player, and the master address lasts a few seconds.
+            autoHlsQualities: false,
+            freshUrl: fetchQuranChannelUrl,
+            title: _say(context, 'Quran channel', 'قناة القرآن الكريم'),
+            onAnalyticsEvent: kit.log,
+            playerConfig: YouTubePlayerConfig(
+              text: kit.text,
+              playback: const PlayerPlaybackConfig(autoPlay: true),
+            ),
+          ),
+        );
+      },
     );
   }
 }

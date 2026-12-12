@@ -7,7 +7,8 @@ import '../models/video_quality.dart';
 /// itself, so the player keeps switching by bandwidth until the viewer picks one.
 ///
 /// Returns null when [body] is not a master playlist (a media playlist has no
-/// renditions) or when it lists fewer than two renditions.
+/// renditions), when it lists fewer than two renditions, or when its sound is
+/// in separate playlists.
 List<VideoQuality>? parseHlsMasterPlaylist(
   String body,
   Uri masterUrl, {
@@ -15,6 +16,17 @@ List<VideoQuality>? parseHlsMasterPlaylist(
 }) {
   final lines = body.split(RegExp(r'\r?\n'));
   if (lines.isEmpty || !lines.first.trim().startsWith('#EXTM3U')) return null;
+
+  // Sound kept in a playlist of its own is joined to the picture by the master
+  // playlist only: a rendition opened by itself would play silently. Such a
+  // stream gets no list, and the player goes on adapting by itself.
+  final soundApart = lines.any(
+    (l) =>
+        l.startsWith('#EXT-X-MEDIA:') &&
+        l.contains('TYPE=AUDIO') &&
+        l.contains('URI='),
+  );
+  if (soundApart) return null;
 
   final items = <_Rendition>[];
   for (var i = 0; i < lines.length; i++) {
@@ -49,6 +61,15 @@ List<VideoQuality>? parseHlsMasterPlaylist(
         name: attrs['NAME'],
       ),
     );
+  }
+
+  // Audio-only renditions are no picture quality: when the playlist also has
+  // video renditions, picking one would only give a black screen.
+  final withPicture = items.where((r) => r.height > 0).toList();
+  if (withPicture.length >= 2) {
+    items
+      ..clear()
+      ..addAll(withPicture);
   }
 
   // Same picture size listed twice (for example by codec): keep the best one.

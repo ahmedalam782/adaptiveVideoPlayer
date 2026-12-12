@@ -175,9 +175,8 @@ class _CasePageState extends State<CasePage> {
                           ),
                           child: Text(
                             events.isEmpty
-                                ? (Localizations.localeOf(
-                                            context,
-                                          ).languageCode ==
+                                ? (Localizations.localeOf(context)
+                                              .languageCode ==
                                           'ar'
                                       ? 'هنا بتظهر الأحداث اللي المشغل بيبعتها.'
                                       : 'Events from the player appear here.')

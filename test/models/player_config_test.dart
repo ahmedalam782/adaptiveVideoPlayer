@@ -301,6 +301,32 @@ void main() {
       }
       debugDefaultTargetPlatformOverride = null;
     });
+
+    test('the YouTube PiP button is on by default on iPhone, and can be turned off', () {
+      for (final platform in TargetPlatform.values) {
+        debugDefaultTargetPlatformOverride = platform;
+        // iOS starts Picture-in-Picture reliably only from a tap, so the
+        // button is on there. Elsewhere it follows showMiniPlayerButton.
+        expect(
+          const PlayerVisibilityConfig().showYouTubePipButton,
+          platform == TargetPlatform.iOS ||
+              const PlayerVisibilityConfig().showMiniPlayerButton,
+          reason: '$platform',
+        );
+      }
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(
+        const PlayerVisibilityConfig(showMiniPlayerButton: false)
+            .showYouTubePipButton,
+        false,
+      );
+      expect(
+        const PlayerVisibilityConfig(showMiniPlayerButton: true)
+            .showYouTubePipButton,
+        true,
+      );
+      debugDefaultTargetPlatformOverride = null;
+    });
   });
 
   group('PlayerPlaybackConfig', () {

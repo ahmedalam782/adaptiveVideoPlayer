@@ -273,6 +273,11 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
 
         function onPlayerStateChange(event) {
             sendTimeUpdate();
+            if (event.data === YT.PlayerState.PLAYING) {
+                setVideoStarted(true);
+            } else if (event.data === YT.PlayerState.UNSTARTED || event.data === YT.PlayerState.CUED) {
+                setVideoStarted(false);
+            }
             if (event.data === YT.PlayerState.BUFFERING || event.data === YT.PlayerState.PLAYING) {
                 event.target.setPlaybackQuality('medium');
                 tryUnmuteIfAllowed();
@@ -403,9 +408,22 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
         var showMiniPlayerButton = false;
         var pipButtonCompact = false;
         var lastPipAnchor = null;
+        // Nothing can go into picture-in-picture before the video has played,
+        // so the button the app asked for waits until then.
+        var miniPlayerWanted = false;
+        var videoStarted = false;
         function setShowMiniPlayer(show) {
+            miniPlayerWanted = !!show;
+            applyMiniPlayer();
+        }
+        function setVideoStarted(started) {
+            if (videoStarted === started) return;
+            videoStarted = started;
+            applyMiniPlayer();
+        }
+        function applyMiniPlayer() {
             var wasShown = showMiniPlayerButton;
-            showMiniPlayerButton = !!show;
+            showMiniPlayerButton = miniPlayerWanted && videoStarted;
             // Turning it on again starts fresh, but a call that only repeats
             // "on" must not bring back a button YouTube's controls hid.
             if (showMiniPlayerButton && !wasShown && lastPipAnchor && lastPipAnchor.visible === false) {
@@ -422,6 +440,17 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
                 try { frames[i].contentWindow.postMessage(msg, '*'); } catch (e) {}
             }
         }
+        // YouTube's frame loads after the first call above, so it asks for the
+        // current state once its script is running.
+        window.addEventListener('message', function(event) {
+            var d = event && event.data;
+            if (!d || d.type !== 'adaptive-request-mini-player') return;
+            var msg = { type: 'adaptive-set-mini-player', show: showMiniPlayerButton };
+            var frames = document.querySelectorAll('iframe');
+            for (var i = 0; i < frames.length; i++) {
+                try { frames[i].contentWindow.postMessage(msg, '*'); } catch (e) {}
+            }
+        });
         window.addEventListener('resize', function() {
             if (showMiniPlayerButton && pipButton) {
                 placePipButton(lastPipAnchor);
@@ -496,6 +525,30 @@ const String kYouTubePlayerHtml = r'''<!DOCTYPE html>
                 pipButton.style.top = Math.round(top) + 'px';
                 pipButton.style.width = width + 'px';
                 pipButton.style.height = height + 'px';
+                return;
+            }
+            // iPhone's page of YouTube's keeps its full screen button at the
+            // start edge (the left one in Arabic), a little below the middle. The address of that button
+            // cannot be read, so the picture-in-picture button sits beside it.
+            // English keeps the place that already sits beside it.
+            // A phone, whatever user agent the page was given: small and touched.
+            var iphonePage = phone && rtl && ('ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0);
+            if (iphonePage) {
+                var host = document.querySelector('iframe');
+                var hostBox = host ? host.getBoundingClientRect() : { top: 0, height: window.innerHeight };
+                var iphoneSize = 36;
+                pipButton.style.display = 'flex';
+                pipButton.style.bottom = 'auto';
+                pipButton.style.width = iphoneSize + 'px';
+                pipButton.style.height = iphoneSize + 'px';
+                pipButton.style.top = Math.round(hostBox.top + hostBox.height * 0.57 - iphoneSize / 2) + 'px';
+                if (rtl) {
+                    pipButton.style.right = 'auto';
+                    pipButton.style.left = '73px';
+                } else {
+                    pipButton.style.left = 'auto';
+                    pipButton.style.right = '73px';
+                }
                 return;
             }
             pipButton.style.top = 'auto';

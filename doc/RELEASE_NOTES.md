@@ -8,12 +8,13 @@ Draft. Use it once the version is published.
 - A next episode card, with an optional countdown that moves on by itself.
 - Watching features, ads, offline download, reels, stories, a sound-only player
   and a controller you drive from your code.
-- Built-in Arabic, and many fixes on Android, Windows and web.
+- Live rewind with a LIVE button, and real casting through the companion package.
+- Built-in Arabic, and many fixes on Android, iOS, macOS, Windows and web.
 
 Casting and DRM are screens and callbacks only; your own libraries do the work.
 
 **Before you upgrade:** see "Check before you upgrade" in the
 [README](../README.md) and the full [CHANGELOG](../CHANGELOG.md).
 
-**Tested:** web (Chrome), Windows and an Android emulator, see
-[TEST_REPORT.md](TEST_REPORT.md). Fill in iOS and macOS before publishing.
+**Tested:** web (Chrome), Windows, an Android emulator, an iPhone and macOS, see
+[TEST_REPORT.md](TEST_REPORT.md).

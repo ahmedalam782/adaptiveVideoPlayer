@@ -14,6 +14,7 @@ import 'mixins/adaptive_player_gestures_mixin.dart';
 import 'mixins/adaptive_player_subtitles_sync_mixin.dart';
 import 'mixins/adaptive_player_visibility_mixin.dart';
 import 'models/video_config.dart';
+import 'utils/live_playback.dart';
 import 'utils/open_menu_registry.dart';
 import 'utils/initialized_registry.dart';
 import 'utils/adaptive_player_keyboard_handler.dart';
@@ -234,12 +235,12 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
     if (_screenLocked) return;
     final isPlaying = widget.controller.value.isPlaying;
     if (isPlaying) {
-      widget.controller.pause();
+      pausePlayback(widget.controller);
       widget.onAnalyticsEvent?.call('video_paused', {
         'position': widget.controller.value.position.inSeconds,
       });
     } else {
-      widget.controller.play();
+      resumePlayback(widget.controller);
       widget.onAnalyticsEvent?.call('video_played', {
         'position': widget.controller.value.position.inSeconds,
       });
@@ -279,7 +280,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
     if (isMouse) {
       // With mouse (web & desktop): 1 click plays if paused, closes/pauses if open (playing).
       if (isPlaying) {
-        widget.controller.pause();
+        pausePlayback(widget.controller);
         widget.onAnalyticsEvent?.call('video_paused', {
           'position': widget.controller.value.position.inSeconds,
         });
@@ -291,7 +292,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
         if (pos >= dur && dur > Duration.zero) {
           widget.controller.seekTo(Duration.zero);
         }
-        widget.controller.play();
+        resumePlayback(widget.controller);
         widget.onAnalyticsEvent?.call('video_played', {
           'position': widget.controller.value.position.inSeconds,
         });
@@ -301,10 +302,18 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
     }
 
     // On touch screens (mobile/tablet):
+    // On a live stream a tap on the picture only shows or hides the controls,
+    // as broadcast players do; pausing is left to the pause button.
+    if (widget.isLive) {
+      setState(() => controlsVisible = !controlsVisible);
+      if (controlsVisible) startHideTimer();
+      return;
+    }
+
     if (isPlaying) {
       if (controlsVisible) {
         // If controls were already open, 1 tap closes (pauses) video playback
-        widget.controller.pause();
+        pausePlayback(widget.controller);
         widget.onAnalyticsEvent?.call('video_paused', {
           'position': widget.controller.value.position.inSeconds,
         });
@@ -321,7 +330,7 @@ class _BaseAdaptiveVideoPlayerState extends State<BaseAdaptiveVideoPlayer>
       if (pos >= dur && dur > Duration.zero) {
         widget.controller.seekTo(Duration.zero);
       }
-      widget.controller.play();
+      resumePlayback(widget.controller);
       widget.onAnalyticsEvent?.call('video_played', {
         'position': widget.controller.value.position.inSeconds,
       });

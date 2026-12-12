@@ -13,7 +13,7 @@ abstract final class Samples {
   static const oceans = 'https://vjs.zencdn.net/v/oceans.mp4';
   static const recitation = 'https://upload.mp3quran.net/group1_pbuh/maher.mp4';
   static const liveHls =
-      'https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8';
+      'https://ireplay.tv/test/blender.m3u8';
   // A master playlist with several qualities: the player lists them by itself.
   static const hlsMultiQuality =
       'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';

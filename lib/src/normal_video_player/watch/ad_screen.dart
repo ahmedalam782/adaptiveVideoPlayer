@@ -37,6 +37,7 @@ class _AdScreenState extends State<AdScreen> with WidgetsBindingObserver {
     // An ad nobody can see should not run out behind the app.
     final video = widget.session.adClip?.controller;
     if (state == AppLifecycleState.resumed) {
+      widget.session.adResumed();
       video?.play();
     } else {
       video?.pause();
@@ -86,10 +87,18 @@ class _AdScreenState extends State<AdScreen> with WidgetsBindingObserver {
               valueListenable: video,
               builder: (context, value, _) {
                 final skipAfter = ad.skipAfter;
+                // The countdown also runs on the clock, so an ad whose video is
+                // slow to move (on a TV, for one) can still be skipped.
+                final shownAt = session.adShownAt;
+                final elapsed = shownAt == null
+                    ? Duration.zero
+                    : DateTime.now().difference(shownAt);
+                final played = value.position > elapsed
+                    ? value.position
+                    : elapsed;
                 final wait = skipAfter == null
                     ? 0
-                    : ((skipAfter - value.position).inMilliseconds / 1000)
-                          .ceil();
+                    : ((skipAfter - played).inMilliseconds / 1000).ceil();
                 final total = value.duration.inMilliseconds;
                 return Stack(
                   children: [

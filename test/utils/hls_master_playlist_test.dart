@@ -60,4 +60,15 @@ high.m3u8
     );
     expect(parseHlsMasterPlaylist('<html></html>', master), isNull);
   });
+
+  test('sound in its own playlist gives no list', () {
+    const body = '''#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="English",URI="audio.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720,AUDIO="a"
+720.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=1000000,RESOLUTION=640x360,AUDIO="a"
+360.m3u8
+''';
+    expect(parseHlsMasterPlaylist(body, master), isNull);
+  });
 }

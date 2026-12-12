@@ -3,7 +3,7 @@
 A comprehensive Flutter video player package that seamlessly handles both **YouTube videos** and **direct video URLs** with adaptive player selection. Works on **Android, iOS, macOS, Windows, Linux, and Web** — with platform-specific engines tuned for each target.
 
 [![pub package](https://img.shields.io/pub/v/adaptive_video_player.svg)](https://pub.dev/packages/adaptive_video_player)
-[![Flutter](https://img.shields.io/badge/Flutter-3.50.2%2B-02569B?logo=flutter)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.47%2B-02569B?logo=flutter)](https://flutter.dev)
 [![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20Web-blue)](https://flutter.dev)
 [![WASM Ready](https://img.shields.io/badge/WASM-Ready-brightgreen)](https://dart.dev/web/wasm)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -21,8 +21,10 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 - **Ads and more:** video ads and banners, offline download, and screens for TV casting and a device check that you connect to your own libraries.
 - **Other shapes:** reels, stories, a sound-only player, a video slider and list previews.
 - **Control from your code:** `AdaptivePlayerController`.
+- **Live rewind:** a live stream that keeps its past gets a seek bar and a **LIVE** button back to the edge.
+- **Real casting:** the companion package [`adaptive_video_player_cast`](cast/README.md) finds Chromecast devices on Android and iOS and opens AirPlay on iPhone.
 - **Analytics for YouTube too:** `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events.
-- **Many fixes** on Android, Windows and web: picture-in-picture, fullscreen, the Back button, Arabic layout, subtitles, network errors and players left running after you leave the page.
+- **Many fixes** on Android, Windows and web: picture-in-picture, fullscreen, the Back button, Arabic layout, subtitles, network errors and players left running after you leave the page. On iOS and macOS: live streams, YouTube picture-in-picture and fullscreen.
 - **Check before you upgrade:** the control bar is now `BottomBarLayout.inline`, media controls stay left to right in Arabic, an Arabic app now gets Arabic player texts (`PlayerTextConfig.english()` keeps English), and `video_initialized` can send a `null` duration.
 
 [Full CHANGELOG →](CHANGELOG.md) · [What was tested and how →](doc/TEST_REPORT.md)
@@ -60,7 +62,7 @@ Run it with `cd example && flutter run`. Each row is one page of the app.
 | Ads, TV and offline | Ads, banner, TV list, download, device check | [16](#16-ads-banners-and-offline-download), [17](#17-tv-casting-and-device-check) |
 | Reels and stories | Vertical feed with comments, stories with replies | [18](#18-reels-and-stories) |
 | Sound only, list and slider | Podcast layout, previews that play on screen, video slider | [19](#19-sound-only-list-previews-and-slider) |
-| Live stream | LIVE badge, viewer count, no seeking | [2](#2-recorded-vs-live-stream-switcher) |
+| Live stream | LIVE badge, viewer count, rewind and back to LIVE | [2](#2-recorded-vs-live-stream-switcher) |
 | Loading, error, gestures | Error with Retry, double-tap skip, hold for 2x, screen lock | [10](#10-loading-error-gestures-and-screen-lock) |
 | Mini player and PiP | Floating player and picture-in-picture | [11](#11-mini-player-and-picture-in-picture) |
 | Protection and cache | Screen capture block, disk cache | [8](#8-anti-screen-capture-shield--offline-disk-cache) |
@@ -134,6 +136,30 @@ Real screenshots of the [example app](example/lib/main.dart). Each example page 
 |:---:|:---:|
 | ![Android fullscreen player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-fullscreen.jpg) | ![Android settings sheet in fullscreen](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-settings.jpg) |
 
+### iOS
+
+| Player | Live with rewind | Arabic |
+|:---:|:---:|:---:|
+| ![iPhone series player with its control bar](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-player.jpg) | ![iPhone live stream with a seek bar and a LIVE button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-live.jpg) | ![iPhone series page in Arabic with media controls left to right](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-arabic.jpg) |
+
+| Episodes | Settings |
+|:---:|:---:|
+| ![iPhone episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-episodes.jpg) | ![iPhone settings sheet](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-settings.jpg) |
+
+| Fullscreen |
+|:---:|
+| ![iPhone fullscreen player in landscape](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/ios-fullscreen.jpg) |
+
+### macOS
+
+| Player | Live with rewind |
+|:---:|:---:|
+| ![macOS series player with the control bar and timeline preview](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-player.jpg) | ![macOS live stream with a seek bar and a LIVE button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-live.jpg) |
+
+| Settings | Episodes |
+|:---:|:---:|
+| ![macOS settings menu above its button](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-settings.jpg) | ![macOS episode list over the player](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/macos-episodes.jpg) |
+
 ### Live, errors, lock and menus
 
 | Live | Error and Retry (Arabic) | Screen lock (Arabic) |
@@ -184,9 +210,9 @@ The two screen capture pictures are real screenshots taken with `preventScreenCa
 |:---:|
 | ![Web endless stream showing the LIVE badge](https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-live-link.jpg) |
 
-iOS and macOS screenshots are not captured yet, and 2.1.0 has not been run on iOS, macOS or Linux. See the [iOS and macOS checklist](doc/IOS_MACOS_HANDOFF.md).
+The iOS pictures are from the iPhone simulator. 2.1.0 has not been run on Linux. See the [test report](doc/TEST_REPORT.md).
 
-Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *Big Buck Bunny* ([bigbuckbunny.org](https://www.bigbuckbunny.org)), © Blender Foundation, CC BY 3.0. The live test card is the Unified Streaming demo stream.
+Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *Big Buck Bunny* ([bigbuckbunny.org](https://www.bigbuckbunny.org)), © Blender Foundation, CC BY 3.0. The live test stream is from [iReplay.tv](https://ireplay.tv).
 
 ---
 
@@ -358,6 +384,8 @@ Add to `ios/Runner/Info.plist` for WebView rendering and **background audio / Pi
   <true/>
 </dict>
 ```
+
+**YouTube Picture-in-Picture on iPhone:** the YouTube player runs in a web view, and iOS only lets a web video start Picture-in-Picture while the app is still in front. When the viewer leaves the app, the player asks for it at once, but iOS may refuse, and the viewer then hears sound only. The mini player button inside the player (shown on iPhone by default, `PlayerVisibilityConfig.showYouTubePipButton`) always works because the app is still in front when it is pressed. Nothing extra is needed in your app: the plugin's own native code is added by Flutter, and `UIBackgroundModes` → `audio` (above) is the only setting required.
 
 The native plugin requires **iOS 13.0** or later. It supports both **CocoaPods** and **Swift Package Manager**. Flutter picks one when you build. Do not add `adaptive_video_player` yourself in the Podfile or in Xcode’s package list.
 
@@ -581,6 +609,22 @@ AdaptiveVideoPlayer(
   ),
 );
 ```
+
+#### Live streams with rewind (DVR)
+
+With `isLive: true`, a stream that keeps at least a minute of its past shows a seek bar and a **LIVE** button. Nothing extra to set up, and no permissions. A stream that keeps only a few segments shows the LIVE tag alone. For a signed link that expires, give `freshUrl`:
+
+```dart
+VideoConfig(
+  videoUrl: url,
+  isLive: true,
+  freshUrl: () => fetchTheAddressAgain(),
+)
+```
+
+Some servers tie the addresses inside a playlist to whoever first asked for them. Their quality list then fails to open with HTTP 403; set `autoHlsQualities: false`.
+
+On the web the window shows only when the browser's player reports the stream's length.
 
 ### 4. YouTube Live Stream
 ```dart
@@ -860,8 +904,31 @@ nothing in a browser. `getApplicationDocumentsDirectory` comes from
 
 ### 17. TV Casting and Device Check
 
-The package **draws** these screens. It does not cast or protect anything by
-itself: connect your own Chromecast, AirPlay or DRM library.
+The package **draws** the TV button, the list of TVs and the "playing on"
+screen. To find real TVs, add the companion package
+[`adaptive_video_player_cast`](cast/README.md): it finds Chromecast devices on
+the Wi-Fi and opens the AirPlay sheet on iPhone, and gives you the `CastConfig`.
+
+```dart
+final cast = AdaptiveCastController()..init();
+
+ListenableBuilder(
+  listenable: cast,
+  builder: (_, _) => AdaptiveVideoPlayer(
+    config: VideoConfig(
+      videoUrl: url, // a public http(s) link the TV can open itself
+      cast: cast.config(url, title: 'My video'),
+    ),
+  ),
+);
+```
+
+On iOS the companion package needs iOS 16, and `flutter_chrome_cast` 2.0.0
+fails to build with Swift Package Manager (its `Package.swift` says iOS 15, its
+Cast SDK needs 16). The workaround is in [cast/README.md](cast/README.md).
+On Android the app must compile against SDK 37 (`compileSdk = 37`).
+
+Prefer another casting library? Fill `CastConfig` yourself:
 
 ```dart
 AdaptiveVideoPlayer(
@@ -883,6 +950,8 @@ AdaptiveVideoPlayer(
   ),
 );
 ```
+
+The package does not decrypt or protect anything: connect your own DRM library.
 
 ### 18. Reels and Stories
 
@@ -940,11 +1009,12 @@ AdaptiveVideoSlider<Post>(
 |---|---|---|---|
 | `videoUrl` | `String` | required | Video target URL |
 | `isFile` | `bool` | `false` | True if the URL is a local file path |
-| `isLive` | `bool` | `false` | Enables LIVE indicator and disables seek bar |
+| `isLive` | `bool` | `false` | LIVE indicator; a seek bar and a LIVE button appear when the stream keeps its past |
 | `viewerCount` | `String?` | `null` | Displayed when `isLive` is true |
 | `videoBytes` | `Uint8List?` | `null` | In-memory video bytes buffer |
 | `qualities` | `List<VideoQuality>?` | `null` | Available qualities or sources |
-| `autoHlsQualities` | `bool` | `true` | For an HLS link with no `qualities`, reads the playlist's renditions and lists them with "Auto" first (on the web the server must allow CORS) |
+| `autoHlsQualities` | `bool` | `true` | For an HLS link with no `qualities`, reads the playlist's renditions and lists them with "Auto" first (on the web the server must allow CORS; a stream with its sound in separate playlists gets no list) |
+| `freshUrl` | `Future<String> Function()?` | `null` | Gives a new address each time the video opens again, for signed links that expire |
 | `initialQuality` | `VideoQuality?` | `null` | Initial active quality |
 | `subtitles` | `List<SubtitleTrack>?` | `null` | Available subtitle tracks |
 | `initialSubtitle` | `SubtitleTrack?` | `null` | Initial active subtitle track |
@@ -1151,7 +1221,7 @@ A: Both. Flutter 3.44 and later uses Swift Package Manager by default and builds
 
 ### What the package does not do
 
-- Casting and DRM: the screens and callbacks are there, but your own library casts and protects. Nothing is decrypted by the package.
+- Casting: the companion package `adaptive_video_player_cast` finds Chromecast devices (Android and iOS) and opens the AirPlay sheet (iOS). Web, desktop and Linux do not cast. DRM: the screens and callbacks are there, but your own library protects. Nothing is decrypted by the package.
 - Download of HLS or DASH streams, and any download in a browser.
 - Request headers in a browser; use a signed link there.
 - The watching features, ads, casting and download on YouTube videos.

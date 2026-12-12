@@ -14,6 +14,12 @@ import 'mixins/normal_player_fullscreen_mixin.dart';
 import 'mixins/normal_player_pip_mixin.dart';
 import '../core/constants/player_events.dart';
 import 'mixins/normal_player_playback_resilience_mixin.dart';
+
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
+
+import 'utils/live_dvr_window.dart';
+import 'utils/live_playback.dart';
 import 'utils/open_menu_registry.dart';
 import 'mixins/normal_player_subtitles_mixin.dart';
 import 'models/normal_player_display_mode.dart';
@@ -169,11 +175,33 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
   Duration? get _jumpTo =>
       widget.config.askBeforeResume ? null : widget.config.startAt;
 
+  final LiveDvrTracker _liveDvr = LiveDvrTracker();
+
   void _watchController() {
     final controller = videoPlayerController;
     if (controller == null) return;
     _watch.isLive = effectiveIsLive;
     _watch.watch(controller);
+    final appleLive =
+        effectiveIsLive &&
+        !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.macOS);
+    if (appleLive &&
+        controller.value.isInitialized &&
+        controller.value.duration < const Duration(seconds: 1)) {
+      controller.value = controller.value.copyWith(duration: openLiveDuration);
+    }
+    liveControllers[controller] = effectiveIsLive;
+    // Apple's player gives no window of its own, so the playlist is read.
+    _liveDvr.follow(
+      controller,
+      source: effectiveSource,
+      headers: widget.config.headers,
+      position: () => controller.value.position,
+      freshUrl: widget.config.freshUrl,
+      enabled: appleLive,
+    );
     widget.config.controller?.attach(controller, pause: () async => pause());
   }
 
@@ -216,6 +244,13 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
     initControllerState();
     _initStreamingState();
     _watch = WatchSession(widget.config);
+    _watch.reloadVideo = (at) => openVideo(
+      effectiveSource,
+      quality: currentQuality,
+      startAt: at,
+      onPlaybackUpdate: _handlePlayerControllerUpdate,
+      onEnsurePlayback: ensurePlaybackContinues,
+    );
     initializeVideo(
       startAt: _jumpTo,
       onPlaybackUpdate: _handlePlayerControllerUpdate,
@@ -439,6 +474,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
 
   @override
   void dispose() {
+    _liveDvr.stop();
     widget.config.controller?.detach();
     ScreenProtectionService.setScreenshotAction(null);
     ScreenProtectionService.unregisterOwner(this);

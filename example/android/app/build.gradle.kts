@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.example.example"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler, which the cast package brings in, needs 37.
+    compileSdk = 37
     ndkVersion = "30.0.16248370"
 
     compileOptions {

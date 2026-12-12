@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../utils/live_playback.dart';
 import '../utils/video_player_web_safe.dart';
 
 import '../../core/constants/player_events.dart';
@@ -45,7 +46,7 @@ class AdaptivePlayPauseButton extends StatelessWidget {
       size: 22,
       onTap: () {
         if (isPlaying) {
-          controller.pause();
+          pausePlayback(controller);
           onAnalyticsEvent?.call(PlayerEvents.videoPaused, {
             PlayerEvents.paramPosition: controller.value.position.inSeconds,
           });
@@ -55,7 +56,7 @@ class AdaptivePlayPauseButton extends StatelessWidget {
           if (pos >= dur && dur > Duration.zero) {
             controller.seekTo(Duration.zero);
           }
-          controller.play();
+          resumePlayback(controller);
           onAnalyticsEvent?.call(PlayerEvents.videoPlayed, {
             PlayerEvents.paramPosition: controller.value.position.inSeconds,
           });

@@ -1,5 +1,8 @@
 # iOS and macOS: what is left for 2.1.0
 
+> **Status:** done on a Mac. The results are in [TEST_REPORT.md](TEST_REPORT.md);
+> what follows is the original brief, kept for reference.
+
 > **ليك يا أحمد:** على الماك اعمل `git pull`، افتح شات جديد في فولدر المشروع،
 > واكتب: **"اقرأ `doc/IOS_MACOS_HANDOFF.md` ونفّذه"**.
 

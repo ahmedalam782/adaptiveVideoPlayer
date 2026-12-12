@@ -103,7 +103,7 @@ class NormalFullscreenCoordinator extends ChangeNotifier {
 
     exitBrowserFullscreen();
 
-    await restoreSystemUi();
+    await restoreSystemUiToPortrait();
   }
 
   /// Disposes active overlay on widget dispose

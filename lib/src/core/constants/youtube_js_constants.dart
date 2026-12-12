@@ -140,7 +140,10 @@ class YouTubeJsScripts {
   /// controls visibility and bridges touch activity back to Flutter.
   static const String injectedPlayerScript = r"""
 (function() {
+  // The player sends a desktop User-Agent, so the User-Agent never says iPhone.
+  // navigator.platform still does, and it is what tells an iPhone from a Mac.
   var isIOSWebKit = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    /iPad|iPhone|iPod/.test(navigator.platform || '') ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   function enterVideoPip(video) {
@@ -152,6 +155,16 @@ class YouTubeJsScripts {
       if (typeof video.webkitSetPresentationMode === 'function') {
         if (video.webkitPresentationMode !== 'picture-in-picture') {
           video.webkitSetPresentationMode('picture-in-picture');
+          // iOS sometimes pulls the video back out while the app is still
+          // moving to the background, so ask again a couple of times.
+          var tries = 0;
+          var retry = function() {
+            if (video.webkitPresentationMode === 'picture-in-picture' || tries >= 8) return;
+            tries++;
+            try { video.webkitSetPresentationMode('picture-in-picture'); } catch (e) {}
+            setTimeout(retry, 150);
+          };
+          setTimeout(retry, 100);
         }
         return true;
       }
@@ -161,7 +174,7 @@ class YouTubeJsScripts {
         if (request && request.catch) request.catch(function() {});
         return true;
       }
-    } catch (e) {}
+    } catch (e) { }
     return false;
   }
 
@@ -279,11 +292,66 @@ class YouTubeJsScripts {
       return true;
     }
     var lastSeenActivity = Date.now();
+    // True while YouTube's settings menu, or a sheet or dialog on top of the
+    // video (quality, speed, captions), is open. The button steps aside then.
+    function overlayIsOpen() {
+      try {
+        var selectors = [
+          '.ytp-settings-menu', '.ytp-popup', '.ytp-panel-menu',
+          '.player-settings', '.player-settings-menu',
+          'bottom-sheet-container', '.bottom-sheet-layout-content-wrapper',
+          'ytm-bottom-sheet-renderer', 'ytm-menu', 'ytm-player-settings-menu',
+          'tp-yt-paper-dialog', '[role="dialog"]', '[role="menu"]',
+          '[aria-modal="true"]'
+        ];
+        var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        for (var i = 0; i < selectors.length; i++) {
+          var found = document.querySelectorAll(selectors[i]);
+          for (var j = 0; j < found.length; j++) {
+            var el = found[j];
+            if (el.id === 'adaptive-pip-inline') continue;
+            var st = window.getComputedStyle(el);
+            if (st.display === 'none' || st.visibility === 'hidden' ||
+                parseFloat(st.opacity || '1') < 0.05) continue;
+            var b = el.getBoundingClientRect();
+            if (b.width < 40 || b.height < 40) continue;
+            if (b.bottom < 0 || b.top > vh) continue;
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+    function fullscreenControlShown() {
+      var nodes = document.querySelectorAll('button, [role="button"]');
+      for (var i = 0; i < nodes.length; i++) {
+        if (!isFullscreenControl(nodes[i])) continue;
+        var box = nodes[i].getBoundingClientRect();
+        if (box.width < 8 || box.height < 8) continue;
+        var shown = true;
+        for (var el = nodes[i]; el && el.nodeType === 1; el = el.parentNode) {
+          var style = window.getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden' ||
+              parseFloat(style.opacity || '1') < 0.05) { shown = false; break; }
+        }
+        if (shown) return true;
+      }
+      return false;
+    }
     function controlsAreShown() {
       try {
+        if (overlayIsOpen()) return false;
+        // iPhone's page of YouTube's does not use the classes below to hide its
+        // bar, so the button is not tied to them there.
+        if (isIOSWebKit) return true;
         var player = document.querySelector('.html5-video-player') || document.getElementById('movie_player');
-        if (!player) return false;
-        if (player.classList.contains('ytp-autohide') || player.classList.contains('ytp-hide-controls')) return false;
+        // iPhone shows a different page of YouTube's, with none of these
+        // classes; when the bar cannot be found, the button stays.
+        if (!player) return true;
+        // YouTube's newer player keeps this class all the time and draws its
+        // own controls, so there its full screen button says whether they show.
+        if (player.classList.contains('ytp-hide-controls')) return fullscreenControlShown();
+        if (player.classList.contains('ytp-autohide')) return false;
         // YouTube hides its bar a few seconds after the last move while the
         // video plays, and some versions of its page keep the bar in the
         // layout while they do. Hide the picture-in-picture button with it.
@@ -312,6 +380,20 @@ class YouTubeJsScripts {
       } catch (e) {}
     }
     var showMiniPlayerEnabled = false;
+    // The page around this frame set the button state before this script ran.
+    // Ask for it again a few times while the frame settles.
+    [0, 600, 1800, 4000].forEach(function(ms) {
+      setTimeout(function() {
+        try {
+          if (showMiniPlayerEnabled) return;
+          var host = String(location.hostname || '').toLowerCase();
+          if (host === '127.0.0.1' || host === 'localhost') return;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'adaptive-request-mini-player' }, '*');
+          }
+        } catch (e) {}
+      }, ms);
+    });
     window.addEventListener('message', function(e) {
       try {
         var d = e && e.data;
