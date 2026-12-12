@@ -206,8 +206,6 @@ The two screen capture pictures are real screenshots taken with `preventScreenCa
 <tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-pills.jpg" alt="Web player with separate buttons and custom icons" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/web-custom-controls.jpg" alt="Web player with a developer made button" width="100%"></td></tr>
 </table>
 
-The iPhone pictures are from the simulator. 2.1.0 has not been run on Linux. See the [test report](doc/TEST_REPORT.md).
-
 Video frames: *Sintel* ([durian.blender.org](https://durian.blender.org)) and *Big Buck Bunny* ([bigbuckbunny.org](https://www.bigbuckbunny.org)), © Blender Foundation, CC BY 3.0. The live test stream is from [iReplay.tv](https://ireplay.tv).
 
 ---
