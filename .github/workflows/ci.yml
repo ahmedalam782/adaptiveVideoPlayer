@@ -15,9 +15,14 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      # The analysis below covers the cast package, which has its own packages.
+      - run: flutter pub get
+        working-directory: cast
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test --coverage
+      - run: flutter test
+        working-directory: cast
       - uses: codecov/codecov-action@v4
         with:
           files: coverage/lcov.info
