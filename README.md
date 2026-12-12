@@ -22,12 +22,12 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 - **Other shapes:** reels, stories, a sound-only player, a video slider and list previews.
 - **Control from your code:** `AdaptivePlayerController`.
 - **Live rewind:** a live stream that keeps its past gets a seek bar and a **LIVE** button back to the edge.
-- **Real casting:** the companion package [`adaptive_video_player_cast`](cast/README.md) finds Chromecast devices on Android and iOS and opens AirPlay on iPhone.
+- **Real casting:** the companion package [`adaptive_video_player_cast`](https://github.com/ahmedalam782/vidoes_player/tree/master/cast) finds Chromecast devices on Android and iOS and opens AirPlay on iPhone.
 - **Analytics for YouTube too:** `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events.
 - **Many fixes** on Android, Windows and web: picture-in-picture, fullscreen, the Back button, Arabic layout, subtitles, network errors and players left running after you leave the page. On iOS and macOS: live streams, YouTube picture-in-picture and fullscreen.
 - **Check before you upgrade:** the control bar is now `BottomBarLayout.inline`, media controls stay left to right in Arabic, an Arabic app now gets Arabic player texts (`PlayerTextConfig.english()` keeps English), and `video_initialized` can send a `null` duration.
 
-[Full CHANGELOG →](CHANGELOG.md) · [What was tested and how →](doc/TEST_REPORT.md)
+[Full CHANGELOG →](CHANGELOG.md)
 
 ---
 
@@ -900,7 +900,7 @@ nothing in a browser. `getApplicationDocumentsDirectory` comes from
 
 The package **draws** the TV button, the list of TVs and the "playing on"
 screen. To find real TVs, add the companion package
-[`adaptive_video_player_cast`](cast/README.md): it finds Chromecast devices on
+[`adaptive_video_player_cast`](https://github.com/ahmedalam782/vidoes_player/blob/master/cast/README.md): it finds Chromecast devices on
 the Wi-Fi and opens the AirPlay sheet on iPhone, and gives you the `CastConfig`.
 
 ```dart
@@ -919,7 +919,7 @@ ListenableBuilder(
 
 On iOS the companion package needs iOS 16, and `flutter_chrome_cast` 2.0.0
 fails to build with Swift Package Manager (its `Package.swift` says iOS 15, its
-Cast SDK needs 16). The workaround is in [cast/README.md](cast/README.md).
+Cast SDK needs 16). The workaround is in [cast/README.md](https://github.com/ahmedalam782/vidoes_player/blob/master/cast/README.md).
 On Android the app must compile against SDK 37 (`compileSdk = 37`).
 
 Prefer another casting library? Fill `CastConfig` yourself:

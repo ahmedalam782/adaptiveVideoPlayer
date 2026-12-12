@@ -56,3 +56,7 @@ app.*.map.json
 example/android/build/
 **/build/
 .agents/
+
+# Written by Flutter for this machine
+/android/local.properties
+/android/app/

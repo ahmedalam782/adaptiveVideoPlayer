@@ -1,5 +1,4 @@
 import 'package:adaptive_video_player/adaptive_video_player.dart';
-import 'package:adaptive_video_player_cast/adaptive_video_player_cast.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 

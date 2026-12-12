@@ -9,3 +9,6 @@ assets/screenshots/
 assets/release/
 assets/fonts/
 cast/
+devtools_options.yaml
+/android/local.properties
+/android/app/

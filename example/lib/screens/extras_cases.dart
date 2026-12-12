@@ -15,26 +15,13 @@ class _ExtrasCaseState extends State<ExtrasCase> {
     savePath: () => savePath('oceans.mp4'),
   );
 
-  // Real casting: Chromecast TVs on the Wi-Fi, and the AirPlay sheet on iOS.
-  final _cast = AdaptiveCastController();
+  // Stands for what your casting library reports.
+  CastDevice? _tv;
+  bool _tvPlaying = true;
   bool _denied = false;
 
   @override
-  void initState() {
-    super.initState();
-    _cast.addListener(_castChanged);
-    _cast.init();
-  }
-
-  void _castChanged() {
-    if (mounted) setState(() {});
-  }
-
-  @override
   void dispose() {
-    _cast
-      ..removeListener(_castChanged)
-      ..dispose();
     _download.dispose();
     super.dispose();
   }
@@ -46,12 +33,10 @@ class _ExtrasCaseState extends State<ExtrasCase> {
       title: _say(context, 'Ads, TV and offline', 'إعلانات وتلفزيون وتنزيل'),
       note: _say(
         context,
-        'Press play for an ad, then a banner and a second ad. The TV button '
-            'lists the Chromecast TVs on your Wi-Fi, and AirPlay on iPhone. '
-            'The device check is a stand-in for your own library.',
-        'دوس تشغيل: إعلان، وبعدين بانر وإعلان تاني. زرار التلفزيون بيعرض '
-            'أجهزة Chromecast اللي على الواي فاي، وAirPlay على الآيفون. فحص '
-            'الجهاز هنا تمثيل لمكتبتك إنت.',
+        'Press play for an ad, then a banner and a second ad. The TV list and '
+            'the device check are stand-ins for your own libraries.',
+        'دوس تشغيل: إعلان، وبعدين بانر وإعلان تاني. قايمة التلفزيون وفحص الجهاز '
+            'هنا تمثيل لمكتباتك إنت.',
       ),
       text: text,
       playerKey: _denied,
@@ -105,7 +90,24 @@ class _ExtrasCaseState extends State<ExtrasCase> {
                 Text(_say(context, 'Your own banner', 'بانر من عندك')),
           ),
         ],
-        cast: _cast.config(Samples.oceans, title: 'Oceans'),
+        cast: CastConfig(
+          devices: [
+            CastDevice(
+              id: 'living',
+              name: _say(context, 'Living room TV', 'تلفزيون الصالة'),
+            ),
+            const CastDevice(id: 'apple', name: 'Apple TV'),
+          ],
+          playingOn: _tv,
+          isPlaying: _tvPlaying,
+          onSelect: (device, position) {
+            kit.log('cast', {'to': device.id, 'at': position.inSeconds});
+            setState(() => _tv = device);
+          },
+          onStop: () => setState(() => _tv = null),
+          onPlayPause: () => setState(() => _tvPlaying = !_tvPlaying),
+          onSeekBy: (offset) => kit.log('tv seek', {'by': offset.inSeconds}),
+        ),
         drm: DrmConfig(
           licenseUrl: 'https://example.com/licence',
           check: (_) async => !_denied,
