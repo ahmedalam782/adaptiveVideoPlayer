@@ -22,12 +22,12 @@ A comprehensive Flutter video player package that seamlessly handles both **YouT
 - **Other shapes:** reels, stories, a sound-only player, a video slider and list previews.
 - **Control from your code:** `AdaptivePlayerController`.
 - **Live rewind:** a live stream that keeps its past gets a seek bar and a **LIVE** button back to the edge.
-- **Real casting:** the companion package [`adaptive_video_player_cast`](cast/README.md) finds Chromecast devices on Android and iOS and opens AirPlay on iPhone.
+- **Real casting:** the companion package [`adaptive_video_player_cast`](https://github.com/ahmedalam782/vidoes_player/tree/master/cast) finds Chromecast devices on Android and iOS and opens AirPlay on iPhone.
 - **Analytics for YouTube too:** `video_initialized`, `video_played`, `video_paused`, `video_ended` and the mini player events.
 - **Many fixes** on Android, Windows and web: picture-in-picture, fullscreen, the Back button, Arabic layout, subtitles, network errors and players left running after you leave the page. On iOS and macOS: live streams, YouTube picture-in-picture and fullscreen.
 - **Check before you upgrade:** the control bar is now `BottomBarLayout.inline`, media controls stay left to right in Arabic, an Arabic app now gets Arabic player texts (`PlayerTextConfig.english()` keeps English), and `video_initialized` can send a `null` duration.
 
-[Full CHANGELOG →](CHANGELOG.md) · [What was tested and how →](doc/TEST_REPORT.md)
+[Full CHANGELOG →](CHANGELOG.md)
 
 ---
 
@@ -59,7 +59,7 @@ Run it with `cd example && flutter run`. Each row is one page of the app.
 | Series | Seasons, episodes, audio tracks, next episode card and countdown | [6](#6-series-episodes-and-audio-tracks) |
 | Watching features | Resume, skip intro, question, free preview, watermark, end screen | [14](#14-resume-skip-intro-questions-and-more) |
 | Control from outside | `AdaptivePlayerController` | [15](#15-control-the-player-from-your-code) |
-| Ads, TV and offline | Ads, banner, TV list, download, device check | [16](#16-ads-banners-and-offline-download), [17](#17-tv-casting-and-device-check) |
+| Ads and offline | Ads, banner, download, device check | [16](#16-ads-banners-and-offline-download), [17](#17-tv-casting-and-device-check) |
 | Reels and stories | Vertical feed with comments, stories with replies | [18](#18-reels-and-stories) |
 | Sound only, list and slider | Podcast layout, previews that play on screen, video slider | [19](#19-sound-only-list-previews-and-slider) |
 | Live stream | LIVE badge, viewer count, rewind and back to LIVE | [2](#2-recorded-vs-live-stream-switcher) |
@@ -169,7 +169,7 @@ Real screenshots of the [example app](example/lib/main.dart): each page sends on
 <tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-error-arabic.jpg" alt="Error screen with Retry in Arabic" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-lock-arabic.jpg" alt="Locked screen in Arabic" width="100%"></td></tr>
 <tr><th width="50%">YouTube video</th><th width="50%">Watching features</th></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-youtube.jpg" alt="YouTube with its own controls" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-features.jpg" alt="Skip intro, question and watermark" width="100%"></td></tr>
-<tr><th width="50%">Ads, TV and offline</th><th width="50%">Controlled from your code</th></tr>
+<tr><th width="50%">Ads and offline</th><th width="50%">Controlled from your code</th></tr>
 <tr><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-ads.jpg" alt="Player with the TV button and an ad marker" width="100%"></td><td><img src="https://raw.githubusercontent.com/ahmedalam782/vidoes_player/master/assets/screenshots/android-controller.jpg" alt="Buttons of the app controlling the player" width="100%"></td></tr>
 </table>
 
@@ -900,7 +900,7 @@ nothing in a browser. `getApplicationDocumentsDirectory` comes from
 
 The package **draws** the TV button, the list of TVs and the "playing on"
 screen. To find real TVs, add the companion package
-[`adaptive_video_player_cast`](cast/README.md): it finds Chromecast devices on
+[`adaptive_video_player_cast`](https://github.com/ahmedalam782/vidoes_player/blob/master/cast/README.md): it finds Chromecast devices on
 the Wi-Fi and opens the AirPlay sheet on iPhone, and gives you the `CastConfig`.
 
 ```dart
@@ -919,7 +919,7 @@ ListenableBuilder(
 
 On iOS the companion package needs iOS 16, and `flutter_chrome_cast` 2.0.0
 fails to build with Swift Package Manager (its `Package.swift` says iOS 15, its
-Cast SDK needs 16). The workaround is in [cast/README.md](cast/README.md).
+Cast SDK needs 16). The workaround is in [cast/README.md](https://github.com/ahmedalam782/vidoes_player/blob/master/cast/README.md).
 On Android the app must compile against SDK 37 (`compileSdk = 37`).
 
 Prefer another casting library? Fill `CastConfig` yourself:

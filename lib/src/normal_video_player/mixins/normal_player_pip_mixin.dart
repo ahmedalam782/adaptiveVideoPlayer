@@ -19,9 +19,14 @@ mixin NormalPlayerPipMixin on State<NormalVideoPlayer>, WidgetsBindingObserver {
     exitDesktopPipMode();
     activeBackgroundMiniEntry?.remove();
     activeBackgroundMiniEntry = null;
+    _onBackgroundMiniClosed?.call();
+    _onBackgroundMiniClosed = null;
     activeBackgroundMiniController?.dispose();
     activeBackgroundMiniController = null;
   }
+
+  /// Releases what the page's player kept running for its mini player.
+  static VoidCallback? _onBackgroundMiniClosed;
 
   OverlayEntry? miniPlayerOverlayEntry;
   bool transferredToBackgroundMini = false;
@@ -342,12 +347,18 @@ mixin NormalPlayerPipMixin on State<NormalVideoPlayer>, WidgetsBindingObserver {
     });
   }
 
-  void handlePipDisposal(VoidCallback onStandardDispose) {
+  /// [onBackgroundClosed] runs when a mini player that outlived its page
+  /// closes, which is when [onStandardDispose] is skipped.
+  void handlePipDisposal(
+    VoidCallback onStandardDispose, {
+    VoidCallback? onBackgroundClosed,
+  }) {
     disposePipListeners();
     if (isInMiniPlayer && activePipController != null) {
       // Keep mini-player and controller alive in background when page pops
       activeBackgroundMiniEntry = miniPlayerOverlayEntry;
       activeBackgroundMiniController = activePipController;
+      _onBackgroundMiniClosed = onBackgroundClosed;
       miniPlayerOverlayEntry = null;
       transferredToBackgroundMini = true;
       // Rebuilt without the buttons that needed this page.

@@ -484,7 +484,7 @@ class NormalVideoPlayerState extends State<NormalVideoPlayer>
       videoPlayerController?.removeListener(_handlePlayerControllerUpdate);
       videoPlayerController?.dispose();
       _watch.dispose();
-    });
+    }, onBackgroundClosed: _watch.dispose);
     super.dispose();
   }
 

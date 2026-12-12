@@ -43,6 +43,7 @@
 
 ### Fixed
 
+- **Fixed:** A mini player closed after its page was left no longer keeps a one-second timer running.
 - **Fixed (live on iPhone and macOS):** The position of a live stream stood still and every seek landed hours back, because Apple reports no length for it. Pause and play, the LIVE button and fullscreen now stay at the live edge.
 - **Fixed (YouTube):** The picture-in-picture button waits until the video has started, shows on desktop with YouTube's newer player, hides while a menu is open and in fullscreen, and sits beside the fullscreen button in Arabic on phones.
 - **Fixed:** A quality that fails to open goes back to the one that was playing, audio-only renditions are left out of the HLS quality list, a stream that keeps its sound in separate playlists gets no quality list (a picked quality played without sound), and the skip buttons follow a mirrored timeline.
