@@ -1,9 +1,9 @@
 name: adaptive_video_player
 description: "A Flutter video player for YouTube and direct video URLs with adaptive controls. Supports Android, iOS, Windows, macOS, Linux, and Web."
 version: 2.1.0
-homepage: https://github.com/ahmedalam782/vidoes_player
-repository: https://github.com/ahmedalam782/vidoes_player
-issue_tracker: https://github.com/ahmedalam782/vidoes_player/issues
+homepage: https://github.com/ahmedalam782/adaptiveVideoPlayer
+repository: https://github.com/ahmedalam782/adaptiveVideoPlayer
+issue_tracker: https://github.com/ahmedalam782/adaptiveVideoPlayer/issues
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
